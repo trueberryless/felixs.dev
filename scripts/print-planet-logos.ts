@@ -92,12 +92,12 @@ async function readInk({ crop = 0, mode, name }: LogoPrint) {
         : mode === "cutout"
           ? a * clamp((0.78 - luminance) / 0.08)
           : mode === "dark"
-          ? a * clamp((0.32 - luminance) / 0.12)
-          : mode === "white"
-            ? a * clamp((Math.min(r, g, b) - 0.6) / 0.2)
-            : mode === "black"
-              ? a * clamp((0.3 - brightest) / 0.12)
-              : a * clamp((brightest - 0.5) / 0.16);
+            ? a * clamp((0.32 - luminance) / 0.12)
+            : mode === "white"
+              ? a * clamp((Math.min(r, g, b) - 0.6) / 0.2)
+              : mode === "black"
+                ? a * clamp((0.3 - brightest) / 0.12)
+                : a * clamp((brightest - 0.5) / 0.16);
   }
 
   return ink;
