@@ -520,7 +520,7 @@
 :root.space.dark .logo-wrapper[data-planet="earth"] {
   --planet-size: 74px;
   --planet-glow: oklch(0.7 0.13 230 / 0.55);
-  --planet-ink: oklch(0.98 0.01 230 / 0.82);
+  --planet-ink: oklch(0.92 0.05 230 / 0.7);
   --planet-surface:
     radial-gradient(
       ellipse 34% 10% at 62% 24%,
