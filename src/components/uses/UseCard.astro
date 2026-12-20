@@ -1,0 +1,324 @@
+---
+import { Star } from "@lucide/astro";
+
+import ExternalIcon from "@/components/utils/ExternalIcon.astro";
+import {
+  formatMonth,
+  formatRoleInSentence,
+  splitTextLink,
+  type UseItem,
+} from "@/lib/uses";
+
+import UseIcon from "./UseIcon.astro";
+
+interface Props {
+  isFavourite: boolean;
+  item: UseItem;
+  /** The jobs this is my default for, like "Browser". */
+  roles: string[];
+}
+
+const { isFavourite, item, roles } = Astro.props;
+const since = formatMonth(item.startedAt);
+const meta = [item.category, since && `since ${since}`].filter(Boolean);
+const reason = item.reason ? splitTextLink(item.reason) : undefined;
+const downside = item.downside ? splitTextLink(item.downside) : undefined;
+const host = item.url ? new URL(item.url).hostname.replace(/^www\./, "") : "";
+const statusLabel =
+  item.status === "trying"
+    ? "Trying out"
+    : item.status === "planned"
+      ? "Planned"
+      : undefined;
+---
+
+<article
+  class="use-card"
+  id={item.rkey}
+  data-kind={item.kind ?? "other"}
+  aria-labelledby={`${item.rkey}-name`}
+>
+  <header class="use-card-header">
+    <UseIcon item={item} size={44} />
+    <div class="use-card-heading">
+      <h3 class="use-card-name" id={`${item.rkey}-name`}>
+        {item.url ? (
+          <a href={item.url}>
+            {item.name}
+            <ExternalIcon size={12} class="use-card-external" />
+          </a>
+        ) : (
+          item.name
+        )}
+        {isFavourite && (
+          <span class="use-card-favourite" title="One of my favourites">
+            <Star size={14} aria-hidden="true" />
+            <span class="sr-only">, one of my favourites</span>
+          </span>
+        )}
+      </h3>
+      {meta.length > 0 && <p class="use-card-meta">{meta.join(" · ")}</p>}
+    </div>
+  </header>
+
+  {(roles.length > 0 || statusLabel || item.model) && (
+    <ul class="use-card-tags" aria-label="Details">
+      {statusLabel && <li class="use-card-tag is-status">{statusLabel}</li>}
+      {roles.map((role) => (
+        <li class="use-card-tag">Default {formatRoleInSentence(role)}</li>
+      ))}
+      {item.model && <li class="use-card-tag">{item.model}</li>}
+    </ul>
+  )}
+
+  {reason && (
+    <p class="use-card-reason">
+      {reason.before}
+      {reason.link && (
+        <>
+          {" ("}
+          <a href={reason.link.url}>
+            {reason.link.host}
+            <ExternalIcon size={11} />
+          </a>
+          {")"}
+        </>
+      )}
+    </p>
+  )}
+
+  {downside && (
+    <p class="use-card-downside">
+      <span class="use-card-downside-label">The catch</span>
+      <span>
+        {downside.before}
+        {downside.link && (
+          <>
+            {" "}
+            <a href={downside.link.url}>
+              {downside.link.host}
+              <ExternalIcon size={11} />
+            </a>
+            {downside.after}
+          </>
+        )}
+      </span>
+    </p>
+  )}
+
+  {item.includes.length > 0 && (
+    <p class="use-card-includes">
+      <span class="use-card-downside-label">Comes with</span>
+      <span>
+        {item.includes.map((part, index) => (
+          <>
+            {index > 0 && ", "}
+            {part.url ? <a href={part.url}>{part.name}</a> : part.name}
+          </>
+        ))}
+      </span>
+    </p>
+  )}
+
+  {host && (
+    <span class="use-card-host" aria-hidden="true">
+      {host}
+    </span>
+  )}
+</article>
+
+<style>
+  .use-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: clamp(16px, 5vw, 22px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--card-bg);
+    scroll-margin-top: 110px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .use-card[hidden] {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .use-card:hover {
+      border-color: var(--text-muted);
+    }
+  }
+
+  .use-card:target {
+    border-color: var(--text);
+    box-shadow: var(--lift-shadow);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .use-card:target {
+      animation: use-card-arrive 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .use-card.is-returning {
+      animation: use-card-return 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  @keyframes use-card-arrive {
+    from {
+      scale: 0.97;
+      box-shadow: 0 0 0 6px color-mix(in oklch, var(--text) 14%, transparent);
+    }
+  }
+
+  @keyframes use-card-return {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  .use-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .use-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .use-card-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    font-family: inherit;
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .use-card-name a {
+    border-radius: 4px;
+  }
+
+  .use-card-name a :global(.use-card-external) {
+    margin-left: 0.3em;
+    color: var(--text-muted);
+    transition: translate 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .use-card-name a:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    .use-card-name a:hover :global(.use-card-external) {
+      translate: 2px -2px;
+    }
+  }
+
+  .use-card-favourite {
+    display: inline-flex;
+    color: var(--glow-star);
+  }
+
+  .use-card-favourite :global(svg) {
+    fill: currentColor;
+  }
+
+  .use-card-meta {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .use-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .use-card-tag {
+    padding: 1px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--badge-bg);
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  .use-card-tag.is-status {
+    border-color: color-mix(in oklch, var(--accent) 55%, var(--border));
+    color: var(--text);
+  }
+
+  .use-card-reason {
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .use-card-downside,
+  .use-card-includes {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .use-card-reason a,
+  .use-card-downside a,
+  .use-card-includes a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  .use-card-reason a:hover,
+  .use-card-downside a:hover,
+  .use-card-includes a:hover {
+    text-decoration-color: var(--text-muted);
+  }
+
+  .use-card-reason a :global(.external-icon),
+  .use-card-downside a :global(.external-icon) {
+    margin-left: 0.2em;
+  }
+
+  .use-card-downside-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .use-card-host {
+    margin-top: auto;
+    padding-top: 4px;
+    color: var(--text-muted);
+    font-family: var(--font-family-mono);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+</style>

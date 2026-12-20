@@ -1,0 +1,572 @@
+---
+import { CornerDownLeft, Search } from "@lucide/astro";
+
+import Story from "@/components/story/Story.astro";
+import UseIcon from "@/components/uses/UseIcon.astro";
+import { applyCache, degradedCache, liveCache } from "@/lib/cache";
+import { loadCached } from "@/lib/data-cache";
+import {
+  KIND_LABELS,
+  fetchUses,
+  formatList,
+  formatRoleInSentence,
+  getActiveItems,
+  getLauncherItems,
+  getStartedThisYear,
+} from "@/lib/uses";
+
+const uses = await loadCached("uses", fetchUses, Astro.locals);
+applyCache(Astro.response, uses ? liveCache : degradedCache);
+
+const nowMs = Date.now();
+const active = getActiveItems(uses?.items ?? []);
+const results = uses ? getLauncherItems(uses, active) : [];
+const newThisYear = getStartedThisYear(active, nowMs).length;
+const defaults = (uses?.defaults ?? []).slice(0, 3);
+const defaultsText = formatList(
+  defaults.map(
+    ({ items, label }) =>
+      `${items[0]?.name} as my ${formatRoleInSentence(label)}`
+  )
+);
+const demo = (uses?.defaults ?? []).map(({ label }) =>
+  formatRoleInSentence(label)
+);
+const kindLabel = (kind: keyof typeof KIND_LABELS | undefined) => {
+  const label = kind ? KIND_LABELS[kind].one : "thing";
+  return label.charAt(0).toUpperCase() + label.slice(1);
+};
+const placeholder = `Search ${active.length} things`;
+---
+
+<Story kicker="Using" href="/uses" linkText="See everything I use">
+  <Fragment slot="title">
+    {active.length > 0 ? (
+      <>
+        <em>{active.length}</em> things I actually use
+      </>
+    ) : (
+      "Things I actually use"
+    )}
+  </Fragment>
+  <Fragment slot="text">
+    {defaults.length > 0 && <p>{defaultsText}.</p>}
+    {newThisYear > 1 && <p>{newThisYear} of them are new this year.</p>}
+  </Fragment>
+  <div slot="visual">
+    {results.length > 0 && (
+      <uses-launcher
+        class="launcher"
+        data-demo={JSON.stringify(demo)}
+        data-placeholder={placeholder}
+      >
+        <div class="launcher-search">
+          <Search class="launcher-search-icon" size={18} aria-hidden="true" />
+          <label class="sr-only" for="launcher-input">
+            Search what I use
+          </label>
+          <input
+            id="launcher-input"
+            class="launcher-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={placeholder}
+            aria-describedby="launcher-status"
+            enterkeyhint="go"
+          />
+          <span class="launcher-ghost" aria-hidden="true" data-ghost />
+        </div>
+        <ul class="launcher-results" aria-label="Results">
+          {results.map(({ item, terms }, index) => (
+            <li
+              class="launcher-result"
+              data-key={item.rkey}
+              data-terms={terms}
+              data-rank={index}
+              hidden={index >= 5}
+            >
+              <a class="launcher-link" href={`/uses#${item.rkey}`}>
+                <UseIcon item={item} size={28} />
+                <span class="launcher-name">
+                  {item.name}
+                  {item.category && (
+                    <span class="launcher-category">{item.category}</span>
+                  )}
+                </span>
+                <span class="launcher-kind">{kindLabel(item.kind)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="launcher-empty" hidden data-empty>
+          Nothing like that, yet.
+        </p>
+        <div class="launcher-footer">
+          <span data-count aria-hidden="true">
+            {active.length} things
+          </span>
+          <span
+            class="sr-only"
+            id="launcher-status"
+            aria-live="polite"
+            data-status
+          />
+          <span class="launcher-hint" aria-hidden="true">
+            Open
+            <kbd>
+              <CornerDownLeft size={12} />
+            </kbd>
+          </span>
+        </div>
+      </uses-launcher>
+    )}
+  </div>
+</Story>
+
+<style>
+  .launcher {
+    --row: 50px;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card-bg);
+    box-shadow:
+      0 30px 60px -30px var(--header-shadow),
+      0 12px 24px -16px var(--header-shadow);
+  }
+
+  .launcher-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    padding-inline: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .launcher-search :global(.launcher-search-icon) {
+    flex-shrink: 0;
+    color: var(--text-muted);
+  }
+
+  .launcher-input,
+  .launcher-ghost {
+    font: inherit;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+
+  .launcher-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    outline: none;
+  }
+
+  .launcher-input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+
+  .launcher-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .launcher:has(.launcher-input:focus-visible) {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  /* The demo types here, over the empty field, so the field itself stays
+     empty for screen readers and autofill. */
+  .launcher-ghost {
+    position: absolute;
+    left: 48px;
+    right: 18px;
+    overflow: hidden;
+    color: var(--text);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .launcher-ghost:empty {
+    display: none;
+  }
+
+  .launcher[data-typing] .launcher-input::placeholder {
+    color: transparent;
+  }
+
+  .launcher-ghost::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1.15em;
+    margin-left: 1px;
+    vertical-align: -0.2em;
+    background: var(--accent);
+    animation: launcher-caret 1s steps(1) infinite;
+  }
+
+  @keyframes launcher-caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  .launcher-results {
+    position: relative;
+    height: calc(var(--row) * 5 + 12px);
+    padding: 6px;
+  }
+
+  .launcher-result[hidden] {
+    display: none;
+  }
+
+  .launcher-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--row);
+    padding-inline: 10px;
+    border-radius: 10px;
+    color: var(--text);
+    transition: background 0.15s ease;
+  }
+
+  .launcher-name {
+    display: flex;
+    flex: 1;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .launcher-category {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+  }
+
+  .launcher-kind {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  /* The first result is the one Enter opens, until a row is hovered or
+     focused. */
+  .launcher-results:not(:has(.launcher-link:is(:hover, :focus-visible)))
+    .launcher-result[data-first]
+    .launcher-link,
+  .launcher-link:is(:hover, :focus-visible) {
+    background: var(--hover-bg);
+  }
+
+  .launcher-link:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: -2px;
+  }
+
+  .launcher-empty {
+    margin-top: calc(var(--row) * -5 - 12px);
+    height: calc(var(--row) * 5 + 12px);
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  .launcher-empty[hidden] {
+    display: none;
+  }
+
+  .launcher-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 38px;
+    padding-inline: 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .launcher-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .launcher-hint kbd {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 20px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--card-bg);
+    color: var(--text);
+  }
+
+  @media (hover: none) {
+    .launcher-hint {
+      display: none;
+    }
+  }
+
+  @container (max-width: 320px) {
+    .launcher-category,
+    .launcher-kind {
+      display: none;
+    }
+  }
+
+  @container (max-width: 200px) {
+    .launcher-search,
+    .launcher-footer {
+      padding-inline: 12px;
+    }
+
+    .launcher-ghost {
+      left: 42px;
+      right: 12px;
+    }
+
+    .launcher-link {
+      gap: 8px;
+      padding-inline: 6px;
+    }
+  }
+</style>
+
+<script>
+  import { rankResults } from "@/lib/launcher";
+  import { animateResults } from "@/scripts/launcher";
+
+  const TYPE_MS = 70;
+  const ERASE_MS = 28;
+  const HOLD_MS = 1700;
+  const IDLE_MS = 5000;
+  const VISIBLE = 5;
+
+  class UsesLauncher extends HTMLElement {
+    #demo: string[] = [];
+    #input: HTMLInputElement | null = null;
+    #ghost: HTMLElement | null = null;
+    #rows: HTMLElement[] = [];
+    #timer = 0;
+    #turn = 0;
+    #paused = false;
+    #visible = false;
+
+    connectedCallback() {
+      if (this.dataset.ready !== undefined) return;
+      this.dataset.ready = "";
+      this.#demo = JSON.parse(this.dataset.demo ?? "[]") as string[];
+      this.#input = this.querySelector("input");
+      this.#ghost = this.querySelector("[data-ghost]");
+      this.#rows = [...this.querySelectorAll<HTMLElement>(".launcher-result")];
+      this.#show("", false);
+
+      this.#input?.addEventListener("input", () => {
+        this.#stopDemo();
+        this.#show(this.#input?.value ?? "", true);
+      });
+      this.#input?.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          this.#visibleLinks()[0]?.focus();
+        } else if (event.key === "Enter") {
+          const link = this.#visibleLinks()[0];
+          if (link) {
+            event.preventDefault();
+            link.click();
+          }
+        } else if (event.key === "Escape" && this.#input?.value) {
+          event.preventDefault();
+          this.#input.value = "";
+          this.#show("", true);
+        }
+      });
+      this.addEventListener("keydown", (event) => {
+        const link = (event.target as Element).closest<HTMLElement>(
+          ".launcher-link"
+        );
+        if (!link || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+        event.preventDefault();
+        const links = this.#visibleLinks();
+        const index = links.indexOf(link as HTMLAnchorElement);
+        const next = index + (event.key === "ArrowDown" ? 1 : -1);
+        if (next < 0) this.#input?.focus();
+        else links[Math.min(next, links.length - 1)]?.focus();
+      });
+
+      const pause = () => {
+        this.#paused = true;
+        this.#stopDemo();
+      };
+      const resume = () => {
+        if (this.contains(document.activeElement)) return;
+        this.#paused = false;
+        if (!this.#input?.value) this.#queue(IDLE_MS);
+      };
+      this.addEventListener("pointerenter", pause);
+      this.addEventListener("pointerleave", resume);
+      this.addEventListener("focusin", pause);
+      this.addEventListener("focusout", (event) => {
+        if (!this.contains(event.relatedTarget as Node | null)) resume();
+      });
+
+      new IntersectionObserver(([entry]) => {
+        this.#visible = Boolean(entry?.isIntersecting);
+        if (this.#visible) this.#queue(900);
+        else this.#stopDemo();
+      }).observe(this);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) this.#stopDemo();
+        else this.#queue(900);
+      });
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.#timer);
+    }
+
+    #visibleLinks() {
+      return this.#rows
+        .filter((row) => !row.hidden)
+        .map((row) => row.querySelector<HTMLAnchorElement>("a"))
+        .filter((link) => link !== null);
+    }
+
+    #canPlay() {
+      const frame = this.closest<HTMLElement>(".story-frame");
+      return (
+        this.#demo.length > 0 &&
+        this.#visible &&
+        !this.#paused &&
+        !document.hidden &&
+        !this.#input?.value &&
+        frame?.dataset.active !== "false" &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      );
+    }
+
+    #queue(delay: number) {
+      window.clearTimeout(this.#timer);
+      this.#timer = window.setTimeout(() => this.#play(), delay);
+    }
+
+    #stopDemo() {
+      window.clearTimeout(this.#timer);
+      this.#timer = 0;
+      if (this.#ghost?.textContent) {
+        this.#ghost.textContent = "";
+        delete this.dataset.typing;
+        if (!this.#input?.value) this.#show("", false);
+      }
+    }
+
+    #play() {
+      if (!this.#canPlay()) {
+        if (this.#visible && !this.#paused) this.#queue(1200);
+        return;
+      }
+      const word = this.#demo[this.#turn % this.#demo.length] ?? "";
+      this.#turn++;
+      this.dataset.typing = "";
+      let length = 0;
+
+      const type = () => {
+        if (!this.#canPlay()) return this.#stopDemo();
+        length++;
+        this.#setGhost(word.slice(0, length));
+        if (length < word.length) {
+          this.#timer = window.setTimeout(type, TYPE_MS + Math.random() * 60);
+        } else {
+          this.#timer = window.setTimeout(erase, HOLD_MS);
+        }
+      };
+      const erase = () => {
+        if (!this.#canPlay()) return this.#stopDemo();
+        length--;
+        this.#setGhost(word.slice(0, length));
+        if (length > 0) {
+          this.#timer = window.setTimeout(erase, ERASE_MS);
+        } else {
+          delete this.dataset.typing;
+          this.#timer = window.setTimeout(() => this.#play(), 500);
+        }
+      };
+      type();
+    }
+
+    #setGhost(text: string) {
+      if (this.#ghost) this.#ghost.textContent = text;
+      this.#show(text, false);
+    }
+
+    #show(query: string, announce: boolean) {
+      const order = rankResults(
+        this.#rows.map((row) => ({
+          key: row.dataset.key ?? "",
+          rank: Number(row.dataset.rank),
+          terms: row.dataset.terms ?? "",
+        })),
+        query
+      );
+      const shown = new Set(order.slice(0, VISIBLE));
+      const list = this.querySelector<HTMLElement>(".launcher-results");
+      if (!list) return;
+
+      animateResults(this.#rows, () => {
+        const byKey = new Map(this.#rows.map((row) => [row.dataset.key, row]));
+        for (const key of order) {
+          const row = byKey.get(key);
+          if (row) list.append(row);
+        }
+        for (const row of this.#rows) {
+          row.hidden = !shown.has(row.dataset.key ?? "");
+          row.toggleAttribute("data-first", row.dataset.key === order[0]);
+        }
+        for (const row of this.#rows) {
+          if (row.hidden) list.append(row);
+        }
+      });
+
+      const empty = this.querySelector<HTMLElement>("[data-empty]");
+      if (empty) empty.hidden = order.length > 0;
+      const text = query
+        ? `${order.length} ${order.length === 1 ? "match" : "matches"}`
+        : `${this.#rows.length} things`;
+      const count = this.querySelector("[data-count]");
+      if (count) count.textContent = text;
+      const status = this.querySelector("[data-status]");
+      if (status && announce) status.textContent = query ? text : "";
+    }
+  }
+
+  if (!customElements.get("uses-launcher")) {
+    customElements.define("uses-launcher", UsesLauncher);
+  }
+</script>

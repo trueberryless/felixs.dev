@@ -1,0 +1,83 @@
+---
+import { getIconUrl, type UseItem } from "@/lib/uses";
+
+interface Props {
+  class?: string;
+  item: Pick<UseItem, "icon" | "name">;
+  /** Shown size in CSS pixels. */
+  size: number;
+  /** Loads at once, for icons in the first screen. */
+  eager?: boolean;
+}
+
+const { class: className, eager = false, item, size } = Astro.props;
+const { icon } = item;
+---
+
+<span
+  class:list={["use-icon", className]}
+  style={`--size: ${size}px`}
+  aria-hidden="true"
+>
+  {icon ? (
+    <img
+      src={getIconUrl(icon, size > 64 ? "large" : "small")}
+      srcset={`${getIconUrl(icon)} 128w, ${getIconUrl(icon, "large")} 1000w`}
+      sizes={`${size}px`}
+      alt=""
+      width={size}
+      height={size}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
+  ) : (
+    <span class="use-icon-letter">{item.name.charAt(0)}</span>
+  )}
+</span>
+
+<style>
+  /* App icons share one rounded square, so logos from every vendor line up. */
+  .use-icon {
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    overflow: hidden;
+    border-radius: 24%;
+    background: var(--badge-bg);
+    corner-shape: squircle;
+  }
+
+  @supports (corner-shape: squircle) {
+    .use-icon {
+      border-radius: 42%;
+    }
+  }
+
+  .use-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklch, var(--text) 12%, transparent);
+    pointer-events: none;
+  }
+
+  .use-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .use-icon-letter {
+    font-family: var(--font-family-heading);
+    font-size: calc(var(--size) * 0.5);
+    line-height: 1;
+    color: var(--text-muted);
+  }
+</style>

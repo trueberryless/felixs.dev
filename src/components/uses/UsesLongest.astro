@@ -1,0 +1,133 @@
+---
+import { formatDuration, formatMonth, type UseItem } from "@/lib/uses";
+
+import UseIcon from "./UseIcon.astro";
+
+interface Props {
+  entries: { item: UseItem; months: number }[];
+}
+
+const { entries } = Astro.props;
+const longest = Math.max(...entries.map(({ months }) => months), 1);
+---
+
+<ol class="uses-longest" data-reveal>
+  {entries.map(({ item, months }, index) => (
+    <li
+      class="uses-longest-row"
+      style={`--value: ${Math.max(months / longest, 0.02)}; --i: ${index}`}
+    >
+      <a class="uses-longest-name" href={`#${item.rkey}`}>
+        <UseIcon item={item} size={28} />
+        <span>{item.name}</span>
+      </a>
+      <span class="uses-longest-bar" aria-hidden="true" />
+      <span class="uses-longest-value">
+        {formatDuration(months)}
+        <span class="sr-only">, since {formatMonth(item.startedAt)}</span>
+      </span>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .uses-longest {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(40px, 1fr) max-content;
+    align-items: center;
+    gap: 12px 16px;
+  }
+
+  .uses-longest-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .uses-longest-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  .uses-longest-name span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .uses-longest-name:hover span:last-child {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .uses-longest-bar {
+    justify-self: start;
+    width: calc(var(--value) * 100%);
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in oklch, var(--accent) 55%, transparent);
+    transform-origin: left center;
+  }
+
+  .uses-longest-row:first-child .uses-longest-bar {
+    background: var(--accent);
+  }
+
+  .uses-longest-value {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  @media (max-width: 480px) {
+    .uses-longest {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .uses-longest-row {
+      grid-template-areas:
+        "name value"
+        "bar bar";
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 6px 12px;
+    }
+
+    .uses-longest-name {
+      grid-area: name;
+    }
+
+    .uses-longest-bar {
+      grid-area: bar;
+    }
+
+    .uses-longest-value {
+      grid-area: value;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .uses-longest-bar {
+      transition: scale 1s cubic-bezier(0.16, 1, 0.3, 1);
+      transition-delay: calc(0.1s + var(--i) * 80ms);
+    }
+
+    .uses-longest[data-waiting] .uses-longest-bar {
+      scale: 0 1;
+    }
+  }
+</style>
+
+<script>
+  import "@/scripts/reveal";
+</script>

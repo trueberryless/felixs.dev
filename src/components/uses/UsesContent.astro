@@ -1,0 +1,289 @@
+---
+import Fallback from "@/components/utils/Fallback.astro";
+import FilterChip from "@/components/utils/FilterChip.astro";
+import NumberCards from "@/components/utils/NumberCards.astro";
+import Section from "@/components/utils/Section.astro";
+import { applyCache, degradedCache, liveCache } from "@/lib/cache";
+import { usesProfileUrl } from "@/lib/const";
+import { loadCached } from "@/lib/data-cache";
+import {
+  KIND_LABELS,
+  fetchUses,
+  getActiveItems,
+  getItemsPerYear,
+  getKindCounts,
+  getLongestUsed,
+  getRolesByItem,
+  getStartedThisYear,
+} from "@/lib/uses";
+
+import UseCard from "./UseCard.astro";
+import UseIcon from "./UseIcon.astro";
+import UsesFavourites from "./UsesFavourites.astro";
+import UsesLongest from "./UsesLongest.astro";
+import UsesYears from "./UsesYears.astro";
+
+const uses = await loadCached("uses", fetchUses, Astro.locals);
+applyCache(Astro.response, uses ? liveCache : degradedCache);
+
+const nowMs = Date.now();
+const active = getActiveItems(uses?.items ?? []);
+const listed = (uses?.items ?? []).filter((item) => item.status !== "dropped");
+const dropped = (uses?.items ?? []).filter((item) => item.status === "dropped");
+const featured = new Set(uses?.featured.map(({ uri }) => uri));
+const roles = getRolesByItem(uses?.defaults ?? []);
+const kinds = getKindCounts(listed);
+const years = getItemsPerYear(active, nowMs);
+const longest = getLongestUsed(active, nowMs);
+const [oldest] = longest;
+const numbers = [
+  { label: "things in use", value: active.length },
+  {
+    label: "new this year",
+    value: getStartedThisYear(active, nowMs).length,
+  },
+  ...(oldest
+    ? [
+        {
+          label: `years with ${oldest.item.name}`,
+          value: Math.floor(oldest.months / 12),
+        },
+      ]
+    : []),
+  {
+    label: "come with a catch",
+    value: active.filter((item) => item.downside).length,
+  },
+].filter((number) => number.value > 0);
+---
+
+{uses ? (
+  <uses-page class="uses">
+    {uses.featured.length > 0 && <UsesFavourites items={uses.featured} />}
+
+    {numbers.length > 0 && <NumberCards numbers={numbers} />}
+
+    {uses.defaults.length > 0 && (
+      <Section title="Defaults">
+        <dl class="uses-defaults">
+          {uses.defaults.map(({ items, label }) => (
+            <div class="uses-default">
+              <dt>{label}</dt>
+              <dd>
+                {items.map((item) => (
+                  <a class="uses-default-item" href={`#${item.rkey}`}>
+                    <UseIcon item={item} size={22} />
+                    <span>{item.name}</span>
+                  </a>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+    )}
+
+    {years.length > 1 && (
+      <Section title="Picked up over the years">
+        <UsesYears
+          years={years}
+          label="Things I still use, by the year I started using them"
+        />
+      </Section>
+    )}
+
+    {longest.length > 2 && (
+      <Section title="Longest in use">
+        <UsesLongest entries={longest.slice(0, 6)} />
+      </Section>
+    )}
+
+    <Section title="Everything">
+      {kinds.length > 1 && (
+        <div class="uses-filters" role="group" aria-label="Show only">
+          {kinds.map(({ count, kind }) => (
+            <FilterChip class="uses-filter" count={count} data-kind={kind}>
+              {KIND_LABELS[kind].other.charAt(0).toUpperCase() +
+                KIND_LABELS[kind].other.slice(1)}
+            </FilterChip>
+          ))}
+        </div>
+      )}
+      <p class="sr-only" aria-live="polite" data-status />
+      <div class="uses-grid">
+        {listed.map((item) => (
+          <UseCard
+            item={item}
+            isFavourite={featured.has(item.uri)}
+            roles={roles.get(item.uri) ?? []}
+          />
+        ))}
+      </div>
+    </Section>
+
+    {dropped.length > 0 && (
+      <Section title="No longer using">
+        <ul class="uses-dropped">
+          {dropped.map((item) => (
+            <li class="uses-dropped-item">
+              <UseIcon item={item} size={24} />
+              <span>{item.name}</span>
+              {item.category && (
+                <span class="uses-dropped-meta">{item.category}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Section>
+    )}
+  </uses-page>
+) : (
+  <Fallback
+    description="My list of things I use lives on ATproto as using.is records and isn't reachable right now. You can browse it on uses.at instead."
+    fallbackHref={usesProfileUrl}
+    fallbackLabel="See what I use on uses.at"
+  />
+)}
+
+<script>
+  import { KIND_LABELS, type UseKind } from "@/lib/uses";
+
+  class UsesPage extends HTMLElement {
+    #kind: string | undefined;
+
+    connectedCallback() {
+      if (this.dataset.ready !== undefined) return;
+      this.dataset.ready = "";
+      this.addEventListener("click", (event) => {
+        const chip = (event.target as Element).closest<HTMLElement>(
+          ".uses-filter"
+        );
+        if (!chip) return;
+        const { kind } = chip.dataset;
+        this.#kind = this.#kind === kind ? undefined : kind;
+        this.#apply();
+      });
+    }
+
+    #apply() {
+      for (const chip of this.querySelectorAll<HTMLElement>(".uses-filter")) {
+        chip.setAttribute(
+          "aria-pressed",
+          String(chip.dataset.kind === this.#kind)
+        );
+      }
+
+      let shown = 0;
+      for (const card of this.querySelectorAll<HTMLElement>(".use-card")) {
+        const wasHidden = card.hidden;
+        card.hidden = Boolean(this.#kind) && card.dataset.kind !== this.#kind;
+        if (!card.hidden) shown++;
+        if (wasHidden && !card.hidden) {
+          card.classList.remove("is-returning");
+          void card.offsetWidth;
+          card.classList.add("is-returning");
+        }
+      }
+
+      const status = this.querySelector("[data-status]");
+      if (!status) return;
+      const labels = this.#kind
+        ? KIND_LABELS[this.#kind as UseKind]
+        : { one: "thing", other: "things" };
+      status.textContent = `Showing ${shown} ${shown === 1 ? labels.one : labels.other}.`;
+    }
+  }
+
+  if (!customElements.get("uses-page")) {
+    customElements.define("uses-page", UsesPage);
+  }
+</script>
+
+<style>
+  .uses {
+    display: block;
+  }
+
+  .uses-defaults {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    column-gap: 32px;
+  }
+
+  .uses-default {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding-block: 11px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .uses-default dt {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .uses-default dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px 14px;
+    margin-left: auto;
+  }
+
+  .uses-default-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  @media (hover: hover) {
+    .uses-default-item:hover span {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .uses-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .uses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 16px;
+  }
+
+  .uses-dropped {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+
+  .uses-dropped-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+  }
+
+  .uses-dropped-item :global(.use-icon) {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+
+  .uses-dropped-meta {
+    font-size: 0.85rem;
+    opacity: 0.8;
+  }
+</style>

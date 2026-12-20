@@ -1,0 +1,26 @@
+---
+import UsesContent from "@/components/uses/UsesContent.astro";
+import UsesSkeleton from "@/components/uses/UsesSkeleton.astro";
+import PageHeader from "@/components/utils/PageHeader.astro";
+import LayoutPage from "@/layouts/LayoutPage.astro";
+import { usesProfileUrl } from "@/lib/const";
+
+export const prerender = true;
+---
+
+<LayoutPage
+  title="Uses | Felix Schneider"
+  description="The apps, services and devices Felix Schneider uses every day, with the reasons and the catches."
+>
+  <PageHeader title="Uses">
+    <Fragment slot="description">
+      The apps, services and devices I actually use, why I like them and what
+      bugs me. The list lives in my ATproto account, and you can also browse it
+      on <a href={usesProfileUrl}>uses.at</a>.
+    </Fragment>
+  </PageHeader>
+
+  <UsesContent server:defer>
+    <UsesSkeleton slot="fallback" />
+  </UsesContent>
+</LayoutPage>
