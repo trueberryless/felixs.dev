@@ -19,7 +19,13 @@ const describe = (item: UseItem) =>
 <uses-years class="uses-years" data-reveal>
   <figure class="uses-years-figure">
     <div class="edge-scroll-frame">
-      <div class="uses-years-scroller" data-edge-scroll="end">
+      <div
+        class="uses-years-scroller"
+        role="region"
+        tabindex="0"
+        aria-label="Years, scrollable"
+        data-edge-scroll="end"
+      >
         <ol class="uses-years-plot" aria-label={label}>
           {years.map(({ items, year }) => (
             <li class="uses-year" data-empty={items.length === 0 || undefined}>
