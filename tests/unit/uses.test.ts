@@ -7,6 +7,7 @@ import {
   formatRole,
   formatRoleInSentence,
   getActiveItems,
+  getHost,
   getItemsPerYear,
   getKindCounts,
   getLongestUsed,
@@ -118,6 +119,7 @@ describe('stats', () => {
     expect(formatRole('ai-coding-agent')).toBe('AI coding agent')
     expect(formatMonth('2025-10')).toBe('Oct 2025')
     expect(formatMonth('2024')).toBe('2024')
+    expect(getHost('https://www.spotify.com/')).toBe('spotify.com')
     expect(formatDuration(0)).toBe('new this month')
     expect(formatDuration(5)).toBe('5 months')
     expect(formatDuration(15)).toBe('1 year and 3 months')

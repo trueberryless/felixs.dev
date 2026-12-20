@@ -5,6 +5,7 @@ import ExternalIcon from "@/components/utils/ExternalIcon.astro";
 import {
   formatMonth,
   formatRoleInSentence,
+  getHost,
   splitTextLink,
   type UseItem,
 } from "@/lib/uses";
@@ -23,7 +24,7 @@ const since = formatMonth(item.startedAt);
 const meta = [item.category, since && `since ${since}`].filter(Boolean);
 const reason = item.reason ? splitTextLink(item.reason) : undefined;
 const downside = item.downside ? splitTextLink(item.downside) : undefined;
-const host = item.url ? new URL(item.url).hostname.replace(/^www\./, "") : "";
+const host = item.url ? getHost(item.url) : "";
 const statusLabel =
   item.status === "trying"
     ? "Trying out"

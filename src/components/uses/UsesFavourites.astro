@@ -1,5 +1,6 @@
 ---
-import type { UseItem } from "@/lib/uses";
+import ExternalIcon from "@/components/utils/ExternalIcon.astro";
+import { getHost, type UseItem } from "@/lib/uses";
 
 import UseIcon from "./UseIcon.astro";
 
@@ -13,10 +14,27 @@ const { items } = Astro.props;
 <ul class="uses-favourites" data-favourites>
   {items.map((item, index) => (
     <li class="uses-favourite" style={`--i: ${index}`}>
-      <a class="uses-favourite-link" href={`#${item.rkey}`}>
-        <UseIcon class="uses-favourite-icon" item={item} size={76} eager />
-        <span class="uses-favourite-name">{item.name}</span>
-      </a>
+      {item.url ? (
+        <a class="uses-favourite-link" href={item.url}>
+          <span class="uses-favourite-art">
+            <UseIcon class="uses-favourite-icon" item={item} size={76} eager />
+            <span class="uses-favourite-arrow" aria-hidden="true">
+              <ExternalIcon size={11} />
+            </span>
+          </span>
+          <span class="uses-favourite-name">
+            {item.name}
+            <span class="sr-only">, {getHost(item.url)}</span>
+          </span>
+        </a>
+      ) : (
+        <span class="uses-favourite-link">
+          <span class="uses-favourite-art">
+            <UseIcon class="uses-favourite-icon" item={item} size={76} eager />
+          </span>
+          <span class="uses-favourite-name">{item.name}</span>
+        </span>
+      )}
     </li>
   ))}
 </ul>
@@ -47,6 +65,40 @@ const { items } = Astro.props;
     padding: 6px;
     border-radius: 18px;
     text-align: center;
+  }
+
+  .uses-favourite-art {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Links that leave the site get an arrow, here only on hover and focus. */
+  .uses-favourite-arrow {
+    position: absolute;
+    top: -6px;
+    right: calc(50% - min(38px, 50%) - 6px);
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--card-bg);
+    color: var(--text);
+    box-shadow: 0 4px 10px -4px var(--header-shadow);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.2s ease,
+      scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+    pointer-events: none;
+  }
+
+  .uses-favourite-link:is(:hover, :focus-visible) .uses-favourite-arrow {
+    opacity: 1;
+    scale: 1;
   }
 
   .uses-favourite-link :global(.uses-favourite-icon) {

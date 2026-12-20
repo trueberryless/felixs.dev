@@ -142,6 +142,11 @@ export function formatRole(role: string): string {
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 
+/** A website's host without `www.`, like "zed.dev". */
+export function getHost(url: string): string {
+  return new URL(url).hostname.replace(/^www\./, "");
+}
+
 /** Bluesky's image CDN serves any blob in my repo, sized and as WebP. */
 export function getIconUrl(
   icon: UseIcon,

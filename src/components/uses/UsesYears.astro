@@ -34,14 +34,10 @@ const describe = (item: UseItem) =>
               >
                 {items.map((item, index) => (
                   <li style={`--i: ${index}`}>
-                    <a
-                      class="uses-year-item"
-                      href={`#${item.rkey}`}
-                      aria-label={describe(item)}
-                      data-label={describe(item)}
-                    >
+                    <span class="uses-year-item" data-label={describe(item)}>
                       <UseIcon item={item} size={26} />
-                    </a>
+                      <span class="sr-only">{describe(item)}</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -131,10 +127,6 @@ const describe = (item: UseItem) =>
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .uses-year-item:focus-visible {
-    outline-offset: 2px;
-  }
-
   @media (hover: hover) and (pointer: fine) {
     .uses-year-item:hover {
       transform: translateY(-3px) scale(1.15);
@@ -198,16 +190,8 @@ const describe = (item: UseItem) =>
         if (readout) readout.textContent = item?.dataset.label ?? hint;
       };
       this.addEventListener("pointerover", show);
-      this.addEventListener("focusin", show);
       this.addEventListener("pointerleave", () => {
-        if (readout && !this.contains(document.activeElement)) {
-          readout.textContent = hint;
-        }
-      });
-      this.addEventListener("focusout", (event) => {
-        if (readout && !this.contains(event.relatedTarget as Node | null)) {
-          readout.textContent = hint;
-        }
+        if (readout) readout.textContent = hint;
       });
     }
   }

@@ -1,4 +1,5 @@
 ---
+import ExternalIcon from "@/components/utils/ExternalIcon.astro";
 import { formatDuration, formatMonth, type UseItem } from "@/lib/uses";
 
 import UseIcon from "./UseIcon.astro";
@@ -17,10 +18,18 @@ const longest = Math.max(...entries.map(({ months }) => months), 1);
       class="uses-longest-row"
       style={`--value: ${Math.max(months / longest, 0.02)}; --i: ${index}`}
     >
-      <a class="uses-longest-name" href={`#${item.rkey}`}>
-        <UseIcon item={item} size={28} />
-        <span>{item.name}</span>
-      </a>
+      {item.url ? (
+        <a class="uses-longest-name" href={item.url}>
+          <UseIcon item={item} size={28} />
+          <span class="uses-longest-label">{item.name}</span>
+          <ExternalIcon size={11} class="uses-longest-external" />
+        </a>
+      ) : (
+        <span class="uses-longest-name">
+          <UseIcon item={item} size={28} />
+          <span class="uses-longest-label">{item.name}</span>
+        </span>
+      )}
       <span class="uses-longest-bar" aria-hidden="true" />
       <span class="uses-longest-value">
         {formatDuration(months)}
@@ -55,17 +64,27 @@ const longest = Math.max(...entries.map(({ months }) => months), 1);
     font-size: 0.95rem;
   }
 
-  .uses-longest-name span:last-child {
+  .uses-longest-label {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .uses-longest-name :global(.uses-longest-external) {
+    margin-left: -4px;
+    color: var(--text-muted);
+    transition: translate 0.2s ease;
+  }
+
   @media (hover: hover) {
-    .uses-longest-name:hover span:last-child {
+    a.uses-longest-name:hover .uses-longest-label {
       text-decoration: underline;
       text-decoration-thickness: 1px;
       text-underline-offset: 3px;
+    }
+
+    a.uses-longest-name:hover :global(.uses-longest-external) {
+      translate: 2px -2px;
     }
   }
 
