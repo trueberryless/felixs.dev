@@ -150,19 +150,42 @@ const numbers = [
 
   class UsesPage extends HTMLElement {
     #kind: string | undefined;
+    #onHashChange = () => this.#reveal(location.hash.slice(1), true);
 
     connectedCallback() {
+      window.addEventListener("hashchange", this.#onHashChange);
       if (this.dataset.ready !== undefined) return;
       this.dataset.ready = "";
       this.addEventListener("click", (event) => {
-        const chip = (event.target as Element).closest<HTMLElement>(
-          ".uses-filter"
-        );
-        if (!chip) return;
-        const { kind } = chip.dataset;
-        this.#kind = this.#kind === kind ? undefined : kind;
-        this.#apply();
+        const target = event.target as Element;
+        const chip = target.closest<HTMLElement>(".uses-filter");
+        if (chip) {
+          const { kind } = chip.dataset;
+          this.#kind = this.#kind === kind ? undefined : kind;
+          this.#apply();
+          return;
+        }
+        const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+        if (link) this.#reveal(link.hash.slice(1), false);
       });
+      // Cards arrive too late for the browser's own jump to the hash.
+      this.#reveal(location.hash.slice(1), true);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener("hashchange", this.#onHashChange);
+    }
+
+    #reveal(id: string, shouldScroll: boolean) {
+      const card = id
+        ? this.querySelector<HTMLElement>(`.use-card[id="${CSS.escape(id)}"]`)
+        : null;
+      if (!card) return;
+      if (card.hidden) {
+        this.#kind = undefined;
+        this.#apply();
+      }
+      if (shouldScroll) card.scrollIntoView({ block: "start" });
     }
 
     #apply() {

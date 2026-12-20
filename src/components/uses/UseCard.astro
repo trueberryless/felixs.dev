@@ -94,7 +94,7 @@ const statusLabel =
         {downside.before}
         {downside.link && (
           <>
-            {" "}
+            {downside.after ? " (" : " "}
             <a href={downside.link.url}>
               {downside.link.host}
               <ExternalIcon size={11} />

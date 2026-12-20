@@ -394,7 +394,9 @@ function getText(value: unknown): string | undefined {
 }
 
 function getUrl(value: unknown): string | undefined {
-  return typeof value === "string" && /^https?:\/\//.test(value)
+  return typeof value === "string" &&
+    /^https?:\/\//.test(value) &&
+    URL.canParse(value)
     ? value
     : undefined;
 }

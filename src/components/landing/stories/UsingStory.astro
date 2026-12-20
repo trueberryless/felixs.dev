@@ -378,8 +378,33 @@ const placeholder = `Search ${active.length} things`;
     #turn = 0;
     #paused = false;
     #visible = false;
+    #observer: IntersectionObserver | undefined;
+    #onVisibilityChange = () => {
+      if (document.hidden) this.#stopDemo();
+      else this.#queue(900);
+    };
 
     connectedCallback() {
+      this.#setUp();
+      this.#observer = new IntersectionObserver(([entry]) => {
+        this.#visible = Boolean(entry?.isIntersecting);
+        if (this.#visible) this.#queue(900);
+        else this.#stopDemo();
+      });
+      this.#observer.observe(this);
+      document.addEventListener("visibilitychange", this.#onVisibilityChange);
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.#timer);
+      this.#observer?.disconnect();
+      document.removeEventListener(
+        "visibilitychange",
+        this.#onVisibilityChange
+      );
+    }
+
+    #setUp() {
       if (this.dataset.ready !== undefined) return;
       this.dataset.ready = "";
       this.#demo = JSON.parse(this.dataset.demo ?? "[]") as string[];
@@ -436,27 +461,14 @@ const placeholder = `Search ${active.length} things`;
       this.addEventListener("focusout", (event) => {
         if (!this.contains(event.relatedTarget as Node | null)) resume();
       });
-
-      new IntersectionObserver(([entry]) => {
-        this.#visible = Boolean(entry?.isIntersecting);
-        if (this.#visible) this.#queue(900);
-        else this.#stopDemo();
-      }).observe(this);
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) this.#stopDemo();
-        else this.#queue(900);
-      });
-    }
-
-    disconnectedCallback() {
-      window.clearTimeout(this.#timer);
     }
 
     #visibleLinks() {
-      return this.#rows
-        .filter((row) => !row.hidden)
-        .map((row) => row.querySelector<HTMLAnchorElement>("a"))
-        .filter((link) => link !== null);
+      return [
+        ...this.querySelectorAll<HTMLAnchorElement>(
+          ".launcher-result:not([hidden]) a"
+        ),
+      ];
     }
 
     #canPlay() {

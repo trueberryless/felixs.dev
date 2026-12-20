@@ -17,7 +17,7 @@ export function rankResults(
   results: { key: string; rank: number; terms: string }[],
   query: string
 ): string[] {
-  const needle = query.trim().toLowerCase();
+  const needle = query.trim().toLowerCase().replaceAll(SEPARATOR, " ");
 
   return results
     .flatMap((result) => {

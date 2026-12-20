@@ -25,4 +25,8 @@ describe('rankResults', () => {
     expect(rankResults(results, 'CODE EDITOR')).toEqual(['zed'])
     expect(rankResults(results, 'kettle')).toEqual([])
   })
+
+  test('matches names that contain the term separator', () => {
+    expect(rankResults([{ key: 'ab', rank: 0, terms: joinTerms(['A|B']) }], 'a|b')).toEqual(['ab'])
+  })
 })

@@ -74,6 +74,7 @@ describe('parseUseItem', () => {
 
     expect(parsed.icon).toEqual({ alt: 'A logo', cid: 'bafkrei123' })
     expect(parsed.url).toBeUndefined()
+    expect(item('empty-url', { name: 'Empty', url: 'https://' }).url).toBeUndefined()
   })
 
   test('keeps parts of a bundle except the item itself', () => {
