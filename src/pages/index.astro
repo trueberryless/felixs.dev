@@ -7,6 +7,7 @@ import ListeningStory from "@/components/landing/stories/ListeningStory.astro";
 import MeetingStory from "@/components/landing/stories/MeetingStory.astro";
 import ReadingStory from "@/components/landing/stories/ReadingStory.astro";
 import SocialStory from "@/components/landing/stories/SocialStory.astro";
+import UsingStory from "@/components/landing/stories/UsingStory.astro";
 import WorkingStory from "@/components/landing/stories/WorkingStory.astro";
 import WritingStory from "@/components/landing/stories/WritingStory.astro";
 import StorySkeleton from "@/components/story/StorySkeleton.astro";
@@ -81,6 +82,24 @@ export const prerender = true;
             visual={368 / 158}
           />
         </ListeningStory>
+        <UsingStory server:defer>
+          <StorySkeleton
+            slot="fallback"
+            kicker="Using"
+            href="/uses"
+            linkText="See everything I use"
+            title={[{ bone: "30" }, " things I actually use"]}
+            text={[
+              [
+                {
+                  bone: "Zen Browser as my browser, Zed as my code editor and Rex as my terminal.",
+                },
+              ],
+              [{ bone: "14" }, " of them are new this year."],
+            ]}
+            visual={{ height: 358, maxWidth: 440 }}
+          />
+        </UsingStory>
         <WorkingStory server:defer>
           <StorySkeleton
             slot="fallback"
@@ -150,7 +169,7 @@ export const prerender = true;
     }
 
     .stories {
-      height: calc(var(--count, 7) * 85svh + 100svh);
+      height: calc(var(--count, 8) * 85svh + 100svh);
     }
 
     .stories-stage {

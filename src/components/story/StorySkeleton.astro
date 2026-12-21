@@ -11,8 +11,8 @@ interface Props {
   text: Part[][];
   /** The title, with bones for the parts that come from data. */
   title: Part[];
-  /** Width over height of the story's chart. */
-  visual: number;
+  /** Width over height of the story's chart, or its height in pixels. */
+  visual: number | { height: number; maxWidth: number };
 }
 
 // A story as it will look, with the same copy and bones where its data goes.
@@ -41,7 +41,11 @@ const { href, kicker, linkText, text, title, visual } = Astro.props;
   <div
     slot="visual"
     class="skeleton story-skeleton-visual bone"
-    style={`aspect-ratio: ${visual}`}
+    style={
+      typeof visual === "number"
+        ? `aspect-ratio: ${visual}`
+        : `height: ${visual.height}px; max-width: ${visual.maxWidth}px; margin-inline: auto`
+    }
     aria-hidden="true"
   />
 </Story>

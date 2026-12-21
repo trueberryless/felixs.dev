@@ -8,6 +8,7 @@ const pages = [
   { heading: 'Events', path: '/events', title: /Events/ },
   { heading: 'Open Source', path: '/projects', title: /Projects/ },
   { heading: 'Resume', path: '/resume', title: /Resume/ },
+  { heading: 'Uses', path: '/uses', title: /Uses/ },
 ]
 
 test.describe('home page', () => {
@@ -57,6 +58,26 @@ test.describe('landing stage', () => {
   })
 })
 
+test.describe('using story', () => {
+  test('searches what I use', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    const search = page.getByLabel('Search what I use')
+    // Streams in with the using.is records.
+    await expect(search).toBeVisible({ timeout: 30_000 })
+
+    const results = page.getByRole('list', { name: 'Results' }).getByRole('link')
+    await expect(results).toHaveCount(5)
+    const first = await results.first().textContent()
+    await search.fill(first?.trim().split(/\s+/)[0] ?? '')
+    await expect(results.first()).toHaveText(first ?? '')
+
+    await search.fill('no such thing at all')
+    await expect(page.getByText('Nothing like that, yet.')).toBeVisible()
+    await expect(results).toHaveCount(0)
+  })
+})
+
 test('shows the not found page', async ({ page }) => {
   const response = await page.goto('/does-not-exist')
 
@@ -75,7 +96,7 @@ test.describe('blog post', () => {
 })
 
 test.describe('accessibility', () => {
-  for (const path of ['/', '/blog', '/blog/3mpvwzmluok2z', '/books', '/music', '/events', '/projects', '/resume', '/404']) {
+  for (const path of ['/', '/blog', '/blog/3mpvwzmluok2z', '/books', '/music', '/events', '/projects', '/resume', '/uses', '/404']) {
     for (const colorScheme of ['dark', 'light'] as const) {
       test(`${path} has no violations in ${colorScheme} mode`, async ({ page }) => {
         // axe would catch sections mid-fade, so reduced motion shows them
@@ -105,7 +126,7 @@ for (const width of [320, 200, 136]) {
   test.describe(`at ${width} pixels wide`, () => {
     test.use({ viewport: { height: 800, width } })
 
-    for (const path of ['/', '/blog', '/books', '/music', '/events', '/projects', '/resume', '/404']) {
+    for (const path of ['/', '/blog', '/books', '/music', '/events', '/projects', '/resume', '/uses', '/404']) {
       test(`${path} keeps its content inside the screen`, async ({ page }) => {
         await page.goto(path)
         await page.waitForLoadState('networkidle')
