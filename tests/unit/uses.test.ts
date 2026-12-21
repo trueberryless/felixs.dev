@@ -91,6 +91,7 @@ describe('parseUseItem', () => {
     expect(parseUseItem(record('empty', { name: ' ' }))).toBeUndefined()
     expect(parseUseItem({ value: {} })).toBeUndefined()
     expect(item('d', { name: 'D', startedAt: '2025-09-01' }).startedAt).toBeUndefined()
+    expect(item('m', { name: 'M', startedAt: '2025-13' }).startedAt).toBeUndefined()
   })
 })
 

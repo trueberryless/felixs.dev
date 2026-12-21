@@ -6,7 +6,7 @@ const ITEM_COLLECTION = "is.using.item";
 const PROFILE_COLLECTION = "is.using.profile";
 const TIMEOUT_MS = 15_000;
 const TOKEN_RE = /^(?:is\.using\.defs#)?(?:kind|area|status)?([A-Za-z]+)$/;
-const MONTH_RE = /^(\d{4})(?:-(\d{2}))?$/;
+const MONTH_RE = /^(\d{4})(?:-(0[1-9]|1[0-2]))?$/;
 
 const KINDS = ["hardware", "software", "service"] as const;
 const STATUSES = ["using", "trying", "planned", "dropped"] as const;
