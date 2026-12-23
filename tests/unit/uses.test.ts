@@ -4,6 +4,7 @@ import {
   formatDuration,
   formatList,
   formatMonth,
+  formatPeriod,
   formatRole,
   formatRoleInSentence,
   getActiveItems,
@@ -13,6 +14,7 @@ import {
   getLongestUsed,
   getMonthsUsed,
   getRolesByItem,
+  getStartedItems,
   getStartedThisYear,
   parseUseItem,
   resolveUses,
@@ -138,6 +140,23 @@ describe('stats', () => {
     const hidden = item('hidden', { excludeFromCounts: true, name: 'Hidden' })
 
     expect(getActiveItems([zed, dropped, hidden])).toEqual([zed])
+  })
+
+  test('keeps dropped items among the started ones, without planned and hidden ones', () => {
+    const dropped = item('dropped', { name: 'Dropped', status: 'is.using.defs#statusDropped' })
+    const planned = item('planned', { name: 'Planned', status: 'is.using.defs#statusPlanned' })
+    const hidden = item('hidden', { excludeFromCounts: true, name: 'Hidden' })
+
+    expect(getStartedItems([zed, dropped, planned, hidden])).toEqual([zed, dropped])
+  })
+
+  test('formats the period an item was in use', () => {
+    const dropped = { name: 'Arc', startedAt: '2023-12', status: 'dropped' }
+
+    expect(formatPeriod(zed)).toBe('since Oct 2025')
+    expect(formatPeriod(item('arc', { ...dropped, endedAt: '2024-10' }))).toBe('Dec 2023 to Oct 2024')
+    expect(formatPeriod(item('arc', dropped))).toBe('from Dec 2023, no longer in use')
+    expect(formatPeriod(item('n', { name: 'N' }))).toBeUndefined()
   })
 
   test('groups by kind and year', () => {

@@ -175,6 +175,15 @@ export function formatMonth(month: string | undefined): string | undefined {
   }).format(ms);
 }
 
+/** Like "since Oct 2025", or "Dec 2023 to Oct 2024" for a dropped item. */
+export function formatPeriod(item: UseItem): string | undefined {
+  const start = formatMonth(item.startedAt);
+  if (!start) return undefined;
+  if (item.status !== "dropped") return `since ${start}`;
+  const end = formatMonth(item.endedAt);
+  return end ? `${start} to ${end}` : `from ${start}, no longer in use`;
+}
+
 /** Whole months from a start until `nowMs`, or until the item was dropped. */
 export function getMonthsUsed(item: UseItem, nowMs: number): number {
   const start = monthToMs(item.startedAt);
@@ -207,6 +216,11 @@ export function getActiveItems(items: UseItem[]): UseItem[] {
     (item) =>
       item.isCounted && (item.status === "using" || item.status === "trying")
   );
+}
+
+/** Items I use, try or have dropped, without planned ones or hidden counts. */
+export function getStartedItems(items: UseItem[]): UseItem[] {
+  return items.filter((item) => item.isCounted && item.status !== "planned");
 }
 
 /** How many items of each kind, in the order devices, apps, services. */

@@ -15,6 +15,7 @@ import {
   getKindCounts,
   getLongestUsed,
   getRolesByItem,
+  getStartedItems,
   getStartedThisYear,
 } from "@/lib/uses";
 
@@ -34,7 +35,7 @@ const dropped = (uses?.items ?? []).filter((item) => item.status === "dropped");
 const featured = new Set(uses?.featured.map(({ uri }) => uri));
 const roles = getRolesByItem(uses?.defaults ?? []);
 const kinds = getKindCounts(listed);
-const years = getItemsPerYear(active, nowMs);
+const years = getItemsPerYear(getStartedItems(uses?.items ?? []), nowMs);
 const longest = getLongestUsed(active, nowMs);
 const [oldest] = longest;
 const numbers = [
@@ -96,7 +97,7 @@ const numbers = [
       <Section title="Picked up over the years">
         <UsesYears
           years={years}
-          label="Things I still use, by the year I started using them"
+          label="Things I use or used, by the year I started using them"
         />
       </Section>
     )}
