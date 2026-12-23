@@ -422,11 +422,6 @@ const prints = await Promise.all(
           </span>{" "}
         </>
       ))}
-      <span class="hero-ball" aria-hidden="true" data-ball hidden>
-        <span class="hero-ball-lift">
-          <span class="hero-ball-drop" />
-        </span>
-      </span>
     </h1>
   </div>
   {/* Runs right away, so the logos are in place before the first paint. */}
@@ -437,7 +432,7 @@ const prints = await Promise.all(
 <script>
   document.addEventListener("click", (event) => {
     if ((event.target as Element).closest("[data-name-dot]")) {
-      window.heroName?.play(true);
+      window.heroName?.play();
     }
   });
 </script>
@@ -608,22 +603,6 @@ const prints = await Promise.all(
       inset 0 -1px 0 oklch(0 0 0 / 0.4);
   }
 
-  .logo-wrapper:hover {
-    box-shadow:
-      0 24px 48px oklch(0.2 0.02 60 / 0.25),
-      inset 0 1px 0 oklch(1 0 0 / 0.4);
-    border-color: var(--text-muted);
-  }
-
-  :root.dark .logo-wrapper:hover {
-    box-shadow:
-      0 24px 48px oklch(0 0 0 / 0.8),
-      0 8px 16px oklch(0 0 0 / 0.6),
-      inset 0 1px 0 oklch(1 0 0 / 0.2),
-      inset 0 -1px 0 oklch(0 0 0 / 0.4);
-    border-color: oklch(0.65 0.01 250);
-  }
-
   .planet-print {
     display: none;
   }
@@ -722,6 +701,12 @@ const prints = await Promise.all(
     cursor: pointer;
   }
 
+  /* While the dot is out as the cursor, a ring keeps its place. */
+  :root.has-dot:not([data-naming]) .hero-dot {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--text-muted);
+  }
+
   .hero-dot::after {
     content: "";
     position: absolute;
@@ -729,27 +714,6 @@ const prints = await Promise.all(
     width: 44px;
     height: 44px;
     translate: -50% -50%;
-  }
-
-  .hero-ball,
-  .hero-ball-lift,
-  .hero-ball-drop {
-    position: absolute;
-    inset: 0 auto auto 0;
-    will-change: transform;
-    pointer-events: none;
-  }
-
-  .hero-ball[hidden] {
-    display: none;
-  }
-
-  .hero-ball-drop {
-    width: 0.15em;
-    height: 0.15em;
-    margin: -0.075em;
-    border-radius: 50%;
-    background: var(--text);
   }
 
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -775,15 +739,6 @@ const prints = await Promise.all(
     .logo-wrapper {
       animation: none !important;
       transition: none;
-    }
-
-    .logo-wrapper:hover {
-      scale: 1;
-    }
-
-    .logo-wrapper:hover .tech-logo {
-      scale: 1;
-      rotate: 0deg;
     }
   }
 
