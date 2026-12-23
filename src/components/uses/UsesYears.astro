@@ -1,5 +1,5 @@
 ---
-import { formatMonth, type UseItem } from "@/lib/uses";
+import { formatPeriod, type UseItem } from "@/lib/uses";
 
 import UseIcon from "./UseIcon.astro";
 
@@ -9,11 +9,9 @@ interface Props {
 }
 
 const { label, years } = Astro.props;
-const HINT = "Each icon is something I started using that year.";
+const HINT = "What I started using each year, grey if I stopped.";
 const describe = (item: UseItem) =>
-  [item.name, item.category, `since ${formatMonth(item.startedAt)}`]
-    .filter(Boolean)
-    .join(" · ");
+  [item.name, item.category, formatPeriod(item)].filter(Boolean).join(" · ");
 ---
 
 <uses-years class="uses-years" data-reveal>
@@ -40,7 +38,11 @@ const describe = (item: UseItem) =>
               >
                 {items.map((item, index) => (
                   <li style={`--i: ${index}`}>
-                    <span class="uses-year-item" data-label={describe(item)}>
+                    <span
+                      class="uses-year-item"
+                      data-dropped={item.status === "dropped" || undefined}
+                      data-label={describe(item)}
+                    >
                       <UseIcon item={item} size={26} />
                       <span class="sr-only">{describe(item)}</span>
                     </span>
@@ -131,6 +133,11 @@ const describe = (item: UseItem) =>
     display: flex;
     border-radius: 8px;
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .uses-year-item[data-dropped] {
+    filter: grayscale(1);
+    opacity: 0.5;
   }
 
   @media (hover: hover) and (pointer: fine) {
