@@ -134,6 +134,9 @@ export const prerender = true;
           />
         </SocialStory>
       </div>
+      <nav class="stories-rail" aria-label="Sections">
+        <ol data-rail></ol>
+      </nav>
     </div>
   </div>
 </Layout>
@@ -158,6 +161,10 @@ export const prerender = true;
   .stories-stage {
     display: flex;
     flex-direction: column;
+  }
+
+  .stories-rail {
+    display: none;
   }
 
   /* Wide screens pin one stage like slides: the section matching the scroll
@@ -194,6 +201,78 @@ export const prerender = true;
     .stories :global(.story-frame > *) {
       padding-block: 0;
       min-height: 0;
+    }
+
+    @media (min-width: 960px) {
+      .stories-rail {
+        position: absolute;
+        inset-block: 0;
+        right: calc(50% - min(50vw, 480px) + 8px);
+        display: block;
+        pointer-events: none;
+      }
+    }
+
+    .stories-rail ol {
+      position: sticky;
+      top: 50svh;
+      display: flex;
+      flex-direction: column;
+      list-style: none;
+      margin-block: 40svh;
+      pointer-events: auto;
+      translate: 0 -50%;
+    }
+
+    .stories-rail :global(button) {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .stories-rail :global(button::before) {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 4px;
+      background: currentColor;
+      opacity: 0.5;
+      transition:
+        height 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+        opacity 0.25s ease;
+    }
+
+    .stories-rail :global(button[aria-current]::before) {
+      height: 22px;
+      opacity: 1;
+    }
+
+    .stories-rail :global(button::after) {
+      content: attr(data-rail-label);
+      position: absolute;
+      right: 100%;
+      padding-right: 8px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      opacity: 0;
+      translate: 6px 0;
+      pointer-events: none;
+      transition:
+        opacity 0.2s ease,
+        translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+    }
+
+    .stories-rail :global(button:is(:hover, :focus-visible)::after) {
+      opacity: 1;
+      translate: none;
     }
 
     /* The stage overlaps the end of the intro, so only the active section takes

@@ -40,6 +40,7 @@ function setup() {
       frame.dataset.active = String(position === index);
       frame.dataset.side = position < index ? "before" : "after";
     });
+    markRail();
   };
 
   // The scroll position that puts a section on stage.
@@ -59,6 +60,38 @@ function setup() {
       snap.setAttribute("aria-hidden", "true");
       snap.style.setProperty("--i", String(index));
       root.append(snap);
+    });
+  };
+
+  // A dot per section beside the stage, the current one stretched into a pill.
+  const drawRail = () => {
+    const rail = root.querySelector<HTMLElement>("[data-rail]");
+    if (!rail) return;
+    const labels = frames.map(
+      (frame) => frame.querySelector(".story-kicker")?.textContent?.trim() ?? ""
+    );
+    if (rail.dataset.labels === labels.join()) return;
+    rail.dataset.labels = labels.join();
+    rail.replaceChildren(
+      ...labels.map((label, index) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-label", label);
+        button.dataset.railLabel = label;
+        button.addEventListener("click", () => {
+          window.scrollTo({ behavior: "smooth", top: scrollTopOf(index) });
+        });
+        item.append(button);
+        return item;
+      })
+    );
+  };
+
+  const markRail = () => {
+    root.querySelectorAll("[data-rail] button").forEach((button, index) => {
+      if (index === active) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
     });
   };
 
@@ -104,6 +137,7 @@ function setup() {
     root.style.setProperty("--count", String(frames.length));
     active = -2;
     placeSnaps();
+    drawRail();
     update();
   };
 
