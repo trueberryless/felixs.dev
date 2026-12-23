@@ -1,0 +1,10 @@
+.tap-drop {
+  position: fixed;
+  z-index: 3200;
+  width: 56px;
+  height: 56px;
+  margin: -28px;
+  border-radius: 50%;
+  background: var(--text);
+  pointer-events: none;
+}
