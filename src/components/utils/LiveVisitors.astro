@@ -118,8 +118,6 @@ const MAX_SATELLITES = 12;
       if (isFirst) {
         this.classList.add("is-intro");
         setTimeout(() => this.classList.remove("is-intro"), INTRO_MS);
-      } else if (count > previous) {
-        this.#celebrate(count - previous);
       }
     }
 
@@ -205,19 +203,6 @@ const MAX_SATELLITES = 12;
         this.#satellites.push(satellite);
       }
     }
-
-    #celebrate(joined: number) {
-      const bubble = document.createElement("span");
-      bubble.className = "lv-bubble";
-      bubble.setAttribute("aria-hidden", "true");
-      bubble.textContent = `+${joined}`;
-      this.querySelector(".lv-pill")?.append(bubble);
-      bubble.addEventListener("animationend", () => bubble.remove());
-
-      this.classList.remove("is-pinged");
-      void this.offsetWidth;
-      this.classList.add("is-pinged");
-    }
   }
 
   function getVisitorId() {
@@ -291,7 +276,6 @@ const MAX_SATELLITES = 12;
       box-shadow 0.3s ease;
   }
 
-  .live-visitors:hover .lv-pill,
   .live-visitors.is-intro .lv-pill {
     border-color: color-mix(in oklch, var(--lv-green) 55%, var(--border));
     box-shadow:
@@ -378,21 +362,6 @@ const MAX_SATELLITES = 12;
   .live-visitors.is-intro .lv-label-inner {
     filter: blur(0);
     transition-delay: 0.15s;
-  }
-
-  .lv-pill :global(.lv-bubble) {
-    position: absolute;
-    right: 12px;
-    bottom: 100%;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--lv-green);
-    pointer-events: none;
-    animation: lv-float 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .live-visitors.is-pinged .lv-pill {
-    animation: lv-ping 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
   :global(:root.space) .live-visitors {
@@ -510,27 +479,6 @@ const MAX_SATELLITES = 12;
     }
   }
 
-  @keyframes lv-float {
-    from {
-      opacity: 0;
-      transform: translateY(6px) scale(0.8);
-    }
-    25% {
-      opacity: 1;
-      transform: translateY(-4px) scale(1.1);
-    }
-    to {
-      opacity: 0;
-      transform: translateY(-22px) scale(1);
-    }
-  }
-
-  @keyframes lv-ping {
-    40% {
-      transform: scale(1.08);
-    }
-  }
-
   @keyframes lv-orbit {
     from {
       transform: rotate(var(--start)) translateX(var(--radius));
@@ -568,8 +516,6 @@ const MAX_SATELLITES = 12;
   @media (prefers-reduced-motion: reduce) {
     .live-visitors,
     .lv-dot::after,
-    .lv-pill :global(.lv-bubble),
-    .live-visitors.is-pinged .lv-pill,
     .lv-orbits :global(.lv-satellite)::before {
       animation: none !important;
     }
