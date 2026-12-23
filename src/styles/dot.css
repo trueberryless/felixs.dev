@@ -15,29 +15,22 @@
   background: none;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.18s ease;
-  view-transition-name: ink-dot;
 }
 
-.has-dot #dot {
+.has-dot:not([data-naming]) #dot {
   opacity: 1;
 }
 
 .dot-body {
   --ink: var(--text);
-  --paper: var(--card-bg);
 
   position: absolute;
-  display: grid;
-  place-items: center;
-  color: var(--paper);
   contain: layout style;
   will-change: transform;
 }
 
 #dot[data-inverted] .dot-body {
   --ink: var(--card-bg);
-  --paper: var(--text);
 }
 
 /* The fill fades on its own, so the shape is never see-through by accident. */
@@ -47,51 +40,21 @@
   inset: 0;
   border-radius: inherit;
   background: var(--ink);
-  box-shadow: 0 0 0 1.5px color-mix(in oklch, var(--paper) 55%, transparent);
-  transition:
-    opacity 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
-#dot:is([data-kind="wrap"], [data-kind="ring"]) .dot-body::before {
-  opacity: 0.13;
-  box-shadow: none;
+#dot[data-kind="wrap"] .dot-body::before {
+  opacity: 0.08;
 }
 
-#dot[data-kind="ring"] .dot-body::before {
-  opacity: 0.24;
+.dark #dot[data-kind="wrap"] .dot-body::before {
+  opacity: 0.12;
 }
 
-#dot[data-kind="line"] .dot-body::before {
-  box-shadow: none;
-}
-
-/* Buttons fill up from where the pointer enters, as if the dot poured in. */
-#dot[data-kind="inside"] .dot-body::before {
-  opacity: 0;
-}
-
-.dot-body svg {
-  position: absolute;
-  width: 52%;
-  height: 52%;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-  scale: 0.3;
-  rotate: -45deg;
-  transition:
-    opacity 0.14s ease,
-    scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
-    rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.dot-body svg[data-shown] {
-  opacity: 1;
-  scale: 1;
-  rotate: 0deg;
+/* Without the dot, controls answer to a mouse by themselves. */
+@media (hover: hover) {
+  :root:not(.has-dot)
+    :is(a[href], button:not(:disabled), summary, [role="button"]):hover {
+    opacity: 0.8;
+  }
 }

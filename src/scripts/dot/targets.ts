@@ -1,9 +1,4 @@
-import {
-  type DotIcon,
-  type DotKind,
-  getDiscSize,
-  getDotKind,
-} from "@/lib/dot-shape";
+import { type Look, getMargin } from "@/lib/dot-shape";
 
 const INTERACTIVE = [
   "a[href]",
@@ -14,43 +9,26 @@ const INTERACTIVE = [
   "textarea",
   "[role='button']",
 ].join(", ");
-// Chart parts that answer to the pointer without being controls.
-const READABLE = [
-  ".area-point",
-  ".bubble-group",
-  ".career-row",
-  ".ms-clock-wedge",
-  ".ms-current-column",
-  ".radar-point",
-  ".uses-year-item",
-].join(", ");
 const TEXT_FIELD =
   "textarea, input:not([type='button'], [type='checkbox'], [type='radio'], [type='range'], [type='submit'])";
 const READING_TEXT =
   ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
-// Parts whose role and size alone don't say what they do.
-const SPECIAL: [string, DotIcon][] = [
-  [".post-lightbox", "close"],
-  [".post-zoom", "zoom"],
-  [".post-gif", "play"],
-];
+const FULL_STOP = "[data-name-dot]";
 
 const DOT_SIZE = 14;
-const RING_SIZE = 30;
-const LINE_HEIGHT = 3;
-const WRAP_MARGIN = { x: 9, y: 5 };
-// Controls this tall bring their own room and often sit close together.
-const ROOMY_HEIGHT = 28;
-const TIGHT_MARGIN = { x: 2, y: 2 };
-/** How far a wrapped shape leans towards the pointer. */
-const LEAN = 0.07;
+const CARET_WIDTH = 2;
+const BARE_RADIUS = 12;
+/** The share of the screen above which a target counts as its background. */
+const BACKDROP_SHARE = 0.6;
+
+type DotKind = "caret" | "dot" | "stop" | "wrap";
 
 export interface DotTarget {
   element: Element | undefined;
-  icon?: DotIcon | undefined;
   /** Drawn in the page's colour, on parts filled with the text colour. */
   isInverted: boolean;
   kind: DotKind;
+  look: Look;
   radius: number;
   size: number;
 }
@@ -67,91 +45,73 @@ export const RESTING_TARGET: DotTarget = {
   element: undefined,
   isInverted: false,
   kind: "dot",
+  look: "bare",
   radius: DOT_SIZE / 2,
   size: DOT_SIZE,
 };
 
 /** Finds what the pointer is over and what the dot becomes there. */
 export function findTarget(hit: Element | null): DotTarget {
-  if (!hit) return RESTING_TARGET;
-
-  for (const [selector, icon] of SPECIAL) {
-    const element = hit.closest(selector);
-    if (element)
-      return { ...RESTING_TARGET, element, icon, kind: "disc", size: 40 };
-  }
-
-  const element = hit.closest(INTERACTIVE) ?? hit.closest(READABLE);
+  const element = hit?.closest(INTERACTIVE);
   if (!element) {
-    const text = hit.closest(READING_TEXT);
+    const text = hit?.closest(READING_TEXT);
     return text ? getCaret(text) : RESTING_TARGET;
   }
   if (element.matches(":disabled, [aria-disabled='true']"))
     return RESTING_TARGET;
-  if (element.matches(TEXT_FIELD)) return getCaret(element);
+  if (element.matches(FULL_STOP))
+    return { ...RESTING_TARGET, element, kind: "stop" };
+
+  const field = element.matches(TEXT_FIELD)
+    ? element
+    : element.querySelector(TEXT_FIELD);
+  if (field) return getCaret(field);
 
   const box = element.getBoundingClientRect();
-  const style = getComputedStyle(element);
-  const isLink = element instanceof HTMLAnchorElement;
-  const { icon, kind } = getDotKind({
-    height: box.height,
-    isButtonPill: element.classList.contains("button"),
-    isExternal: isLink && element.origin !== location.origin,
-    isGraphic: element instanceof SVGElement,
-    isInline: style.display === "inline",
-    isLink,
-    isTextField: false,
-    width: box.width,
-  });
+  if (box.width * box.height > innerWidth * innerHeight * BACKDROP_SHARE)
+    return RESTING_TARGET;
+
+  const isGraphic = element instanceof SVGElement;
+  const surface = isGraphic ? undefined : getSurface(element, box);
   return {
     element,
-    icon,
-    isInverted:
-      kind === "wrap" && element.getAttribute("aria-pressed") === "true",
-    kind,
-    radius: Number.parseFloat(style.borderTopLeftRadius) || 8,
-    size: getSize(kind, box),
+    isInverted: element.getAttribute("aria-pressed") === "true",
+    kind: "wrap",
+    look: isGraphic ? "graphic" : surface === undefined ? "bare" : "surface",
+    radius: surface ?? (isGraphic ? box.height : BARE_RADIUS),
+    size: DOT_SIZE,
   };
 }
 
 /** Where the dot goes and how big it gets for a target. */
 export function getShape(
-  target: DotTarget,
+  { element, kind, look, radius, size }: DotTarget,
   pointer: { x: number; y: number }
 ): DotShape {
-  const { element, kind, radius, size } = target;
-  if (element && kind === "wrap") {
+  if (element && kind === "stop") {
     const box = element.getBoundingClientRect();
-    const margin = box.height < ROOMY_HEIGHT ? WRAP_MARGIN : TIGHT_MARGIN;
+    return {
+      ...getMiddle(box),
+      height: box.height,
+      radius: box.width / 2,
+      width: box.width,
+    };
+  }
+  if (element && kind === "wrap") {
+    const box = getHoveredBox(element, pointer);
+    const margin = getMargin(box, look);
     const width = box.width + margin.x * 2;
     const height = box.height + margin.y * 2;
     return {
+      ...getMiddle(box),
       height,
-      radius: Math.min(radius + margin.y, width / 2, height / 2),
+      radius: Math.min(radius, width / 2, height / 2),
       width,
-      ...leanTo(box, pointer),
     };
   }
-  if (element && kind === "line") {
-    const box = getLineBox(element, pointer);
-    return {
-      height: LINE_HEIGHT,
-      radius: LINE_HEIGHT / 2,
-      width: box.width,
-      x: box.left + box.width / 2,
-      y: box.bottom,
-    };
-  }
-  if (kind === "caret") {
-    return { height: size, radius: 1.5, width: 3, ...pointer };
-  }
+  if (kind === "caret")
+    return { height: size, radius: 1, width: CARET_WIDTH, ...pointer };
   return { height: size, radius: size / 2, width: size, ...pointer };
-}
-
-function getSize(kind: DotKind, box: DOMRect) {
-  if (kind === "disc") return getDiscSize(box);
-  if (kind === "ring") return RING_SIZE;
-  return kind === "inside" ? 0 : DOT_SIZE;
 }
 
 function getCaret(element: Element): DotTarget {
@@ -159,18 +119,35 @@ function getCaret(element: Element): DotTarget {
   return { ...RESTING_TARGET, element, kind: "caret", size: fontSize * 1.35 };
 }
 
-function leanTo(box: DOMRect, pointer: { x: number; y: number }) {
-  const x = box.left + box.width / 2;
-  const y = box.top + box.height / 2;
-  return { x: x + (pointer.x - x) * LEAN, y: y + (pointer.y - y) * LEAN };
+/** The corner radius of the box a target draws around itself, if it has one. */
+function getSurface(element: Element, box: DOMRect): number | undefined {
+  const child = element.firstElementChild;
+  const isWrapper =
+    element.childElementCount === 1 &&
+    child !== null &&
+    Math.abs(child.clientHeight - box.height) < 4 &&
+    Math.abs(child.clientWidth - box.width) < 4;
+  for (const candidate of isWrapper ? [element, child] : [element]) {
+    const style = getComputedStyle(candidate);
+    const isFilled =
+      style.backgroundColor !== "transparent" &&
+      !/(?:,|\/) ?0\)$/.test(style.backgroundColor);
+    if (isFilled || Number.parseFloat(style.borderTopWidth) > 0)
+      return Number.parseFloat(style.borderTopLeftRadius) || 0;
+  }
+  return undefined;
 }
 
-// A link broken over several lines is underlined where the pointer is.
-function getLineBox(element: Element, pointer: { y: number }): DOMRect {
+// A link broken over several lines is wrapped where the pointer is.
+function getHoveredBox(element: Element, { y }: { y: number }): DOMRect {
   const lines = [...element.getClientRects()].filter(({ width }) => width > 1);
   return (
-    lines.find(({ bottom, top }) => pointer.y >= top && pointer.y <= bottom) ??
+    lines.find(({ bottom, top }) => y >= top && y <= bottom) ??
     lines[0] ??
     element.getBoundingClientRect()
   );
+}
+
+function getMiddle(box: DOMRect) {
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 }

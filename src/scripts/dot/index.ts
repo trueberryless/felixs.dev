@@ -1,8 +1,4 @@
-import {
-  type DotIcon,
-  getStretchTransform,
-  getStretchVector,
-} from "@/lib/dot-shape";
+import { getStretchTransform, getStretchVector } from "@/lib/dot-shape";
 import {
   type SpringFeel,
   createSpring,
@@ -21,44 +17,48 @@ import {
 } from "./targets";
 
 // Only draws the cursor. Hit testing stays native, so clicks are untouched.
+// The dot always sits exactly at the pointer or its target. Springs only carry
+// the way between the two and the shape, so nothing trails behind.
 
-const FOLLOW: SpringFeel = { damping: 0.86, frequency: 62 };
-const MORPH: SpringFeel = { damping: 0.62, frequency: 30 };
-const ATTACH: SpringFeel = { damping: 0.74, frequency: 34 };
-const WOBBLE: SpringFeel = { damping: 0.42, frequency: 38 };
-const PRESSED_SCALE = 0.72;
+const TRAVEL: SpringFeel = { damping: 0.82, frequency: 36 };
+const MORPH: SpringFeel = { damping: 0.74, frequency: 32 };
+const WOBBLE: SpringFeel = { damping: 0.5, frequency: 40 };
+const PRESSED_SCALE = 0.97;
+const PRESSED_DOT_SCALE = 0.72;
 // Stretching reads on the small dot, a big shape would only look bent.
 const STRETCH_SIZE = 16;
-
-const ICONS: Record<DotIcon, string> = {
-  close: '<path d="M18 6 6 18M6 6l12 12"/>',
-  external: '<path d="M7 17 17 7M8 7h9v9"/>',
-  open: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-  play: '<path d="M8 5.5v13l10-6.5z" fill="currentColor"/>',
-  zoom: '<path d="M12 5v14M5 12h14"/>',
-};
+/** Moving this far during the opening takes the dot out of the name. */
+const TAKEOVER_DISTANCE = 16;
 
 const root = document.documentElement;
 const dot = document.createElement("div");
 const body = document.createElement("div");
-const icons = new Map<DotIcon, SVGElement>();
 
-const x = createSpring();
-const y = createSpring();
+const offsetX = createSpring();
+const offsetY = createSpring();
 const width = createSpring();
 const height = createSpring();
 const radius = createSpring();
 const press = createSpring(1);
 const stretchX = createSpring();
 const stretchY = createSpring();
-const springs = [x, y, width, height, radius, press, stretchX, stretchY];
+const springs = [offsetX, offsetY, width, height, radius, press];
+const stretches = [stretchX, stretchY];
 
 let target: DotTarget = RESTING_TARGET;
-let pointer: { x: number; y: number } | undefined;
+let pointer: Point | undefined;
+let pressedAt: Point | undefined;
+let position: Point = { x: 0, y: 0 };
 let isShown = false;
 let isHitStale = false;
+let needsRebase = false;
 let frame = 0;
 let last = 0;
+
+interface Point {
+  x: number;
+  y: number;
+}
 
 function build() {
   dot.id = "dot";
@@ -66,13 +66,6 @@ function build() {
   // The top layer keeps it above an open image dialog.
   dot.popover = "manual";
   body.className = "dot-body";
-  for (const [name, path] of Object.entries(ICONS) as [DotIcon, string][]) {
-    body.insertAdjacentHTML(
-      "beforeend",
-      `<svg viewBox="0 0 24 24" data-icon="${name}">${path}</svg>`
-    );
-    icons.set(name, body.lastElementChild as SVGElement);
-  }
   dot.append(body);
   // Next to the body, since the router replaces that on every page.
   root.append(dot);
@@ -80,17 +73,20 @@ function build() {
 
 function setTarget(next: DotTarget) {
   if (next.element === target.element && next.kind === target.kind) return;
+  // Text the pointer moves across keeps the caret where the pointer is.
+  needsRebase ||= isHeld(next) || isHeld(target);
   target = next;
   dot.dataset.kind = next.kind;
   dot.toggleAttribute("data-inverted", next.isInverted);
-  for (const [name, icon] of icons) {
-    icon.toggleAttribute("data-shown", name === next.icon);
-  }
+}
+
+function isHeld({ kind }: DotTarget) {
+  return kind === "wrap" || kind === "stop";
 }
 
 function step(now: number) {
   frame = 0;
-  const seconds = last ? (now - last) / 1000 : 1 / 60;
+  const seconds = last ? Math.max(now - last, 1) / 1000 : 1 / 60;
   last = now;
   if (!pointer) return;
 
@@ -100,29 +96,35 @@ function step(now: number) {
   }
 
   const shape = getShape(target, pointer);
-  const isAttached = target.kind === "wrap" || target.kind === "line";
-  x.target = shape.x;
-  y.target = shape.y;
+  // Another width means the next line of a link or a control that changed.
+  if (needsRebase || Math.abs(shape.width - width.target) > 1) {
+    needsRebase = false;
+    offsetX.value = position.x - shape.x;
+    offsetY.value = position.y - shape.y;
+  }
   width.target = shape.width;
   height.target = shape.height;
   radius.target = shape.radius;
 
-  const move = isAttached ? ATTACH : FOLLOW;
-  stepSpring(x, move, seconds);
-  stepSpring(y, move, seconds);
+  stepSpring(offsetX, TRAVEL, seconds);
+  stepSpring(offsetY, TRAVEL, seconds);
   for (const spring of [width, height, radius, press])
     stepSpring(spring, MORPH, seconds);
 
-  const stretch = getStretchVector(x.velocity, y.velocity);
+  const next = { x: shape.x + offsetX.value, y: shape.y + offsetY.value };
+  const stretch = getStretchVector(
+    (next.x - position.x) / seconds,
+    (next.y - position.y) / seconds
+  );
+  position = next;
   stretchX.target = stretch.x;
   stretchY.target = stretch.y;
-  stepSpring(stretchX, WOBBLE, seconds);
-  stepSpring(stretchY, WOBBLE, seconds);
+  for (const spring of stretches) stepSpring(spring, WOBBLE, seconds);
   paint();
 
-  const isSettled = springs.every((spring) =>
-    isResting(spring, spring === stretchX || spring === stretchY ? 0.002 : 0.05)
-  );
+  const isSettled =
+    springs.every((spring) => isResting(spring)) &&
+    stretches.every((spring) => isResting(spring, 0.002));
   if (isSettled) last = 0;
   else frame = requestAnimationFrame(step);
 }
@@ -135,7 +137,7 @@ function paint() {
     stretchX.value * share,
     stretchY.value * share
   );
-  dot.style.transform = `translate3d(${x.value.toFixed(2)}px, ${y.value.toFixed(2)}px, 0)`;
+  dot.style.transform = `translate3d(${position.x.toFixed(2)}px, ${position.y.toFixed(2)}px, 0)`;
   body.style.width = `${w.toFixed(2)}px`;
   body.style.height = `${h.toFixed(2)}px`;
   body.style.borderRadius = `${Math.max(0, radius.value).toFixed(2)}px`;
@@ -147,16 +149,16 @@ function wake() {
   if (pointer) frame ||= requestAnimationFrame(step);
 }
 
-function show(at: { x: number; y: number }) {
+function show(from: Point & { size: number }) {
   isShown = true;
   if (!dot.isConnected) build();
-  // The first time on the landing page, the dot is the name's full stop.
-  const origin = getBirthplace() ?? { ...at, size: 0 };
-  jumpTo(x, origin.x);
-  jumpTo(y, origin.y);
-  jumpTo(width, origin.size);
-  jumpTo(height, origin.size);
-  jumpTo(radius, origin.size / 2);
+  position = { x: from.x, y: from.y };
+  for (const spring of [offsetX, offsetY, stretchX, stretchY])
+    jumpTo(spring, 0);
+  jumpTo(width, from.size);
+  jumpTo(height, from.size);
+  jumpTo(radius, from.size / 2);
+  needsRebase = true;
   if (!dot.matches(":popover-open")) dot.showPopover();
   root.classList.add("has-dot");
 }
@@ -172,19 +174,25 @@ function hide() {
   root.classList.remove("has-dot");
 }
 
-let isBorn = false;
-function getBirthplace() {
-  if (isBorn) return undefined;
-  isBorn = true;
-  const box = document
-    .querySelector("[data-name-dot]")
-    ?.getBoundingClientRect();
-  if (!box || box.bottom < 0 || box.top > innerHeight) return undefined;
+/** The name's full stop, which is the dot until the pointer takes it. */
+function getFullStop() {
+  const mark = document.querySelector<HTMLElement>("[data-name-dot]");
+  const box = mark?.getBoundingClientRect();
+  if (!mark || !box || box.bottom < 0 || box.top > innerHeight)
+    return undefined;
   return {
-    size: box.width,
+    mark,
+    size: box.height,
     x: box.left + box.width / 2,
     y: box.top + box.height / 2,
   };
+}
+
+function takeFromName(at: Point) {
+  const stop = getFullStop();
+  show(stop ?? { ...at, size: 0 });
+  for (const animation of stop?.mark.getAnimations() ?? []) animation.cancel();
+  delete root.dataset.naming;
 }
 
 function onMove(event: PointerEvent) {
@@ -192,10 +200,16 @@ function onMove(event: PointerEvent) {
     hide();
     return;
   }
-  if (!isDotEnabled() || root.dataset.naming !== undefined) return;
+  if (!isDotEnabled()) return;
   pointer = { x: event.clientX, y: event.clientY };
-  if (!isShown) {
-    show(pointer);
+  const isNaming = root.dataset.naming !== undefined;
+  if (isShown && isNaming) {
+    const from = pressedAt ?? pointer;
+    const moved = Math.hypot(pointer.x - from.x, pointer.y - from.y);
+    if (moved < TAKEOVER_DISTANCE) return;
+  }
+  if (!isShown || isNaming) {
+    takeFromName(pointer);
     isHitStale = true;
   }
   wake();
@@ -217,8 +231,9 @@ function start() {
   addEventListener("pointerover", onOver, { passive: true });
   root.addEventListener("pointerleave", hide);
   addEventListener("blur", hide);
-  addEventListener("pointerdown", () => {
-    press.target = PRESSED_SCALE;
+  addEventListener("pointerdown", (event) => {
+    pressedAt = { x: event.clientX, y: event.clientY };
+    press.target = isHeld(target) ? PRESSED_SCALE : PRESSED_DOT_SCALE;
     wake();
   });
   for (const type of ["pointerup", "pointercancel", "dragend"]) {
@@ -230,10 +245,12 @@ function start() {
   // A pressed control may look or be different afterwards.
   addEventListener("click", () => {
     target = { ...target, element: undefined };
+    needsRebase = true;
     markStale();
   });
   addEventListener("scroll", markStale, { capture: true, passive: true });
-  document.addEventListener("astro:page-load", markStale);
+  for (const type of ["astro:after-swap", "astro:page-load"])
+    document.addEventListener(type, markStale);
   onDotPreferenceChange(() => {
     if (!isDotEnabled()) hide();
   });

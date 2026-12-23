@@ -20,13 +20,41 @@ test.describe('dot cursor', () => {
 
     await movePointerTo(page, LINK)
     await expect(page.locator('html')).toHaveClass(/has-dot/)
-    await expect(dot).toHaveAttribute('data-kind', 'line')
+    await expect(dot).toHaveAttribute('data-kind', 'wrap')
 
     await movePointerTo(page, '.nav-links a')
     await expect(dot).toHaveAttribute('data-kind', 'wrap')
 
     await movePointerTo(page, '.back-link')
-    await expect(dot).toHaveAttribute('data-kind', 'inside')
+    await expect(dot).toHaveAttribute('data-kind', 'wrap')
+  })
+
+  test('covers a button exactly', async ({ page }) => {
+    await page.goto('/404')
+    await movePointerTo(page, '.back-link')
+    const button = (await page.locator('.back-link').boundingBox())!
+
+    await expect
+      .poll(async () => {
+        const box = (await page.locator('.dot-body').boundingBox())!
+        return Math.max(
+          ...(['height', 'width', 'x', 'y'] as const).map((side) => Math.abs(box[side] - button[side])),
+        )
+      })
+      .toBeLessThan(1)
+  })
+
+  test('stays exactly at the pointer', async ({ page }) => {
+    await page.goto('/books')
+    await page.mouse.move(20, 500)
+    for (const x of [200, 400, 600]) await page.mouse.move(x, 700)
+
+    await expect
+      .poll(async () => {
+        const box = (await page.locator('.dot-body').boundingBox())!
+        return Math.hypot(box.x + box.width / 2 - 600, box.y + box.height / 2 - 700)
+      })
+      .toBeLessThan(1)
   })
 
   test('survives a page change', async ({ page }) => {
@@ -87,6 +115,18 @@ test.describe('opening', () => {
     await page.getByRole('button', { name: 'Play the opening again' }).click()
     await expect(root).toHaveAttribute('data-naming')
     await expect(root).not.toHaveAttribute('data-naming', { timeout: 10_000 })
+  })
+
+  test('hands its only dot to the pointer', async ({ isMobile, page }) => {
+    test.skip(isMobile, 'Phones have no pointer to follow.')
+    await page.goto('/')
+    await page.mouse.move(300, 600)
+    await page.mouse.move(340, 620)
+
+    await expect(page.locator('html')).toHaveClass(/has-dot/)
+    await expect(page.locator('html')).not.toHaveAttribute('data-naming')
+    await expect(page.locator('[data-name-dot]')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(page.locator('[data-letter]').last()).toHaveCSS('opacity', '1')
   })
 
   test('is skipped with reduced motion', async ({ page }) => {

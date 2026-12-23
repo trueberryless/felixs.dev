@@ -1,43 +1,22 @@
 import { describe, expect, test } from 'vitest'
 
-import { getDiscSize, getDotKind, getStretchTransform, getStretchVector } from '../../src/lib/dot-shape'
+import { getMargin, getStretchTransform, getStretchVector } from '../../src/lib/dot-shape'
 
-const link = {
-  height: 200,
-  isButtonPill: false,
-  isExternal: false,
-  isGraphic: false,
-  isInline: false,
-  isLink: true,
-  isTextField: false,
-  width: 300,
-}
-
-describe('getDotKind', () => {
-  test('shows where a big link leads', () => {
-    expect(getDotKind(link)).toEqual({ icon: 'open', kind: 'disc' })
-    expect(getDotKind({ ...link, isExternal: true })).toEqual({ icon: 'external', kind: 'disc' })
+describe('getMargin', () => {
+  test('covers buttons and cards exactly', () => {
+    expect(getMargin({ height: 200, width: 300 }, 'surface')).toEqual({ x: 0, y: 0 })
   })
 
-  test('underlines links in text and wraps small controls', () => {
-    expect(getDotKind({ ...link, height: 20, isInline: true }).kind).toBe('line')
-    expect(getDotKind({ ...link, height: 20 }).kind).toBe('wrap')
-    expect(getDotKind({ ...link, height: 20, isLink: false }).kind).toBe('wrap')
+  test('gives bare text and rows air at the sides', () => {
+    expect(getMargin({ height: 20, width: 40 }, 'bare').x).toBeGreaterThan(0)
+    expect(getMargin({ height: 90, width: 700 }, 'bare')).toEqual({ x: 14, y: 0 })
   })
 
-  test('pours into buttons and becomes a caret in fields', () => {
-    expect(getDotKind({ ...link, isButtonPill: true }).kind).toBe('inside')
-    expect(getDotKind({ ...link, isTextField: true }).kind).toBe('caret')
-  })
+  test('keeps round chart parts round', () => {
+    const { x, y } = getMargin({ height: 16, width: 16 }, 'graphic')
 
-  test('rings chart parts and big controls that are not links', () => {
-    expect(getDotKind({ ...link, isGraphic: true }).kind).toBe('ring')
-    expect(getDotKind({ ...link, isLink: false }).kind).toBe('ring')
+    expect(x).toBe(y)
   })
-})
-
-test('getDiscSize keeps the disc small on small targets', () => {
-  expect(getDiscSize({ height: 72, width: 72 })).toBeLessThan(getDiscSize({ height: 210, width: 140 }))
 })
 
 describe('getStretchVector', () => {

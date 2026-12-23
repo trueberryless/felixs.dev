@@ -1,47 +1,34 @@
 /** The speed in pixels per second at which the dot is stretched the most. */
 const FULL_STRETCH_SPEED = 4200;
 const MAX_STRETCH = 0.62;
-/** Links at least this tall and wide hold a disc, smaller ones get wrapped. */
-const DISC_MIN_SIDE = 52;
-const LARGE_SIDE = 130;
+/** Shorter targets are text, which needs air around it. */
+const TEXT_HEIGHT = 28;
+const TEXT_MARGIN = { x: 9, y: 5 };
+/** Wide bare rows start at the text's edge, so they need air at the sides. */
+const ROW_WIDTH = 200;
+const ROW_MARGIN = { x: 14, y: 0 };
+const CONTROL_MARGIN = { x: 2, y: 2 };
+const GRAPHIC_MARGIN = { x: 4, y: 4 };
+const NO_MARGIN = { x: 0, y: 0 };
 
-export type DotIcon = "close" | "external" | "open" | "play" | "zoom";
-
-export type DotKind =
-  "caret" | "disc" | "dot" | "inside" | "line" | "ring" | "wrap";
+/** Whether a target draws its own box, is a chart part or neither. */
+export type Look = "bare" | "graphic" | "surface";
 
 export interface Box {
   height: number;
   width: number;
 }
 
-export interface TargetTraits extends Box {
-  isButtonPill: boolean;
-  isExternal: boolean;
-  isGraphic: boolean;
-  isInline: boolean;
-  isLink: boolean;
-  isTextField: boolean;
-}
-
-/** What the dot turns into over a target, from its role and size alone. */
-export function getDotKind(traits: TargetTraits): {
-  icon?: DotIcon;
-  kind: DotKind;
-} {
-  if (traits.isTextField) return { kind: "caret" };
-  if (traits.isButtonPill) return { kind: "inside" };
-  if (traits.isGraphic) return { kind: "ring" };
-  if (traits.isLink && traits.isInline) return { kind: "line" };
-  if (Math.min(traits.width, traits.height) < DISC_MIN_SIDE) {
-    return { kind: "wrap" };
-  }
-  if (!traits.isLink) return { kind: "ring" };
-  return { icon: traits.isExternal ? "external" : "open", kind: "disc" };
-}
-
-export function getDiscSize({ height, width }: Box): number {
-  return Math.min(height, width) < LARGE_SIDE ? 30 : 40;
+/** The room between a target and the background around it. */
+export function getMargin(
+  { height, width }: Box,
+  look: Look
+): { x: number; y: number } {
+  // The background covers a button or card exactly, so only one is visible.
+  if (look === "surface") return NO_MARGIN;
+  if (look === "graphic") return GRAPHIC_MARGIN;
+  if (height < TEXT_HEIGHT) return TEXT_MARGIN;
+  return width > ROW_WIDTH ? ROW_MARGIN : CONTROL_MARGIN;
 }
 
 /**
