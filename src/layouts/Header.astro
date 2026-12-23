@@ -122,8 +122,8 @@ const pathname = Astro.url.pathname;
 ></div>
 
 <script>
-  import { bloom } from "@/scripts/bloom";
   import { loadCosmos } from "@/scripts/cosmos/load";
+  import { changeBehindCover } from "@/scripts/cover";
 
   // Dark follows space, so nobody jumps from space straight into light.
   const THEMES = ["dark", "light"];
@@ -132,6 +132,11 @@ const pathname = Astro.url.pathname;
   const SPECIAL_THEMES: string[] = ["space"];
   // Special themes build on a base theme to inherit its assets.
   const BASE_THEMES: Record<string, string> = { space: "dark" };
+  // The page colours in `global.css`, needed before the theme applies.
+  const COVERS: Record<string, string> = {
+    dark: "oklch(0 0 0)",
+    light: "oklch(0.955 0.017 85)",
+  };
   const UNLOCK_CLICKS = 7;
   const COUNTDOWN = [
     "T-minus 4… running pre-flight checks",
@@ -355,7 +360,7 @@ const pathname = Astro.url.pathname;
       returnToEarth(theme);
       return;
     }
-    bloom(() => setTheme(theme));
+    void changeBehindCover(() => setTheme(theme), COVERS[theme] ?? "");
   };
 
   const onThemeToggleClick = () => {
@@ -757,9 +762,7 @@ const pathname = Astro.url.pathname;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--text-muted);
-    transition:
-      color 0.2s ease,
-      transform 0.2s ease;
+    transition: color 0.2s ease;
     white-space: nowrap;
     text-decoration: none;
     position: relative;
@@ -1004,19 +1007,6 @@ const pathname = Astro.url.pathname;
       opacity: 1 !important;
       transform: none !important;
       transition: none !important;
-    }
-
-    /* The current page's dot travels to the next link as pages change. */
-    .nav-links a.active::after {
-      content: "";
-      position: absolute;
-      bottom: -5px;
-      left: calc(50% - 2.5px);
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: currentColor;
-      view-transition-name: nav-dot;
     }
 
     .theme-text {

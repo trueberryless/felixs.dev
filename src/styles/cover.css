@@ -1,0 +1,35 @@
+/* Without a snapshot to take, the browser never pauses the page. */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  display: none;
+}
+
+/* Below the header, which stays in place between pages. */
+.page-cover {
+  position: fixed;
+  top: -400px;
+  left: -400px;
+  z-index: 950;
+  width: 800px;
+  height: 800px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--cover, var(--bg));
+  pointer-events: none;
+}
+
+/* A new theme changes the header too. */
+.page-cover[data-full] {
+  z-index: 1050;
+}
+
+.page-cover[hidden] {
+  display: none;
+}
+
+:root.space .page-cover {
+  background: var(--cover, oklch(0.08 0.035 280));
+}
