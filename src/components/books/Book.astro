@@ -1,6 +1,8 @@
 ---
 import { Image } from "astro:assets";
 
+import ExternalMark from "@/components/utils/ExternalMark.astro";
+
 interface Props {
   title: string;
   authors: string;
@@ -46,7 +48,10 @@ const {
     <span class="sr-only">{`${title} by ${authors}`}</span>
   ) : (
     <div class="book-meta">
-      <h2 class="title">{title}</h2>
+      <h2 class="title">
+        {title}
+        <ExternalMark />
+      </h2>
       <p class="author">{authors}</p>
     </div>
   )}

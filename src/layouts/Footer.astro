@@ -71,9 +71,38 @@ const socialLinks = [
         <a href="https://astro.build/">Astro</a> and{" "}
         <a href="https://www.netlify.com/">Netlify</a>
       </span>
+      <button class="cursor-toggle" type="button" data-cursor-toggle hidden>
+        Use my own cursor
+      </button>
     </div>
   </div>
 </footer>
+
+<script>
+  import {
+    isDotEnabled,
+    isDotSuitable,
+    onDotPreferenceChange,
+    setDotPreference,
+  } from "@/scripts/dot/preference";
+
+  const sync = () => {
+    const toggle = document.querySelector<HTMLElement>("[data-cursor-toggle]");
+    if (!toggle) return;
+    toggle.hidden = !isDotSuitable();
+    toggle.textContent = isDotEnabled()
+      ? "Use my own cursor"
+      : "Use the dot as cursor";
+  };
+
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("[data-cursor-toggle]")) {
+      setDotPreference(!isDotEnabled());
+    }
+  });
+  onDotPreferenceChange(sync);
+  document.addEventListener("astro:page-load", sync);
+</script>
 
 <style>
   footer {
@@ -227,8 +256,24 @@ const socialLinks = [
     transition: color 0.2s ease;
   }
 
-  .legal a:hover {
+  .legal a:hover,
+  .cursor-toggle:hover {
     color: var(--text);
+  }
+
+  .cursor-toggle {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .cursor-toggle[hidden] {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
