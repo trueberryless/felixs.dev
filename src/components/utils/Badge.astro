@@ -29,29 +29,15 @@ const badgeClass = ["badge", name ? `badge-${name}` : null]
     max-width: 100%;
     white-space: nowrap;
     gap: 0.4em;
-    padding: 0.2em 0.4em;
-    margin: 0 0.15em;
+    margin: 0 0.3em;
     height: 1.6em;
     font-size: 0.95em;
     vertical-align: middle;
     transform: translateY(-0.1em);
 
-    background: var(--badge-bg);
-    border-radius: 4px;
-
     text-decoration: none;
     color: var(--text);
     font-weight: 500;
-    transition:
-      background 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-
-  .badge:hover {
-    background: var(--card-bg);
-    box-shadow: var(--lift-shadow);
   }
 
   .badge :global(img),
@@ -68,16 +54,11 @@ const badgeClass = ["badge", name ? `badge-${name}` : null]
     margin-top: -0.05em;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .badge {
-      transition: none;
-    }
-    .badge:hover {
-      transform: translateY(-0.1em);
-    }
-  }
-
   .badge span {
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

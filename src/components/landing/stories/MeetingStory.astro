@@ -129,16 +129,6 @@ const when = startDate
     border-radius: calc(var(--radius-card) + 4px);
     background: var(--card-bg);
     color: var(--text);
-    transition:
-      translate 0.3s ease,
-      box-shadow 0.3s ease;
-  }
-
-  @media (hover: hover) {
-    .meeting-card:hover {
-      box-shadow: var(--lift-shadow);
-      border-color: var(--text-muted);
-    }
   }
 
   /* Covers vary in shape, so the whole image sits on a blurred copy of itself.
@@ -166,13 +156,6 @@ const when = startDate
 
   .meeting-image {
     object-fit: contain;
-    transition: scale 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  @media (hover: hover) {
-    .meeting-card:hover .meeting-image {
-      scale: 1.04;
-    }
   }
 
   .meeting-body {
@@ -219,7 +202,5 @@ const when = startDate
     border: 2px solid var(--card-bg);
     border-radius: 50%;
     object-fit: cover;
-    transition: translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transition-delay: calc(var(--i) * 30ms);
   }
 </style>

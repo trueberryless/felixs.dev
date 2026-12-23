@@ -1,8 +1,6 @@
 ---
 import { Image } from "astro:assets";
 
-import ExternalMark from "@/components/utils/ExternalMark.astro";
-
 interface Props {
   title: string;
   authors: string;
@@ -48,10 +46,7 @@ const {
     <span class="sr-only">{`${title} by ${authors}`}</span>
   ) : (
     <div class="book-meta">
-      <h2 class="title">
-        {title}
-        <ExternalMark />
-      </h2>
+      <h2 class="title">{title}</h2>
       <p class="author">{authors}</p>
     </div>
   )}
@@ -81,15 +76,6 @@ const {
     height: 100%;
     transform-style: preserve-3d;
     transform: rotateZ(var(--rot)) rotateY(-22deg) rotateX(12deg);
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  /* `is-steered` disables the plain hover, `is-lifted` lifts the book. */
-  @media (hover: hover) {
-    .book-item:is(:hover:not(.is-steered), .is-lifted) .book-3d {
-      transform: translateY(-16px) translateX(8px)
-        rotateZ(calc(var(--rot) + 6deg)) rotateY(-35deg) rotateX(15deg);
-    }
   }
 
   .cover,
@@ -128,21 +114,10 @@ const {
     transform: translateZ(calc(var(--t) / -2));
     background: var(--book-back);
     box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.15);
-    transition: box-shadow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .book-item:is(:hover:not(.is-steered), .is-lifted) .back-cover {
-    box-shadow: -10px 20px 25px rgba(0, 0, 0, 0.2);
   }
 
   :global(.dark) .back-cover {
     box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.5);
-  }
-
-  :global(.dark)
-    .book-item:is(:hover:not(.is-steered), .is-lifted)
-    .back-cover {
-    box-shadow: -10px 20px 25px rgba(0, 0, 0, 0.7);
   }
 
   .pages {
@@ -197,27 +172,6 @@ const {
   .author {
     font-size: 0.85rem;
     color: var(--text-muted);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .book-3d,
-    .back-cover {
-      transition: none;
-    }
-
-    .book-item:is(:hover:not(.is-steered), .is-lifted) .book-3d {
-      transform: rotateZ(var(--rot)) rotateY(-22deg) rotateX(12deg);
-    }
-
-    .book-item:is(:hover:not(.is-steered), .is-lifted) .back-cover {
-      box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.15);
-    }
-
-    :global(.dark)
-      .book-item:is(:hover:not(.is-steered), .is-lifted)
-      .back-cover {
-      box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.5);
-    }
   }
 
   /* The 3D book has a fixed size, so it is scaled down as a whole. */

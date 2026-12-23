@@ -122,17 +122,12 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
     fill: color-mix(in oklch, var(--accent) 55%, transparent);
     stroke: var(--accent);
     stroke-width: 1.5;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition:
-      scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-      fill 0.2s ease;
+    transition: fill 0.2s ease;
   }
 
   @media (hover: hover) {
     .posts-link:hover .posts-dot,
     .posts-link:focus-visible .posts-dot {
-      scale: 1.45;
       fill: var(--accent);
     }
   }

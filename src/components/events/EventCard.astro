@@ -1,8 +1,6 @@
 ---
 import { Image } from "astro:assets";
 
-import ExternalMark from "@/components/utils/ExternalMark.astro";
-
 interface Props {
   event?: any;
   /** Draws the card as a skeleton, with the same shape as a real one. */
@@ -95,7 +93,6 @@ const extraCount =
       </span>
       <h2 class="event-name">
         {skeleton ? <span class="bone">{name}</span> : name}
-        {!skeleton && <ExternalMark />}
       </h2>
 
       {locationText && (
@@ -223,33 +220,11 @@ const extraCount =
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 0;
-    transition:
-      box-shadow 0.2s ease,
-      translate 0.2s ease,
-      border-color 0.2s ease;
     min-width: 0;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
     overflow: hidden;
-  }
-
-  @media (hover: hover) {
-    .card-container:hover {
-      box-shadow: var(--lift-shadow);
-      border-color: var(--text-muted);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card-container {
-      transition: none;
-    }
-    .card-container:hover {
-      translate: none;
-      box-shadow: none;
-      border-color: var(--border);
-    }
   }
 
   .card-content {

@@ -213,11 +213,6 @@
   content: " \203A";
 }
 
-.ms-range-toggle:hover {
-  color: var(--text);
-  background: var(--hover-bg);
-}
-
 .ms-range-toggle.is-picked {
   background: var(--text);
   color: var(--card-bg);
@@ -262,10 +257,6 @@
   transition:
     background 0.25s ease,
     color 0.25s ease;
-}
-
-.ms-range:hover span {
-  color: var(--text);
 }
 
 .ms-range input:checked + span {
@@ -507,11 +498,6 @@
 
 .ms-track {
   grid-template-columns: 2em minmax(0, 1fr) auto;
-  transition: background 0.2s ease;
-}
-
-.ms-track:hover {
-  background: var(--hover-bg);
 }
 
 .ms-track-text {
@@ -525,11 +511,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-a.ms-track-name:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .ms-track-artist {
@@ -631,15 +612,10 @@ a.ms-track-name:hover {
   padding: 18px 44px 44px 16px;
   border-left: 1px solid var(--border);
   scroll-snap-align: end;
-  transition: background 0.3s ease;
 }
 
 .ms-current-column:first-child {
   border-left: 0;
-}
-
-.ms-current-column:hover {
-  background: var(--ms-soft);
 }
 
 .ms-current {
@@ -743,7 +719,6 @@ a.ms-track-name:hover {
   transition: fill 0.2s ease;
 }
 
-.ms-clock-wedge:hover,
 .ms-clock-wedge.is-peak {
   fill: var(--ms-accent);
 }
@@ -1115,7 +1090,6 @@ a.ms-track-name:hover {
 @media (hover: hover) {
   .tr-link:hover .tr-cover,
   .tr-link:focus-visible .tr-cover {
-    scale: 1.12;
     box-shadow: var(--lift-shadow);
   }
 }

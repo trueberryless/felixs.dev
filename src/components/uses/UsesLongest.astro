@@ -73,19 +73,6 @@ const longest = Math.max(...entries.map(({ months }) => months), 1);
   .uses-longest-name :global(.uses-longest-external) {
     margin-left: -4px;
     color: var(--text-muted);
-    transition: translate 0.2s ease;
-  }
-
-  @media (hover: hover) {
-    a.uses-longest-name:hover .uses-longest-label {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
-    }
-
-    a.uses-longest-name:hover :global(.uses-longest-external) {
-      translate: 2px -2px;
-    }
   }
 
   .uses-longest-bar {

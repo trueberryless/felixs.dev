@@ -297,50 +297,6 @@ main:focus {
   outline: none;
 }
 
-/* Page titles end in the same dot as the name on the landing page. */
-.page-dot {
-  display: inline-block;
-  width: 0.17em;
-  height: 0.17em;
-  margin-left: 0.09em;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .page-dot {
-    animation: page-dot-drop 0.8s 0.3s backwards;
-  }
-}
-
-@keyframes page-dot-drop {
-  0% {
-    opacity: 0;
-    transform: translateY(-2.6em) scale(0.85, 1.2);
-    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(0.9, 1.1);
-    animation-timing-function: ease-out;
-  }
-  47% {
-    transform: scale(1.6, 0.55);
-    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
-  }
-  66% {
-    transform: translateY(-0.55em);
-    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
-  }
-  84% {
-    transform: scale(1.22, 0.82);
-    animation-timing-function: ease-out;
-  }
-  92% {
-    transform: translateY(-0.08em);
-  }
-}
-
 /* Skeletons: a bone stands in for loading content, keeping text at its own
    size so nothing moves when it arrives. */
 .bone {
@@ -385,18 +341,8 @@ main:focus {
   }
 }
 
-/* Buttons: every pill link and button shares this look. On hover a circle
-   in the text colour grows from where the pointer entered and shrinks to
-   where it left, inverting the colours. `scripts/magnetic.ts` sets the
-   position. */
+/* Buttons: every pill link and button shares this look. */
 .button {
-  --fill-x: 50%;
-  --fill-y: 50%;
-  --fill-size: 0px;
-
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -412,34 +358,6 @@ main:focus {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.05s,
-    border-color 0.4s ease;
-}
-
-.button::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  top: var(--fill-y);
-  left: var(--fill-x);
-  width: var(--fill-size);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--text);
-  translate: -50% -50%;
-  scale: 0;
-  pointer-events: none;
-  transition: scale 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.button.is-filled {
-  border-color: var(--text);
-  color: var(--card-bg);
-}
-
-.button.is-filled::before {
-  scale: 1;
 }
 
 .button[hidden] {

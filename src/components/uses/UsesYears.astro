@@ -132,7 +132,6 @@ const describe = (item: UseItem) =>
   .uses-year-item {
     display: flex;
     border-radius: 8px;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .uses-year-item[data-dropped] {
@@ -141,10 +140,6 @@ const describe = (item: UseItem) =>
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .uses-year-item:hover {
-      transform: translateY(-3px) scale(1.15);
-    }
-
     .uses-years-plot:has(.uses-year-item:hover)
       .uses-year-item:not(:hover)
       :global(.use-icon) {

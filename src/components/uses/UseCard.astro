@@ -148,12 +148,6 @@ const statusLabel =
     display: none;
   }
 
-  @media (hover: hover) {
-    .use-card:hover {
-      border-color: var(--text-muted);
-    }
-  }
-
   .use-card:target {
     border-color: var(--text);
     box-shadow: var(--lift-shadow);
@@ -218,19 +212,6 @@ const statusLabel =
   .use-card-name a :global(.use-card-external) {
     margin-left: 0.3em;
     color: var(--text-muted);
-    transition: translate 0.2s ease;
-  }
-
-  @media (hover: hover) {
-    .use-card-name a:hover {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 3px;
-    }
-
-    .use-card-name a:hover :global(.use-card-external) {
-      translate: 2px -2px;
-    }
   }
 
   .use-card-favourite {
@@ -294,12 +275,6 @@ const statusLabel =
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
     overflow-wrap: anywhere;
-  }
-
-  .use-card-reason a:hover,
-  .use-card-downside a:hover,
-  .use-card-includes a:hover {
-    text-decoration-color: var(--text-muted);
   }
 
   .use-card-reason a :global(.external-icon),

@@ -145,17 +145,6 @@ const { avatar, name, description, repos, url, stars, contributions } =
     flex-direction: column;
     gap: 12px;
     position: relative;
-    transition:
-      transform 0.2s ease,
-      box-shadow 0.2s ease,
-      border-color 0.2s ease;
-  }
-
-  @media (hover: hover) {
-    .card-link:hover .card-container {
-      box-shadow: var(--lift-shadow);
-      border-color: var(--text-muted);
-    }
   }
 
   /* Long names wrap. The avatar and numbers stay level with the first line. */
@@ -195,13 +184,6 @@ const { avatar, name, description, repos, url, stars, contributions } =
 
   .card-external {
     color: var(--text-muted);
-    transition: transform 0.2s ease;
-  }
-
-  @media (hover: hover) {
-    .card-link:hover .card-external {
-      transform: translate(2px, -2px);
-    }
   }
 
   .card-metrics {
@@ -221,38 +203,6 @@ const { avatar, name, description, repos, url, stars, contributions } =
     color: var(--text-muted);
     font-weight: 500;
     font-family: inherit;
-  }
-
-  .icon-star,
-  .icon-pr {
-    transition:
-      filter 0.2s ease,
-      color 0.2s ease;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .card-link:hover .star-metric .icon-star {
-      color: var(--glow-star);
-    }
-
-    .card-link:hover .pr-metric .icon-pr {
-      color: var(--glow-pr);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card-container,
-    .card-external {
-      transition: none;
-    }
-    .card-link:hover .card-container {
-      transform: none;
-      box-shadow: none;
-      border-color: var(--border);
-    }
-    .card-link:hover .card-external {
-      transform: none;
-    }
   }
 
   .card-description {

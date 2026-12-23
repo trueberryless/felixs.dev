@@ -129,34 +129,38 @@ const total = posts?.length ?? 0;
                   data-topics={item.tags.join("\u001f")}
                   style={`--i: ${index}`}
                 >
-                  <a class="post-link" href={item.url} data-cover={item.cover}>
-                    <span class="post-title">{item.title}</span>
-                    {item.description && (
-                      <span class="post-description">{item.description}</span>
-                    )}
-                    <span class="post-meta">
-                      <time datetime={post.data.publishedAt}>{item.date}</time>
-                      <span>{item.minutes} min read</span>
-                      {item.tags.length > 0 && (
-                        <span class="post-tags">
-                          {item.tags.map((tag) => (
-                            <span class="post-tag">{tag}</span>
-                          ))}
-                        </span>
+                  <a class="post-link" href={item.url}>
+                    <span class="post-text">
+                      <span class="post-title">{item.title}</span>
+                      {item.description && (
+                        <span class="post-description">{item.description}</span>
                       )}
+                      <span class="post-meta">
+                        <time datetime={post.data.publishedAt}>
+                          {item.date}
+                        </time>
+                        <span>{item.minutes} min read</span>
+                        {item.tags.length > 0 && (
+                          <span class="post-tags">
+                            {item.tags.map((tag) => (
+                              <span class="post-tag">{tag}</span>
+                            ))}
+                          </span>
+                        )}
+                      </span>
                     </span>
+                    {item.cover && (
+                      <img
+                        class="post-thumb"
+                        src={item.cover}
+                        alt=""
+                        width="96"
+                        height="64"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                   </a>
-                  {item.cover && (
-                    <img
-                      class="post-thumb"
-                      src={item.cover}
-                      alt=""
-                      width="96"
-                      height="64"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  )}
                 </li>
               );
             })}
@@ -168,9 +172,6 @@ const total = posts?.length ?? 0;
     <p class="blog-empty" hidden data-empty>
       Nothing matches yet. Try another word or topic.
     </p>
-    <div class="blog-preview" aria-hidden="true" data-preview>
-      <img alt="" />
-    </div>
   </blog-explorer>
 ) : (
   <Fallback
@@ -286,9 +287,6 @@ const total = posts?.length ?? 0;
   }
 
   .post {
-    display: flex;
-    align-items: center;
-    gap: 20px;
     border-top: 1px solid var(--border);
   }
 
@@ -302,13 +300,19 @@ const total = posts?.length ?? 0;
 
   .post-link {
     display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-text {
+    display: flex;
     flex: 1;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
-    padding: 22px 0;
-    color: inherit;
-    text-decoration: none;
   }
 
   .post-title {
@@ -317,7 +321,6 @@ const total = posts?.length ?? 0;
     line-height: 1.25;
     color: var(--text);
     overflow-wrap: anywhere;
-    transition: color 0.25s ease;
   }
 
   .post-description {
@@ -359,16 +362,6 @@ const total = posts?.length ?? 0;
     border-radius: 8px;
   }
 
-  @media (hover: hover) {
-    .post-link:hover .post-title {
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 6px;
-    }
-  }
-
-  /* Phones show the cover beside each post, mice get it following the pointer.
-     */
   .post-thumb {
     flex-shrink: 0;
     width: 96px;
@@ -377,109 +370,9 @@ const total = posts?.length ?? 0;
     object-fit: cover;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    .post-thumb {
-      display: none;
-    }
-  }
-
   @media (max-width: 420px) {
     .post-thumb {
       display: none;
-    }
-  }
-
-  .blog-preview {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 30;
-    width: 240px;
-    aspect-ratio: 3 / 2;
-    overflow: hidden;
-    border-radius: 14px;
-    box-shadow: var(--lift-shadow);
-    opacity: 0;
-    scale: 0.85;
-    pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .blog-preview.is-visible {
-    opacity: 1;
-    scale: 1;
-  }
-
-  /* While a cover loads, soft coloured blobs drift behind it. */
-  .blog-preview::before {
-    content: "";
-    position: absolute;
-    inset: -30%;
-    background:
-      radial-gradient(
-        circle at 30% 30%,
-        color-mix(in oklch, var(--accent) 70%, transparent),
-        transparent 45%
-      ),
-      radial-gradient(
-        circle at 70% 60%,
-        color-mix(in oklch, var(--glow-pr) 70%, transparent),
-        transparent 45%
-      ),
-      radial-gradient(
-        circle at 40% 80%,
-        color-mix(in oklch, var(--text) 30%, transparent),
-        transparent 40%
-      ),
-      var(--card-bg);
-    filter: blur(18px);
-    animation: blog-glow 3.2s ease-in-out infinite alternate;
-  }
-
-  .blog-preview img {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition:
-      opacity 0.18s ease,
-      filter 0.18s ease,
-      scale 0.25s ease;
-  }
-
-  .blog-preview img.is-loading {
-    opacity: 0;
-    filter: blur(14px);
-    scale: 1.06;
-    transition-duration: 0.1s;
-  }
-
-  @keyframes blog-glow {
-    to {
-      rotate: 25deg;
-      scale: 1.15;
-    }
-  }
-
-  /* Hovering a post dims the others and their dividers. */
-  @media (hover: hover) and (pointer: fine) {
-    .post {
-      transition: border-color 0.35s ease;
-    }
-
-    .post-link {
-      transition: opacity 0.35s ease;
-    }
-
-    .blog-years:has(.post-link:hover) .post {
-      border-top-color: color-mix(in oklch, var(--border) 45%, transparent);
-    }
-
-    .blog-years:has(.post-link:hover) .post-link:not(:hover) {
-      opacity: 0.45;
     }
   }
 
