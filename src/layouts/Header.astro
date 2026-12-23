@@ -24,7 +24,11 @@ const pathname = Astro.url.pathname;
 
       <div class="logo-pill">
         <div class="pill-bg"></div>
-        <a href="/" class={pathname === "/" ? "logo active" : "logo"}>
+        <a
+          href="/"
+          class={pathname === "/" ? "logo active" : "logo"}
+          aria-current={pathname === "/" ? "page" : undefined}
+        >
           <span class="initial">F</span>
           <span class="rest">
             <span class="rest-inner">
@@ -73,7 +77,11 @@ const pathname = Astro.url.pathname;
                     : pathname.startsWith(link.url);
                 return (
                   <li class="nav-item" style={`--item-index: ${i}`}>
-                    <a href={link.url} class={isActive ? "active" : ""}>
+                    <a
+                      href={link.url}
+                      class={isActive ? "active" : ""}
+                      aria-current={isActive ? "page" : undefined}
+                    >
                       {link.label}
                     </a>
                   </li>
@@ -114,6 +122,7 @@ const pathname = Astro.url.pathname;
 ></div>
 
 <script>
+  import { bloom } from "@/scripts/bloom";
   import { loadCosmos } from "@/scripts/cosmos/load";
 
   // Dark follows space, so nobody jumps from space straight into light.
@@ -346,7 +355,7 @@ const pathname = Astro.url.pathname;
       returnToEarth(theme);
       return;
     }
-    setTheme(theme);
+    bloom(() => setTheme(theme));
   };
 
   const onThemeToggleClick = () => {
@@ -995,6 +1004,19 @@ const pathname = Astro.url.pathname;
       opacity: 1 !important;
       transform: none !important;
       transition: none !important;
+    }
+
+    /* The current page's dot travels to the next link as pages change. */
+    .nav-links a.active::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: calc(50% - 2.5px);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      view-transition-name: nav-dot;
     }
 
     .theme-text {

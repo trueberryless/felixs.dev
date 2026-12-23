@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import "../styles/bloom.css";
 import BaseHead, { type Props as HeadProps } from "@/layouts/BaseHead.astro";
 import Cosmos from "@/layouts/Cosmos.astro";
 import Header from "@/layouts/Header.astro";
@@ -12,7 +13,7 @@ type Props = HeadProps;
 const { description, image, title } = Astro.props;
 ---
 
-<html lang="en" transition:animate="none">
+<html lang="en">
   <head>
     <BaseHead description={description} image={image} title={title} />
   </head>
