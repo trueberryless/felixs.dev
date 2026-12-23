@@ -2,6 +2,7 @@
 import { Image, getImage } from "astro:assets";
 
 import placeLogos from "@/scripts/hero-logos.ts?script";
+import playName from "@/scripts/hero-name.ts?script";
 
 import astroLight from "@/assets/logos/light/astro.png";
 import biomeLight from "@/assets/logos/light/biome.png";
@@ -60,6 +61,7 @@ interface Props {
 }
 
 const { name } = Astro.props;
+const words = name.split(" ").map((word) => Array.from(word));
 
 // `depth` runs from the far sky (0) to the page (1). Closer elements scroll
 // faster and stack higher, so hexagons go far to near and logos sit above
@@ -397,11 +399,48 @@ const prints = await Promise.all(
   </div>
   <div class="hero-center-wrapper parallax" style="--depth: 0.65;">
     <div class="hero-halo" aria-hidden="true"></div>
-    <h1 class="hero-text">{name}</h1>
+    <h1 class="hero-text" data-name={name} aria-labelledby="hero-name">
+      <span id="hero-name" class="sr-only">
+        {name}
+      </span>
+      {words.map((letters, index) => (
+        <>
+          <span class="hero-word">
+            {letters.map((letter) => (
+              <span class="hero-letter" aria-hidden="true" data-letter>
+                {letter}
+              </span>
+            ))}
+            {index === words.length - 1 && (
+              <button
+                class="hero-dot"
+                type="button"
+                aria-label="Play the opening again"
+                data-name-dot
+              />
+            )}
+          </span>{" "}
+        </>
+      ))}
+      <span class="hero-ball" aria-hidden="true" data-ball hidden>
+        <span class="hero-ball-lift">
+          <span class="hero-ball-drop" />
+        </span>
+      </span>
+    </h1>
   </div>
   {/* Runs right away, so the logos are in place before the first paint. */}
   <script is:inline set:html={placeLogos} />
+  <script is:inline set:html={playName} />
 </section>
+
+<script>
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("[data-name-dot]")) {
+      window.heroName?.play(true);
+    }
+  });
+</script>
 
 <style is:global>
   /* Specific enough to beat the global padding in any stylesheet order. */
@@ -653,8 +692,68 @@ const prints = await Promise.all(
     color: var(--text);
   }
 
+  .hero-word {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* Each letter carries the gradient itself, since a moving letter leaves its
+     parent's text clip. The padding keeps swashes inside the clip. */
+  .hero-letter {
+    display: inline-block;
+    margin-inline: -0.12em;
+    padding-inline: 0.12em;
+    transform-origin: 50% 88%;
+  }
+
+  /* The full stop sits beside the name, so the name stays centred. */
+  .hero-dot {
+    position: absolute;
+    right: -0.2em;
+    bottom: 0.235em;
+    width: 0.15em;
+    height: 0.15em;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .hero-dot::after {
+    content: "";
+    position: absolute;
+    inset: 50%;
+    width: 44px;
+    height: 44px;
+    translate: -50% -50%;
+  }
+
+  .hero-ball,
+  .hero-ball-lift,
+  .hero-ball-drop {
+    position: absolute;
+    inset: 0 auto auto 0;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .hero-ball[hidden] {
+    display: none;
+  }
+
+  .hero-ball-drop {
+    width: 0.15em;
+    height: 0.15em;
+    margin: -0.075em;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .hero-text {
+    .hero-letter {
       background-image: var(--text-gradient);
       background-repeat: no-repeat;
       -webkit-background-clip: text;

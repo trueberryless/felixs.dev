@@ -67,7 +67,7 @@
 }
 
 :root.space .hero-text {
-  font-size: clamp(3.5rem, 10vw, 9.5rem);
+  font-size: clamp(min(3.5rem, 15.5vw), 10vw, 9.5rem);
 }
 
 :root.space :is(.hero-text, .error-code) {

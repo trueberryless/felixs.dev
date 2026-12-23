@@ -297,6 +297,50 @@ main:focus {
   outline: none;
 }
 
+/* Page titles end in the same dot as the name on the landing page. */
+.page-dot {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.09em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-dot {
+    animation: page-dot-drop 0.8s 0.3s backwards;
+  }
+}
+
+@keyframes page-dot-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-2.6em) scale(0.85, 1.2);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.9, 1.1);
+    animation-timing-function: ease-out;
+  }
+  47% {
+    transform: scale(1.6, 0.55);
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  66% {
+    transform: translateY(-0.55em);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  84% {
+    transform: scale(1.22, 0.82);
+    animation-timing-function: ease-out;
+  }
+  92% {
+    transform: translateY(-0.08em);
+  }
+}
+
 /* Skeletons: a bone stands in for loading content, keeping text at its own
    size so nothing moves when it arrives. */
 .bone {
