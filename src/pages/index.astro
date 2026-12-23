@@ -133,10 +133,10 @@ export const prerender = true;
             visual={368 / 333}
           />
         </SocialStory>
+        <nav class="stories-rail" aria-label="Sections">
+          <ol data-rail></ol>
+        </nav>
       </div>
-      <nav class="stories-rail" aria-label="Sections">
-        <ol data-rail></ol>
-      </nav>
     </div>
   </div>
 </Layout>
@@ -205,23 +205,19 @@ export const prerender = true;
 
     @media (min-width: 960px) {
       .stories-rail {
-        position: absolute;
-        inset-block: 0;
-        right: calc(50% - min(50vw, 480px) + 8px);
+        z-index: 1;
         display: block;
-        pointer-events: none;
+        place-self: center end;
+        margin-top: 72px;
+        margin-right: calc(50% - min(50vw, 480px) + 8px);
+        pointer-events: auto;
       }
     }
 
     .stories-rail ol {
-      position: sticky;
-      top: 50svh;
       display: flex;
       flex-direction: column;
       list-style: none;
-      margin-block: 40svh;
-      pointer-events: auto;
-      translate: 0 -50%;
     }
 
     .stories-rail :global(button) {
@@ -246,7 +242,7 @@ export const prerender = true;
       background: currentColor;
       opacity: 0.5;
       transition:
-        height 0.45s cubic-bezier(0.3, 1.6, 0.5, 1),
+        height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
         opacity 0.25s ease;
     }
 
@@ -267,7 +263,7 @@ export const prerender = true;
       pointer-events: none;
       transition:
         opacity 0.2s ease,
-        translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+        translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stories-rail :global(button:is(:hover, :focus-visible)::after) {
