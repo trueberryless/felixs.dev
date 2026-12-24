@@ -62,7 +62,8 @@ const coverRatio =
   coverIndex === -1
     ? undefined
     : (allBlocks[coverIndex]?.aspectRatio as
-        { height?: number; width?: number } | undefined);
+        | { height?: number; width?: number }
+        | undefined);
 
 const coverImage = getPostImage(record?.coverImage);
 const shareImage = coverImage

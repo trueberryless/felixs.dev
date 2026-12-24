@@ -1,12 +1,13 @@
 // Imported as a URL, since Astro would hoist a plain CSS import into a
 // render-blocking stylesheet on every page.
 import { DEPTH, POINTER_REACH, getBodies } from "./bodies";
-import stylesUrl from "./cosmos.css?url";
 import { landRocket, launchRocket } from "./launch";
 import { createSpaceMusic, prepareMusic } from "./music";
 import { createNebula } from "./nebula";
 import { createStarfield } from "./starfield";
 import { createSkyEffects, createStars } from "./stars";
+
+import stylesUrl from "./cosmos.css?url";
 
 // Self-hosted by fontless with metric-matched fallbacks. Preloaded, so the
 // switch never shows a font swap.
