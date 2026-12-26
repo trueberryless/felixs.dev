@@ -140,6 +140,13 @@ test.describe("dot cursor", () => {
         return Math.abs(box.width - name.width - 18);
       })
       .toBeLessThan(1);
+    await expect
+      .poll(async () => {
+        const name = (await page.locator(".logo").boundingBox())!;
+        const box = (await page.locator(".dot-body").boundingBox())!;
+        return Math.abs(box.y + box.height / 2 - name.y - name.height / 2);
+      })
+      .toBeLessThan(0.3);
     expect((await page.locator(".logo").boundingBox())!.width).toBeLessThan(
       140
     );
