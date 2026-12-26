@@ -1,4 +1,6 @@
-import "@/styles/cover.css";
+import { adoptStyles } from "./adopt-styles";
+
+import styles from "@/styles/cover.css?inline";
 
 // Pages and themes change behind a circle in the page's colour that grows out
 // of the click. The page stays live meanwhile, so nothing freezes.
@@ -13,6 +15,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const cover = document.createElement("div");
 cover.className = "page-cover";
 cover.setAttribute("aria-hidden", "true");
+adoptStyles(styles);
 
 let origin: { x: number; y: number } | undefined;
 let growing: Promise<unknown> | undefined;

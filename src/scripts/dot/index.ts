@@ -7,8 +7,9 @@ import {
   stepSpring,
 } from "@/lib/spring";
 
-import "@/styles/dot.css";
+import styles from "@/styles/dot.css?inline";
 
+import { adoptStyles } from "../adopt-styles";
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
 import {
   type DotTarget,
@@ -228,6 +229,7 @@ function markStale() {
 }
 
 function start() {
+  adoptStyles(styles);
   addEventListener("pointermove", onMove, { passive: true });
   addEventListener("pointerover", onOver, { passive: true });
   root.addEventListener("pointerleave", hide);
