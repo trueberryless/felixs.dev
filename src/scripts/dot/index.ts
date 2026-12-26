@@ -271,21 +271,25 @@ function onMove(event: PointerEvent) {
     return;
   }
   if (!isDotEnabled()) return;
-  // Browsers show their own cursor over a window that is not in use.
-  if (!document.hasFocus()) {
-    hide();
-    return;
-  }
   const { clientX: x, clientY: y } = event;
   if (restingAt && Math.hypot(x - restingAt.x, y - restingAt.y) < WAKE_DISTANCE)
     return;
   pointer = { x, y };
+  watchFocus();
   stir();
   if (!isShown) {
     show({ ...pointer, size: 0 });
     isHitStale = true;
   }
   wake();
+}
+
+/**
+ * Systems may show their own cursor over a window that is not in use, so the
+ * dot becomes a halo that goes with it until then.
+ */
+function watchFocus() {
+  dot.toggleAttribute("data-away", !document.hasFocus());
 }
 
 function onOver(event: PointerEvent) {
@@ -304,7 +308,7 @@ function start() {
   addEventListener("pointermove", onMove, { passive: true });
   addEventListener("pointerover", onOver, { passive: true });
   root.addEventListener("pointerleave", hide);
-  addEventListener("blur", hide);
+  for (const type of ["blur", "focus"]) addEventListener(type, watchFocus);
   // Going back can bring this page back as it was left.
   addEventListener("pagehide", hide);
   addEventListener("pointerdown", () => {

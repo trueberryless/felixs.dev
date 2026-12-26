@@ -54,7 +54,14 @@
 }
 
 #dot:is([data-kind="solid"], [data-kind="wrap"]) .dot-body::before {
-  opacity: 0.08;
+  background: var(--accent);
+  opacity: 0.2;
+}
+
+#dot[data-away][data-kind="dot"] .dot-body::before {
+  scale: 2.6;
+  background: var(--accent);
+  opacity: 0.35;
 }
 
 /* Without the dot, controls answer to a mouse by themselves. */

@@ -27,7 +27,7 @@ const FILLED = "[data-dot='fill']";
 
 const DOT_SIZE = 14;
 const CARET_WIDTH = 2;
-const BARE_RADIUS = 12;
+const BARE_RADIUS = 18;
 /** For parts of a chart, which are thin and have no words or icon. */
 const PART_RADIUS = 4;
 /** The share of the screen above which a target counts as its background. */

@@ -34,7 +34,7 @@ test.describe("dot cursor", () => {
     await movePointerTo(page, ".nav-links a");
     await expect(dot).toHaveAttribute("data-kind", "wrap");
 
-    await movePointerTo(page, ".back-link");
+    await movePointerTo(page, ".logo");
     await expect(dot).toHaveAttribute("data-kind", "wrap");
   });
 
@@ -207,18 +207,21 @@ test.describe("dot cursor", () => {
     );
     await expect(page.locator("html")).not.toHaveClass(/has-dot/);
 
-    await movePointerTo(page, ".back-link");
+    await movePointerTo(page, ".logo");
     await expect(page.locator("html")).toHaveClass(/has-dot/);
   });
 
-  test("leaves a window that is not in use alone", async ({ page }) => {
+  test("goes with the system cursor in a window that is not in use", async ({
+    page,
+  }) => {
     await page.goto("/books");
     await page.evaluate(() => {
       document.hasFocus = () => false;
     });
     await movePointerTo(page, LINK);
 
-    await expect(page.locator("html")).not.toHaveClass(/has-dot/);
+    await expect(page.locator("html")).toHaveClass(/has-dot/);
+    await expect(page.locator("#dot")).toHaveAttribute("data-away", "");
   });
 
   test("gives the system cursor back on request and remembers it", async ({
