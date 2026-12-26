@@ -132,7 +132,8 @@ export function getDocumentBlocks(content: unknown): LeafletBlock[] {
   const pages =
     (
       content as
-        { pages?: { blocks?: { block?: LeafletBlock }[] }[] } | undefined
+        | { pages?: { blocks?: { block?: LeafletBlock }[] }[] }
+        | undefined
     )?.pages ?? [];
 
   return pages.flatMap((page) =>

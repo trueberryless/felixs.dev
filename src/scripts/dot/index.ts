@@ -6,6 +6,7 @@ import {
   jumpTo,
   stepSpring,
 } from "@/lib/spring";
+
 import "@/styles/dot.css";
 
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
