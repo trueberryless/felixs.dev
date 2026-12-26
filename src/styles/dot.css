@@ -29,7 +29,7 @@
   will-change: transform;
 }
 
-#dot[data-inverted] .dot-body {
+#dot[data-inverted]:not([data-bonded]) .dot-body {
   --ink: var(--card-bg);
 }
 
@@ -43,8 +43,13 @@
   transition: opacity 0.2s ease;
 }
 
+/* It is drawn as the friend it turned into. */
+#dot[data-resting] .dot-body {
+  visibility: hidden;
+}
+
 /* Keeps the dot visible on pictures of any colour. */
-#dot[data-kind="dot"] .dot-body::before {
+#dot[data-kind="dot"]:not([data-bonded], [data-inverted]) .dot-body::before {
   box-shadow: 0 0 0 1.5px var(--card-bg);
 }
 

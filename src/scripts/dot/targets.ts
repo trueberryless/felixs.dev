@@ -20,6 +20,9 @@ const READING_TEXT =
   ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
 const FULL_STOP = "[data-name-dot]";
 const PLAIN = "[data-dot='rest']";
+/** Friends are as dark as the dot, which turns light and small on them. */
+const FRIEND = ".friend-body";
+const PETTING_SIZE = 10;
 /** Targets to cover whole, although their content is smaller. */
 const FILLED = "[data-dot='fill']";
 
@@ -73,6 +76,14 @@ export function findTarget(hit: Element | null): DotTarget {
     return RESTING_TARGET;
   if (element.matches(FULL_STOP))
     return { ...RESTING_TARGET, element, kind: "stop" };
+  if (element.matches(FRIEND))
+    return {
+      ...RESTING_TARGET,
+      element,
+      isInverted: true,
+      radius: PETTING_SIZE / 2,
+      size: PETTING_SIZE,
+    };
   if (element.matches(PLAIN)) return { ...RESTING_TARGET, element };
   const solid = getSolid(element);
   if (solid) return { ...RESTING_TARGET, element, kind: "solid", solid };

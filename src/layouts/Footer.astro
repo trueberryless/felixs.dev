@@ -74,6 +74,9 @@ const socialLinks = [
       <button class="cursor-toggle" type="button" data-cursor-toggle hidden>
         Use my own cursor
       </button>
+      <button class="cursor-toggle" type="button" data-friends-home hidden>
+        Send the dots home
+      </button>
     </div>
   </div>
 </footer>
@@ -85,6 +88,11 @@ const socialLinks = [
     onDotPreferenceChange,
     setDotPreference,
   } from "@/scripts/dot/preference";
+  import {
+    countFriends,
+    onFriendsChange,
+    sendFriendsHome,
+  } from "@/scripts/friends/memory";
 
   const sync = () => {
     const toggle = document.querySelector<HTMLElement>("[data-cursor-toggle]");
@@ -93,14 +101,20 @@ const socialLinks = [
     toggle.textContent = isDotEnabled()
       ? "Use my own cursor"
       : "Use the dot as cursor";
+    const home = document.querySelector<HTMLElement>("[data-friends-home]");
+    if (home) home.hidden = !isDotEnabled() || countFriends() === 0;
   };
 
   document.addEventListener("click", (event) => {
     if ((event.target as Element).closest("[data-cursor-toggle]")) {
       setDotPreference(!isDotEnabled());
     }
+    if ((event.target as Element).closest("[data-friends-home]")) {
+      sendFriendsHome();
+    }
   });
   onDotPreferenceChange(sync);
+  onFriendsChange(sync);
   document.addEventListener("astro:page-load", sync);
 </script>
 
