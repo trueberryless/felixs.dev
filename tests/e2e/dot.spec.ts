@@ -8,6 +8,11 @@ async function movePointerTo(page: Page, selector: string) {
   await target.hover();
 }
 
+// The footer slides into place until then, away from a waiting pointer.
+async function scrollToEnd(page: Page) {
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+}
+
 // Nothing here needs live data, which can take a while.
 test.beforeEach(({ context }) =>
   context.route("**/_server-islands/**", (route) => route.abort())
@@ -86,6 +91,23 @@ test.describe("dot cursor", () => {
     await expect(page.locator(".dot-body")).toHaveCSS("clip-path", /^polygon/);
   });
 
+  test("gives footer links room at the sides", async ({ page }) => {
+    await page.goto("/books");
+    await scrollToEnd(page);
+    await movePointerTo(page, "footer .text-links a");
+    const link = (await page
+      .locator("footer .text-links a")
+      .first()
+      .boundingBox())!;
+
+    await expect
+      .poll(async () => {
+        const box = (await page.locator(".dot-body").boundingBox())!;
+        return link.x - box.x;
+      })
+      .toBeCloseTo(9, 0);
+  });
+
   test("wraps only the name in the header", async ({ page }) => {
     await page.goto("/books");
     await movePointerTo(page, ".logo");
@@ -149,6 +171,7 @@ test.describe("dot cursor", () => {
     page,
   }) => {
     await page.goto("/books");
+    await scrollToEnd(page);
     await page.getByRole("button", { name: "Use my own cursor" }).click();
     await expect(page.locator("html")).not.toHaveClass(/has-dot/);
 

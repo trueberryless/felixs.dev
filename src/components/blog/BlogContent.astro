@@ -133,7 +133,7 @@ const total = posts?.length ?? 0;
                     class="post-link"
                     href={item.url}
                     data-cover={item.cover}
-                    data-dot
+                    data-dot="rest"
                   >
                     <span class="post-title">{item.title}</span>
                     {item.description && (
@@ -309,6 +309,7 @@ const total = posts?.length ?? 0;
     display: flex;
     flex: 1;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
     padding: 22px 0;
@@ -364,7 +365,7 @@ const total = posts?.length ?? 0;
     border-radius: 8px;
   }
 
-  /* Phones show the cover beside each post, mice get it following the pointer.
+  /* Phones show the cover beside each post, mice get it floating.
      */
   .post-thumb {
     flex-shrink: 0;
@@ -397,16 +398,12 @@ const total = posts?.length ?? 0;
     border-radius: 14px;
     box-shadow: var(--lift-shadow);
     opacity: 0;
-    scale: 0.85;
     pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      scale 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.18s ease;
   }
 
   .blog-preview.is-visible {
     opacity: 1;
-    scale: 1;
   }
 
   /* While a cover loads, soft coloured blobs drift behind it. */
@@ -461,22 +458,22 @@ const total = posts?.length ?? 0;
     }
   }
 
-  /* Hovering a post dims the others and their dividers. */
-  @media (hover: hover) and (pointer: fine) {
-    .post {
-      transition: border-color 0.35s ease;
+  /* The hovered post steps forward, a line after the other. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .post-link > * {
+      transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .post-link {
-      transition: opacity 0.35s ease;
+    .post-link > :nth-child(2) {
+      transition-delay: 30ms;
     }
 
-    .blog-years:has(.post-link:hover) .post {
-      border-top-color: color-mix(in oklch, var(--border) 45%, transparent);
+    .post-link > :nth-child(3) {
+      transition-delay: 60ms;
     }
 
-    .blog-years:has(.post-link:hover) .post-link:not(:hover) {
-      opacity: 0.45;
+    .post-link:hover > * {
+      translate: 14px 0;
     }
   }
 

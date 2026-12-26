@@ -43,6 +43,11 @@
   transition: opacity 0.2s ease;
 }
 
+/* Keeps the dot visible on pictures of any colour. */
+#dot[data-kind="dot"] .dot-body::before {
+  box-shadow: 0 0 0 1.5px var(--card-bg);
+}
+
 #dot:is([data-kind="solid"], [data-kind="wrap"]) .dot-body::before {
   opacity: 0.08;
 }

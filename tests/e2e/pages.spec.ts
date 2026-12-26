@@ -111,6 +111,27 @@ test("shows the not found page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("floats a post's cover beside its text", async ({ isMobile, page }) => {
+  test.skip(isMobile, "Phones show the cover in the list.");
+  await page.goto("/blog");
+  const post = page.locator(".post-link[data-cover]").first();
+  await post.waitFor({ timeout: 30_000 });
+  await post.locator(".post-title").hover();
+
+  await expect(page.locator("#dot")).toHaveAttribute("data-kind", "dot");
+  const cover = page.locator("[data-preview]");
+  await expect
+    .poll(async () => (await cover.boundingBox())!.width)
+    .toBeGreaterThan(230);
+  await expect
+    .poll(async () => {
+      const box = (await cover.boundingBox())!;
+      const title = (await post.locator(".post-title").boundingBox())!;
+      return box.x - title.x - title.width;
+    })
+    .toBeGreaterThan(0);
+});
+
 test.describe("blog post", () => {
   test("shows a not found state for unknown posts", async ({ page }) => {
     const response = await page.goto("/blog/zzzzzzzzzzzzz");

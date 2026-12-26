@@ -1,9 +1,6 @@
-// Search and topic filters for the blog list. With a mouse, the hovered
-// post's cover follows the pointer.
+import { floatCovers } from "./blog-cover";
 
-const PREVIEW_OFFSET = { x: 28, y: -40 };
-// How quickly the preview catches up with the pointer, per frame at 60 fps.
-const PREVIEW_FOLLOW = 0.16;
+// Search and topic filters for the blog list.
 
 class BlogExplorer extends HTMLElement {
   #topics = new Set<string>();
@@ -51,7 +48,7 @@ class BlogExplorer extends HTMLElement {
       button.setAttribute("aria-pressed", String(this.#topics.has(topic)));
       this.#apply();
     });
-    this.#followPointer();
+    floatCovers(this, this.#cleanup.signal);
   }
 
   disconnectedCallback() {
@@ -92,99 +89,6 @@ class BlogExplorer extends HTMLElement {
       post.classList.remove("is-returning");
       void post.offsetWidth;
       post.classList.add("is-returning");
-    }
-  }
-
-  #followPointer() {
-    const preview = this.querySelector<HTMLElement>("[data-preview]");
-    const image = preview?.querySelector("img");
-    const fine = window.matchMedia(
-      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
-    );
-    if (!preview || !image) return;
-
-    const { signal } = this.#cleanup;
-    let target = { x: 0, y: 0 };
-    let position = { x: 0, y: 0 };
-    let tilt = 0;
-    let frame = 0;
-    let active: HTMLElement | undefined;
-    let request = 0;
-
-    const step = () => {
-      const dx = target.x - position.x;
-      position = {
-        x: position.x + dx * PREVIEW_FOLLOW,
-        y: position.y + (target.y - position.y) * PREVIEW_FOLLOW,
-      };
-      tilt += (Math.max(-8, Math.min(8, dx * 0.08)) - tilt) * PREVIEW_FOLLOW;
-      preview.style.translate = `${position.x.toFixed(1)}px ${position.y.toFixed(1)}px`;
-      preview.style.rotate = `${tilt.toFixed(2)}deg`;
-      const settled =
-        Math.abs(dx) < 0.3 &&
-        Math.abs(target.y - position.y) < 0.3 &&
-        Math.abs(tilt) < 0.05;
-      frame = settled ? 0 : requestAnimationFrame(step);
-    };
-
-    const hide = () => {
-      active = undefined;
-      preview.classList.remove("is-visible");
-    };
-
-    // The previous cover blurs away at once, and a glow stands in until the
-    // next one loads.
-    const show = async (cover: string) => {
-      const current = ++request;
-      image.classList.add("is-loading");
-      const next = new Image();
-      next.src = cover;
-      await next.decode().catch(() => undefined);
-      if (current !== request) return;
-      image.src = cover;
-      image.classList.remove("is-loading");
-    };
-
-    this.addEventListener(
-      "pointermove",
-      (event) => {
-        if (!fine.matches || event.pointerType !== "mouse") return;
-        const link = (event.target as Element).closest<HTMLElement>(
-          ".post-link"
-        );
-        const cover = link?.dataset.cover;
-        if (!link || !cover) {
-          hide();
-          return;
-        }
-        target = {
-          x: event.clientX + PREVIEW_OFFSET.x,
-          y: event.clientY + PREVIEW_OFFSET.y,
-        };
-        if (link !== active) {
-          if (!active) position = { ...target };
-          active = link;
-          void show(cover);
-          preview.classList.add("is-visible");
-        }
-        frame ||= requestAnimationFrame(step);
-      },
-      { signal }
-    );
-    this.addEventListener("pointerleave", hide, { signal });
-    // Scrolling moves the page under a resting pointer, so the preview waits
-    // for the pointer to move.
-    window.addEventListener("scroll", hide, { passive: true, signal });
-
-    // Covers are small, so preload them when idle.
-    if (fine.matches) {
-      const preload = () => {
-        for (const link of this.querySelectorAll<HTMLElement>("[data-cover]")) {
-          new Image().src = link.dataset.cover ?? "";
-        }
-      };
-      if ("requestIdleCallback" in window) requestIdleCallback(preload);
-      else setTimeout(preload, 1500);
     }
   }
 }
