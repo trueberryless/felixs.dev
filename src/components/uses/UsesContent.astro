@@ -312,9 +312,11 @@ const numbers = [
 
   .uses-dropped-item {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     color: var(--text-muted);
+    overflow-wrap: anywhere;
   }
 
   .uses-dropped-item :global(.use-icon) {

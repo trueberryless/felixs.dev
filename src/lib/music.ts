@@ -55,7 +55,8 @@ interface RangeHighlights {
   lastPlay: { artist: string; at: string; track: string } | undefined;
   longestStreak: { days: number; from: string; to: string } | undefined;
   topRepeat:
-    { artist: string; date: string; plays: number; track: string } | undefined;
+    | { artist: string; date: string; plays: number; track: string }
+    | undefined;
 }
 
 export interface RangeStats {
