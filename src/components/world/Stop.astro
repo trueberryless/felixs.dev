@@ -1,0 +1,76 @@
+---
+import type { Island } from "@/lib/world";
+
+import Cloud from "./Cloud.astro";
+import IslandLand from "./IslandLand.astro";
+
+interface Props {
+  /** Clouds that drift beside the island, on the side the text is not. */
+  cloud?: 0 | 1 | 2;
+  island: Island;
+}
+
+const { cloud = 0, island } = Astro.props;
+---
+
+<div class="stop">
+  <Cloud class="stop-cloud is-left" shape={cloud} />
+  <Cloud class="stop-cloud is-right" shape={cloud === 2 ? 0 : 2} />
+  <div class="stop-content">
+    <slot />
+  </div>
+  <IslandLand island={island} />
+</div>
+
+<style>
+  .stop {
+    position: relative;
+    width: min(100%, 1160px);
+    margin: 0 auto clamp(40px, 9vw, 120px);
+  }
+
+  .stop-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding-inline: clamp(12px, 3vw, 24px);
+  }
+
+  .stop > :global(.island) {
+    margin-top: clamp(14px, 3vw, 44px);
+  }
+
+  /* Only the middle of an island fits on a phone, and less of its cloud. */
+  @media (max-width: 759px) {
+    .stop > :global(.island) {
+      margin-bottom: -44px;
+    }
+  }
+
+  /* Text and picture swap sides from stop to stop. */
+  @media (min-width: 720px) {
+    .stop:nth-child(even) :global(.story) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .stop:nth-child(even) :global(.story-copy) {
+      order: 2;
+    }
+  }
+
+  .stop :global(.stop-cloud) {
+    position: absolute;
+    width: clamp(90px, 15vw, 190px);
+  }
+
+  .stop :global(.stop-cloud.is-left) {
+    top: 4%;
+    left: -9%;
+  }
+
+  .stop :global(.stop-cloud.is-right) {
+    top: 38%;
+    right: -11%;
+  }
+</style>

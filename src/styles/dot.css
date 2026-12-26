@@ -17,7 +17,7 @@
   opacity: 0;
 }
 
-.has-dot:not([data-naming]) #dot {
+.has-dot #dot {
   opacity: 1;
 }
 
@@ -43,7 +43,7 @@
   transition: opacity 0.2s ease;
 }
 
-/* It is drawn as the friend it turned into. */
+/* It is drawn as the pip it turned into. */
 #dot[data-resting] .dot-body {
   visibility: hidden;
 }
@@ -55,10 +55,6 @@
 
 #dot:is([data-kind="solid"], [data-kind="wrap"]) .dot-body::before {
   opacity: 0.08;
-}
-
-.dark #dot:is([data-kind="solid"], [data-kind="wrap"]) .dot-body::before {
-  opacity: 0.12;
 }
 
 /* Without the dot, controls answer to a mouse by themselves. */

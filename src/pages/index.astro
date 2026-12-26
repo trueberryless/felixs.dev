@@ -1,6 +1,5 @@
 ---
 import { actorDid } from "@/lib/const";
-import Hero from "@/components/landing/Hero.astro";
 import Intro from "@/components/landing/Intro.astro";
 import BuildingStory from "@/components/landing/stories/BuildingStory.astro";
 import ListeningStory from "@/components/landing/stories/ListeningStory.astro";
@@ -11,133 +10,151 @@ import UsingStory from "@/components/landing/stories/UsingStory.astro";
 import WorkingStory from "@/components/landing/stories/WorkingStory.astro";
 import WritingStory from "@/components/landing/stories/WritingStory.astro";
 import StorySkeleton from "@/components/story/StorySkeleton.astro";
+import Heaven from "@/components/world/Heaven.astro";
+import Stop from "@/components/world/Stop.astro";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = true;
 ---
 
 <Layout title="Felix Schneider">
-  <noscript>
-    <style>
-      .story-frame .story-copy > *,
-      .story-frame .story-visual,
-      .story-frame > .story-skeleton {
-        opacity: 1 !important;
-        translate: none !important;
-        filter: none !important;
-      }
-    </style>
-  </noscript>
-  <Hero name="Felix Schneider" />
+  <Heaven />
 
-  <div class="content-wrapper layout-stream">
+  <div class="hello">
     <Intro />
+  </div>
 
-    <div class="stories" data-stories>
-      <div class="stories-stage">
-        <WritingStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Writing"
-            href="/blog"
-            linkText="Read the blog"
-            title={[{ bone: "33" }, " posts, mostly notes to my future self"]}
-            text={[
-              [
-                "Recipes, small fixes I don't want to look up twice, and the odd longer thought.",
-              ],
-              ["Every dot is a post. Pick one."],
-            ]}
-            visual={368 / 448}
-          />
-        </WritingStory>
-        <BuildingStory />
-        <ReadingStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Reading"
-            href="/books"
-            linkText="Browse the bookshelf"
-            title={[{ bone: "30" }, " books, mostly fantasy"]}
-            text={[
-              ["Right now I'm reading ", { bone: "a book with a title" }, "."],
-              ["Lately a lot of ", { bone: "an author" }, ", apparently."],
-            ]}
-            visual={368 / 167}
-          />
-        </ReadingStory>
-        <ListeningStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Listening"
-            href="/music"
-            linkText="Dig into my music"
-            title={[{ bone: "1,000" }, " plays and counting"]}
-            text={[
-              [
-                "Unusual taste, I know. ",
-                { bone: "Lately it's mostly a few artists and another one." },
-              ],
-            ]}
-            visual={368 / 158}
-          />
-        </ListeningStory>
-        <UsingStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Using"
-            href="/uses"
-            linkText="See everything I use"
-            title={[{ bone: "30" }, " things I actually use"]}
-            text={[
-              [
-                {
-                  bone: "Zen Browser as my browser, Zed as my code editor and Rex as my terminal.",
-                },
-              ],
-              [{ bone: "14" }, " of them are new this year."],
-            ]}
-            visual={{ height: 358, maxWidth: 440 }}
-          />
-        </UsingStory>
-        <WorkingStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Working"
-            href="/resume"
-            linkText="Read the resume"
-            title={["Shipping software since ", { bone: "2019" }]}
-            text={[
-              [
-                {
-                  bone: "A job title at a company, studying a field at a school.",
-                },
-              ],
-            ]}
-            visual={368 / 316}
-          />
-        </WorkingStory>
-        <MeetingStory server:defer />
-        <SocialStory server:defer>
-          <StorySkeleton
-            slot="fallback"
-            kicker="Hanging out"
-            href={`https://bsky.app/profile/${actorDid}`}
-            linkText="Find me on Bluesky"
-            title={["Mostly ", { bone: "posting" }]}
-            text={[
-              [
-                "What I actually do on Bluesky, GitHub and Tangled, from posts and replies to stars and follows.",
-              ],
-            ]}
-            visual={368 / 333}
-          />
-        </SocialStory>
-        <nav class="stories-rail" aria-label="Sections">
-          <ol data-rail></ol>
-        </nav>
-      </div>
-    </div>
+  <div class="journey" data-journey>
+    <Stop island="writing" cloud={0}>
+      <WritingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Writing"
+          href="/blog"
+          linkText="Read the blog"
+          title={[{ bone: "33" }, " posts, mostly notes to my future self"]}
+          text={[
+            [
+              "Recipes, small fixes I don't want to look up twice, and the odd longer thought.",
+            ],
+            ["Every dot is a post. Pick one."],
+          ]}
+          visual={368 / 448}
+        />
+      </WritingStory>
+    </Stop>
+    <Stop island="building" cloud={1}>
+      <BuildingStory />
+    </Stop>
+    <Stop island="reading" cloud={2}>
+      <ReadingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Reading"
+          href="/books"
+          linkText="Browse the bookshelf"
+          title={[{ bone: "30" }, " books, mostly fantasy"]}
+          text={[
+            [
+              "Right now I'm reading ",
+              { bone: "A Court of Silver Flames" },
+              ".",
+            ],
+            ["Lately a lot of ", { bone: "an author" }, ", apparently."],
+          ]}
+          visual={368 / 167}
+        />
+      </ReadingStory>
+    </Stop>
+    <Stop island="listening" cloud={0}>
+      <ListeningStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Listening"
+          href="/music"
+          linkText="Dig into my music"
+          title={[{ bone: "1,000" }, " plays and counting"]}
+          text={[
+            [
+              "Unusual taste, I know. ",
+              {
+                bone: "Lately it's mostly Animadrop, beastboy, and League of Legends.",
+              },
+            ],
+          ]}
+          visual={{ above: 146, ratio: 368 / 158 }}
+        />
+      </ListeningStory>
+    </Stop>
+    <Stop island="using" cloud={1}>
+      <UsingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Using"
+          href="/uses"
+          linkText="See everything I use"
+          title={[{ bone: "30" }, " things I actually use"]}
+          text={[
+            [
+              {
+                bone: "Zen Browser as my browser, Zed as my code editor and Rex as my terminal.",
+              },
+            ],
+            [{ bone: "14" }, " of them are new this year."],
+          ]}
+          visual={{ height: 358, maxWidth: 440 }}
+        />
+      </UsingStory>
+    </Stop>
+    <Stop island="working" cloud={2}>
+      <WorkingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Working"
+          href="/resume"
+          linkText="Read the resume"
+          title={["Shipping software since ", { bone: "2019" }]}
+          text={[
+            [
+              {
+                bone: "Software Developer at Fronius International GmbH, studying Computer Science at TU Wien.",
+              },
+            ],
+          ]}
+          visual={368 / 316}
+        />
+      </WorkingStory>
+    </Stop>
+    <Stop island="meeting" cloud={0}>
+      <MeetingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Meeting"
+          href="/events"
+          linkText="See all events"
+          title={[{ bone: "2" }, " events coming up"]}
+          text={[["Sometimes I go outside and meet people. Come say hi."]]}
+          visual={368 / 320}
+        />
+      </MeetingStory>
+    </Stop>
+    <Stop island="social" cloud={1}>
+      <SocialStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Hanging out"
+          href={`https://bsky.app/profile/${actorDid}`}
+          linkText="Find me on Bluesky"
+          title={["Mostly ", { bone: "liking things" }]}
+          text={[
+            [
+              "What I actually do on Bluesky, GitHub and Tangled, from posts and replies to stars and follows.",
+            ],
+          ]}
+          visual={368 / 333}
+        />
+      </SocialStory>
+    </Stop>
   </div>
 </Layout>
 
@@ -147,305 +164,16 @@ export const prerender = true;
 </script>
 
 <style>
-  .layout-stream {
+  .hello {
     position: relative;
-    z-index: 10;
-    padding-top: 80px;
-    padding-bottom: 80px;
+    z-index: 2;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(30px, 8vw, 90px) 24px clamp(56px, 11vw, 130px);
   }
 
-  .stories {
-    position: relative;
-  }
-
-  .stories-stage {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .stories-rail {
-    display: none;
-  }
-
-  /* Wide screens pin one stage like slides: the section matching the scroll
-     plays in while the previous one plays out. Applies before the script runs,
-     so all sections never show at once. */
-  @media (min-width: 860px) and (min-height: 620px) and (prefers-reduced-motion: no-preference) {
-    :global(html:has(.stories)) {
-      scroll-snap-type: y proximity;
-    }
-
-    .stories {
-      height: calc(var(--count, 8) * 85svh + 100svh);
-    }
-
-    .stories-stage {
-      position: sticky;
-      top: 0;
-      display: grid;
-      height: 100svh;
-      translate: 0 var(--stage-shift, 0px);
-    }
-
-    .stories-stage > :global(*) {
-      grid-area: 1 / 1;
-      min-width: 0;
-    }
-
-    .stories :global(.story-frame) {
-      display: grid;
-      align-items: center;
-      padding-top: 72px;
-    }
-
-    .stories :global(.story-frame > *) {
-      padding-block: 0;
-      min-height: 0;
-    }
-
-    @media (min-width: 960px) {
-      .stories-rail {
-        z-index: 1;
-        display: block;
-        place-self: center end;
-        margin-top: 72px;
-        margin-right: calc(50% - min(50vw, 480px) + 8px);
-        pointer-events: auto;
-      }
-    }
-
-    .stories-rail ol {
-      display: flex;
-      flex-direction: column;
-      list-style: none;
-    }
-
-    .stories-rail :global(button) {
-      position: relative;
-      display: grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      border: 0;
-      border-radius: 50%;
-      background: none;
-      color: var(--text);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .stories-rail :global(button::before) {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 4px;
-      background: currentColor;
-      opacity: 0.5;
-      transition:
-        height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.25s ease;
-    }
-
-    .stories-rail :global(button[aria-current]::before) {
-      height: 22px;
-      opacity: 1;
-    }
-
-    .stories-rail :global(button::after) {
-      content: attr(data-rail-label);
-      position: absolute;
-      right: 100%;
-      padding-right: 8px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      opacity: 0;
-      translate: 6px 0;
-      pointer-events: none;
-      transition:
-        opacity 0.2s ease,
-        translate 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .stories-rail :global(button:is(:hover, :focus-visible)::after) {
-      opacity: 1;
-      translate: none;
-    }
-
-    /* The stage overlaps the end of the intro, so only the active section takes
-       the pointer and the intro text stays selectable. */
-    .stories-stage {
-      pointer-events: none;
-    }
-
-    .stories :global(.story-frame[data-active="true"] > *) {
-      pointer-events: auto;
-    }
-
-    /* With scroll timelines the stage glides on the compositor, in sync with
-       its pinning. The script handles other browsers. The stops trace its
-       curve: following the page, slowing in the middle, speeding up at the end.
-       */
-    @supports (animation-timeline: view()) {
-      .stories {
-        view-timeline: --stories block;
-      }
-
-      .stories-stage {
-        translate: none;
-        animation:
-          stage-enter linear both,
-          stage-leave linear both;
-      }
-
-      /* Separate on purpose, see the parallax in `Hero.astro`. */
-      .stories-stage.stories-stage {
-        animation-timeline: --stories, --stories;
-        animation-range:
-          entry 0% contain 7svh,
-          exit -7svh exit 100%;
-        animation-composition: replace, add;
-      }
-
-      @keyframes stage-enter {
-        0% {
-          translate: 0 -18svh;
-        }
-        53.27% {
-          translate: 0 -18svh;
-        }
-        56.19% {
-          translate: 0 -17.9svh;
-        }
-        59.11% {
-          translate: 0 -17.61svh;
-        }
-        62.03% {
-          translate: 0 -17.12svh;
-        }
-        64.95% {
-          translate: 0 -16.44svh;
-        }
-        67.87% {
-          translate: 0 -15.56svh;
-        }
-        70.79% {
-          translate: 0 -14.48svh;
-        }
-        73.71% {
-          translate: 0 -13.21svh;
-        }
-        76.64% {
-          translate: 0 -11.75svh;
-        }
-        79.56% {
-          translate: 0 -10.09svh;
-        }
-        82.48% {
-          translate: 0 -8.23svh;
-        }
-        85.4% {
-          translate: 0 -6.18svh;
-        }
-        88.32% {
-          translate: 0 -3.94svh;
-        }
-        91.24% {
-          translate: 0 -1.5svh;
-        }
-        93.46% {
-          translate: 0 0.49svh;
-        }
-        94.16% {
-          translate: 0 0.39svh;
-        }
-        97.08% {
-          translate: 0 0.1svh;
-        }
-        100% {
-          translate: 0 0svh;
-        }
-      }
-      @keyframes stage-leave {
-        0% {
-          translate: 0 0svh;
-        }
-        2.92% {
-          translate: 0 -0.1svh;
-        }
-        5.84% {
-          translate: 0 -0.39svh;
-        }
-        6.54% {
-          translate: 0 -0.49svh;
-        }
-        8.76% {
-          translate: 0 1.5svh;
-        }
-        11.68% {
-          translate: 0 3.94svh;
-        }
-        14.6% {
-          translate: 0 6.18svh;
-        }
-        17.52% {
-          translate: 0 8.23svh;
-        }
-        20.44% {
-          translate: 0 10.09svh;
-        }
-        23.36% {
-          translate: 0 11.75svh;
-        }
-        26.29% {
-          translate: 0 13.21svh;
-        }
-        29.21% {
-          translate: 0 14.48svh;
-        }
-        32.13% {
-          translate: 0 15.56svh;
-        }
-        35.05% {
-          translate: 0 16.44svh;
-        }
-        37.97% {
-          translate: 0 17.12svh;
-        }
-        40.89% {
-          translate: 0 17.61svh;
-        }
-        43.81% {
-          translate: 0 17.9svh;
-        }
-        46.73% {
-          translate: 0 18svh;
-        }
-        100% {
-          translate: 0 18svh;
-        }
-      }
-    }
-
-    .stories :global(.stories-snap) {
-      position: absolute;
-      top: calc((var(--i) + 0.5) * 85svh);
-      left: 0;
-      width: 1px;
-      height: 1px;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      pointer-events: none;
-    }
-  }
-
-  /* A loading section never shows through the one on stage. */
-  @media (prefers-reduced-motion: no-preference) {
-    .stories :global(.story-frame > .story-skeleton) {
-      transition: opacity 0.4s ease;
-    }
-
-    .stories :global(.story-frame:not([data-active="true"]) > .story-skeleton) {
-      opacity: 0;
-    }
+  .journey {
+    overflow-x: clip;
+    padding-bottom: 20px;
   }
 </style>

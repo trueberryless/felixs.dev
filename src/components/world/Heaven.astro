@@ -1,0 +1,144 @@
+---
+import Cloud from "./Cloud.astro";
+import CloudName from "./CloudName.astro";
+import IslandLand from "./IslandLand.astro";
+
+const BANDS = [18, 62, 98, 155, 222, 290];
+const clouds = [
+  { hue: 350, left: -3, shape: 0, speed: 46, top: 40, width: 13 },
+  { hue: 60, left: 90, shape: 2, speed: 58, top: 36, width: 14 },
+  { hue: 300, left: 66, shape: 1, speed: 40, top: 56, width: 8 },
+  { hue: 220, left: 22, shape: 1, speed: 52, top: 52, width: 9 },
+  // The rainbow ends in clouds.
+  { hue: 20, left: -1, shape: 2, speed: 70, top: 78, width: 23 },
+  { hue: 290, left: 80, shape: 0, speed: 64, top: 77, width: 24 },
+] as const;
+---
+
+<section class="heaven" id="hero-section">
+  <svg class="heaven-rainbow" viewBox="0 0 1200 620" aria-hidden="true">
+    {BANDS.map((hue, index) => (
+      <path
+        d={`M${60 + index * 27} 620A${540 - index * 27} ${560 - index * 27} 0 0 1 ${1140 - index * 27} 620`}
+        style={`--i: ${index}; stroke: oklch(0.9 0.085 ${hue})`}
+        pathLength="1"
+      />
+    ))}
+  </svg>
+  <div class="heaven-clouds" aria-hidden="true">
+    {clouds.map(({ hue, left, shape, speed, top, width }) => (
+      <Cloud
+        class="heaven-cloud"
+        shape={shape}
+        style={`left: ${left}%; top: ${top}%; width: max(${width}%, 90px); --speed: ${speed}s; --under: oklch(0.89 0.055 ${hue})`}
+      />
+    ))}
+  </div>
+  <div class="heaven-title">
+    <CloudName name="Felix Schneider" />
+    <p>I build open source, and little worlds like this one.</p>
+  </div>
+  <div class="heaven-island">
+    <IslandLand island="arrival" />
+  </div>
+</section>
+
+<style>
+  .heaven {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: max(100svh, 640px);
+    padding-top: clamp(110px, 17svh, 190px);
+    overflow-x: clip;
+  }
+
+  .heaven-rainbow {
+    position: absolute;
+    left: 50%;
+    bottom: 13%;
+    width: max(100%, 900px);
+    max-width: 1500px;
+    translate: -50% 0;
+    pointer-events: none;
+  }
+
+  .heaven-rainbow path {
+    fill: none;
+    stroke-width: 28;
+  }
+
+  .heaven-clouds {
+    position: absolute;
+    inset: 0;
+  }
+
+  .heaven-clouds :global(.heaven-cloud) {
+    position: absolute;
+  }
+
+  .heaven-title {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .heaven-title p {
+    margin: clamp(6px, 1.4svh, 18px) auto 0;
+    padding-inline: 24px;
+    color: var(--text);
+    font-family: var(--font-family-heading);
+    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .heaven-island {
+    position: relative;
+    width: min(100%, 1240px);
+    margin: 0 auto -30px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .heaven-rainbow path {
+      stroke-dasharray: 1;
+      animation: heaven-draw 1.7s cubic-bezier(0.4, 0, 0.1, 1) backwards;
+      animation-delay: calc(0.5s + var(--i) * 80ms);
+    }
+
+    .heaven-clouds :global(.heaven-cloud) {
+      animation: heaven-drift var(--speed) ease-in-out infinite alternate;
+    }
+
+    .heaven-title p {
+      animation: heaven-rise 0.9s 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .heaven-island {
+      animation: heaven-rise 1.3s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+  }
+
+  @keyframes heaven-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes heaven-drift {
+    from {
+      transform: translateX(-34px);
+    }
+    to {
+      transform: translateX(44px);
+    }
+  }
+
+  @keyframes heaven-rise {
+    from {
+      opacity: 0;
+      transform: translateY(46px);
+    }
+  }
+</style>

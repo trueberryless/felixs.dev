@@ -1,7 +1,7 @@
 import type { Circle, Point } from "./dot-outline";
 
 // Where the neck leaves each drop, as an angle from the line between them. It
-// stays near the edge, since friends have see-through eyes.
+// stays near the edge, since pips have see-through eyes.
 const WIDE_ANGLE = 0.72;
 const THIN_ANGLE = 0.45;
 const THINNEST = 0.6;

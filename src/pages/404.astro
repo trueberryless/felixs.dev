@@ -1,194 +1,72 @@
 ---
+import Cloud from "@/components/world/Cloud.astro";
+import CloudName from "@/components/world/CloudName.astro";
+import IslandLand from "@/components/world/IslandLand.astro";
 import LayoutMinimal from "@/layouts/LayoutMinimal.astro";
 ---
 
 <LayoutMinimal title="404 - Page Not Found">
-  <section class="not-found-viewport">
-    <div class="hexagon-space" aria-hidden="true">
-      <div
-        class="hex"
-        style="top: 15%; left: 20%; --size: 250px; z-index: 1"
-      ></div>
-      <div
-        class="hex"
-        style="top: 60%; left: 70%; --size: 350px; z-index: 2; --b-width: 3px"
-      ></div>
-      <div
-        class="hex"
-        style="
-          top: 45%;
-          left: 10%;
-          --size: 150px;
-          z-index: 3;
-          --b-style: dashed;
-        "
-      ></div>
-      <div
-        class="hex"
-        style="
-          top: 25%;
-          left: 65%;
-          --size: 180px;
-          z-index: 4;
-          --b-style: dashed;
-          --b-width: 3px;
-        "
-      ></div>
-    </div>
-
-    <div class="content-wrapper-404">
-      <div class="error-halo" aria-hidden="true"></div>
-      <h1 class="error-code">404</h1>
-      <p class="error-text">Page not found</p>
+  <section class="lost">
+    <Cloud class="lost-cloud is-left" shape={0} />
+    <Cloud class="lost-cloud is-right" shape={2} />
+    <div class="lost-text">
+      <CloudName name="404" />
+      <p>This page floated away.</p>
       <a href="/" class="back-link button">
         Return to Home
       </a>
     </div>
+    <div class="lost-island">
+      <IslandLand island="arrival" />
+    </div>
   </section>
 </LayoutMinimal>
 
-<style is:global>
-  main {
-    padding-top: 0;
-  }
-  .back-link {
-    margin-top: 1rem;
-  }
-</style>
-
 <style>
-  .not-found-viewport {
+  .lost {
     position: relative;
-    width: 100vw;
-    max-width: 100%;
-    height: 100vh;
-    min-height: 600px;
-    overflow: hidden;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--bg-subtle);
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    min-height: max(calc(100svh - 100px), 620px);
+    overflow: clip;
   }
 
-  .hexagon-space {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(116%, 1400px);
-    height: min(116%, 1000px);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-  }
-
-  .hex {
-    --b-width: 2px;
-    --b-color: var(--text-muted);
-    --b-style: dotted;
-
-    position: absolute;
-    width: var(--size);
-    height: calc(var(--size) * 1.1547);
-    background: var(--bg-subtle);
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    box-sizing: border-box;
-    border-left: var(--b-width) var(--b-style) var(--b-color);
-    border-right: var(--b-width) var(--b-style) var(--b-color);
-  }
-
-  .hex::before,
-  .hex::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--b-width) * -1);
-    right: calc(var(--b-width) * -1);
-    box-sizing: border-box;
-    border-left: var(--b-width) var(--b-style) var(--b-color);
-    border-right: var(--b-width) var(--b-style) var(--b-color);
-  }
-
-  .hex::before {
-    transform: rotate(60deg);
-  }
-
-  .hex::after {
-    transform: rotate(120deg);
-  }
-
-  .content-wrapper-404 {
+  .lost-text {
     position: relative;
-    z-index: 20;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 1.5rem;
+    gap: 18px;
+    padding-inline: 20px;
+    text-align: center;
   }
 
-  .error-halo {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: min(90vw, 900px);
-    height: 60%;
-    min-height: 220px;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    background: radial-gradient(
-      ellipse closest-side,
-      var(--bg-subtle) 45%,
-      transparent
-    );
-    pointer-events: none;
-  }
-
-  .error-code {
-    position: relative;
-    z-index: 2;
-    font-family: var(--font-family-mono);
-    font-size: clamp(6rem, 15vw, 12rem);
-    font-weight: 900;
-    letter-spacing: -0.06em;
-    line-height: 1;
-    color: var(--text);
-    margin: 0;
-    padding: 0 60px;
-  }
-
-  @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-    .error-code {
-      background-image: var(--text-gradient);
-      background-repeat: no-repeat;
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: transparent;
-    }
-  }
-
-  .error-text {
-    font-size: 1.5rem;
-    color: var(--text-muted);
-    margin: 0;
+  .lost-text p {
+    font-family: var(--font-family-heading);
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
     font-weight: 500;
-    z-index: 2;
   }
 
-  @media (max-width: 280px) {
-    .content-wrapper-404 {
-      max-width: 100%;
-      padding: 0 12px;
-      text-align: center;
-    }
+  .lost-island {
+    width: min(100%, 1040px);
+    margin: 0 auto;
+  }
 
-    .error-code {
-      font-size: 30vw;
-      padding: 0;
-    }
+  .lost :global(.lost-cloud) {
+    position: absolute;
+    width: clamp(110px, 17vw, 230px);
+  }
 
-    .error-text {
-      font-size: 1.15rem;
-    }
+  .lost :global(.lost-cloud.is-left) {
+    top: 26%;
+    left: 5%;
+  }
+
+  .lost :global(.lost-cloud.is-right) {
+    top: 12%;
+    right: 6%;
   }
 </style>

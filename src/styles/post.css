@@ -547,11 +547,6 @@ h4.post-heading {
   color: var(--shiki-light);
 }
 
-:root.dark .post-code .astro-code,
-:root.dark .post-code .astro-code span {
-  color: var(--shiki-dark);
-}
-
 .post-button-row {
   margin: 0;
 }
@@ -590,13 +585,6 @@ h4.post-heading {
   justify-content: space-between;
   gap: 12px;
   margin-block: 64px 24px;
-}
-
-:root.space .post-title {
-  background-image: var(--text-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,10 +1,9 @@
 ---
 import "../styles/global.css";
 import BaseHead from "@/layouts/BaseHead.astro";
-import Cosmos from "@/layouts/Cosmos.astro";
 import Header from "@/layouts/Header.astro";
+import Sprites from "@/components/world/Sprites.astro";
 import Footer from "@/layouts/Footer.astro";
-import Parallax from "@/layouts/Parallax.astro";
 import LiveVisitors from "@/components/utils/LiveVisitors.astro";
 
 interface Props {
@@ -23,13 +22,12 @@ const { title, description } = Astro.props;
     <a class="skip-link button" href="#main">
       Skip to content
     </a>
-    <Cosmos />
+    <Sprites />
     <Header />
     <main id="main" tabindex="-1">
       <slot />
     </main>
     <Footer />
-    <Parallax />
     <LiveVisitors />
   </body>
 </html>

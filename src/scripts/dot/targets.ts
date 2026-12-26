@@ -18,10 +18,9 @@ const TEXT_FIELD =
   "textarea, input:not([type='button'], [type='checkbox'], [type='radio'], [type='range'], [type='submit'])";
 const READING_TEXT =
   ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
-const FULL_STOP = "[data-name-dot]";
 const PLAIN = "[data-dot='rest']";
-/** Friends are as dark as the dot, which turns light and small on them. */
-const FRIEND = ".friend-body";
+/** Pips are as dark as the dot, which turns light and small on them. */
+const FRIEND = ".pip-body";
 const PETTING_SIZE = 10;
 /** Targets to cover whole, although their content is smaller. */
 const FILLED = "[data-dot='fill']";
@@ -34,7 +33,7 @@ const PART_RADIUS = 4;
 /** The share of the screen above which a target counts as its background. */
 const BACKDROP_SHARE = 0.6;
 
-type DotKind = "caret" | "dot" | "solid" | "stop" | "wrap";
+type DotKind = "caret" | "dot" | "solid" | "wrap";
 
 export interface DotTarget {
   element: Element | undefined;
@@ -74,8 +73,6 @@ export function findTarget(hit: Element | null): DotTarget {
   }
   if (element.matches(":disabled, [aria-disabled='true']"))
     return RESTING_TARGET;
-  if (element.matches(FULL_STOP))
-    return { ...RESTING_TARGET, element, kind: "stop" };
   if (element.matches(FRIEND))
     return {
       ...RESTING_TARGET,
@@ -113,15 +110,6 @@ export function getShape(
   { element, kind, look, radius, size, solid }: DotTarget,
   pointer: { x: number; y: number }
 ): DotShape {
-  if (element && kind === "stop") {
-    const box = element.getBoundingClientRect();
-    return {
-      ...getMiddle(box),
-      height: box.height,
-      radius: box.width / 2,
-      width: box.width,
-    };
-  }
   if (solid) {
     const { middle, outline } = getHullOutline(getCorners(solid), solid.margin);
     const { height, width } = getBounds(outline);

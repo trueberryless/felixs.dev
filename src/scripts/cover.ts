@@ -2,7 +2,7 @@ import { adoptStyles } from "./adopt-styles";
 
 import styles from "@/styles/cover.css?inline";
 
-// Pages and themes change behind a circle in the page's colour that grows out
+// Pages change behind a white circle, like a cloud, that grows out
 // of the click. The page stays live meanwhile, so nothing freezes.
 
 const GROW_MS = 300;
@@ -21,18 +21,7 @@ let origin: { x: number; y: number } | undefined;
 let growing: Promise<unknown> | undefined;
 let fading: Animation | undefined;
 
-/** Changes the page behind the cover, at once if the cover is still busy. */
-export async function changeBehindCover(update: () => void, colour: string) {
-  if (reducedMotion.matches || growing) {
-    update();
-    return;
-  }
-  await grow(colour);
-  update();
-  uncover();
-}
-
-function grow(colour = "") {
+function grow() {
   if (growing) return growing;
   const { x, y } = origin ?? { x: innerWidth / 2, y: innerHeight / 2 };
   const reach = Math.hypot(
@@ -42,8 +31,6 @@ function grow(colour = "") {
   fading?.cancel();
   fading = undefined;
   cover.style.translate = `${x}px ${y}px`;
-  cover.style.setProperty("--cover", colour);
-  cover.toggleAttribute("data-full", colour !== "");
   if (!cover.isConnected) root.append(cover);
   cover.hidden = false;
   growing = cover

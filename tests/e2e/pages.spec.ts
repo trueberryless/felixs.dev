@@ -59,24 +59,6 @@ for (const { heading, path, title } of pages) {
   });
 }
 
-test.describe("landing stage", () => {
-  test.use({ viewport: { height: 800, width: 1280 } });
-
-  // Minifiers can fold the timeline into the `animation` shorthand, which
-  // browsers drop, so only the built page shows whether it works.
-  test("glides with the scroll timeline", async ({ page }) => {
-    await page.goto("/");
-    const supported = await page.evaluate(() =>
-      CSS.supports("animation-timeline: view()")
-    );
-    test.skip(!supported, "needs scroll timelines");
-
-    const stage = page.locator(".stories-stage");
-    await expect(stage).toHaveCSS("animation-name", "stage-enter, stage-leave");
-    await expect(stage).toHaveCSS("animation-timeline", "--stories, --stories");
-  });
-});
-
 test.describe("using story", () => {
   test("searches what I use", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -156,29 +138,25 @@ test.describe("accessibility", () => {
     "/uses",
     "/404",
   ]) {
-    for (const colorScheme of ["dark", "light"] as const) {
-      test(`${path} has no violations in ${colorScheme} mode`, async ({
-        page,
-      }) => {
-        // axe would catch sections mid-fade, so reduced motion shows them
-        // settled.
-        await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
-        await page.goto(path);
-        await page.waitForLoadState("networkidle");
+    test(`${path} has no violations`, async ({ page }) => {
+      // axe would catch sections mid-fade, so reduced motion shows them
+      // settled.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
 
-        const { violations } = await new AxeBuilder({ page })
-          .exclude(".year-watermark")
-          .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
-          .analyze();
+      const { violations } = await new AxeBuilder({ page })
+        .exclude(".year-watermark")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
 
-        expect(
-          violations.map(
-            ({ id, nodes }) =>
-              `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`
-          )
-        ).toEqual([]);
-      });
-    }
+      expect(
+        violations.map(
+          ({ id, nodes }) =>
+            `${id}: ${nodes.map(({ target }) => target.join(" ")).join(", ")}`
+        )
+      ).toEqual([]);
+    });
   }
 });
 

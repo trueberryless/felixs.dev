@@ -1,6 +1,4 @@
 ---
-import { Moon, Orbit, Sun } from "@lucide/astro";
-
 const links = [
   { label: "Blog", url: "/blog" },
   { label: "Books", url: "/books" },
@@ -11,1088 +9,228 @@ const links = [
   { label: "Resume", url: "/resume" },
 ];
 
-const firstWordRest = ["e", "l", "i", "x", "\u00A0"];
-const secondWordRest = ["c", "h", "n", "e", "i", "d", "e", "r"];
-
-const pathname = Astro.url.pathname;
+const { pathname } = Astro.url;
 ---
 
-<header class="glass-header">
-  <div class="header-inner">
-    <div class="pills-wrapper">
-      <div class="unified-bg"></div>
-
-      <div class="logo-pill">
-        <div class="pill-bg"></div>
-        <a
-          href="/"
-          class={pathname === "/" ? "logo active" : "logo"}
-          aria-current={pathname === "/" ? "page" : undefined}
-        >
-          <span class="initial">F</span>
-          <span class="rest">
-            <span class="rest-inner">
-              {firstWordRest.map((char, i) => (
-                <span class="char" style={`--char-index: ${i}`}>
-                  {char}
-                </span>
-              ))}
-            </span>
-          </span>
-          <span class="initial">S</span>
-          <span class="rest">
-            <span class="rest-inner">
-              {secondWordRest.map((char, i) => (
-                <span class="char" style={`--char-index: ${i}`}>
-                  {char}
-                </span>
-              ))}
-            </span>
-          </span>
-          <span class="appendix">
-            <span class="appendix-inner">&nbsp;- Home</span>
-          </span>
-        </a>
-      </div>
-
-      <div class="menu-pill">
-        <div class="pill-bg"></div>
-        <div class="menu-toggle-wrapper">
-          <button
-            class="menu-toggle"
-            aria-expanded="false"
-            aria-controls="main-navigation"
-          >
-            Menu
-          </button>
-        </div>
-
-        <nav id="main-navigation" aria-label="Main Navigation" class="nav-menu">
-          <div class="nav-menu-content">
-            <ul class="nav-links">
-              {links.map((link, i) => {
-                const isActive =
-                  link.url === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(link.url);
-                return (
-                  <li class="nav-item" style={`--item-index: ${i}`}>
-                    <a
-                      href={link.url}
-                      class={isActive ? "active" : ""}
-                      aria-current={isActive ? "page" : undefined}
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                );
-              })}
-              <li
-                class="nav-item nav-separator"
-                style={`--item-index: ${links.length}`}
-                aria-hidden="true"
-              ></li>
-              <li class="nav-item" style={`--item-index: ${links.length + 1}`}>
-                <button
-                  id="theme-toggle"
-                  class="theme-toggle"
-                  aria-label="Switch theme"
-                >
-                  <span class="theme-text">Light</span>
-                  <span class="theme-icon-wrapper" aria-hidden="true">
-                    <Sun class="theme-icon sun" width={18} height={18} />
-                    <Moon class="theme-icon moon" width={18} height={18} />
-                    <Orbit class="theme-icon orbit" width={18} height={18} />
-                  </span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </nav>
-      </div>
-    </div>
+<header class="site-header">
+  <div class="header-cloud">
+    <a
+      class="logo"
+      href="/"
+      aria-current={pathname === "/" ? "page" : undefined}
+    >
+      <svg class="logo-pip" viewBox="-24 -24 48 48" aria-hidden="true">
+        <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"></path>
+        <path class="logo-eyes" d="M-7.6-8V3M7.6-8V3"></path>
+      </svg>
+      Felix Schneider
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-controls="main-navigation"
+      aria-expanded="false"
+    >
+      Menu
+    </button>
+    <nav id="main-navigation" aria-label="Main Navigation">
+      <ul class="nav-links">
+        {links.map(({ label, url }, index) => (
+          <li class="nav-item" style={`--i: ${index}`}>
+            <a
+              href={url}
+              aria-current={pathname.startsWith(url) ? "page" : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </header>
-<div
-  id="easter-egg-toast"
-  class="easter-egg-toast"
-  role="status"
-  aria-live="polite"
-  aria-atomic="true"
-></div>
 
 <script>
-  import { loadCosmos } from "@/scripts/cosmos/load";
-  import { changeBehindCover } from "@/scripts/cover";
-
-  // Dark follows space, so nobody jumps from space straight into light.
-  const THEMES = ["dark", "light"];
-  // Light is the default look; the other themes add a class to the root.
-  const CLASS_THEMES = THEMES.filter((theme) => theme !== "light");
-  const SPECIAL_THEMES: string[] = ["space"];
-  // Special themes build on a base theme to inherit its assets.
-  const BASE_THEMES: Record<string, string> = { space: "dark" };
-  // The page colours in `global.css`, needed before the theme applies.
-  const COVERS: Record<string, string> = {
-    dark: "oklch(0 0 0)",
-    light: "oklch(0.955 0.017 85)",
-  };
-  const UNLOCK_CLICKS = 7;
-  const COUNTDOWN = [
-    "T-minus 4… running pre-flight checks",
-    "T-minus 3… fasten your seatbelts",
-    "T-minus 2… ignition sequence start",
-    "T-minus 1… hold on to your snacks",
-  ];
-  const RELAUNCH_MESSAGES = [
-    "Engines on. Next stop: the Atmosphere ✦",
-    "Buckle up, we're heading back up ✦",
-    "3, 2, 1… liftoff ✦",
-    "Back to the stars ✦",
-    "Cleared for takeoff ✦",
-  ];
-  const LANDING_MESSAGES = [
-    "Touchdown. Welcome back to Earth ✦",
-    "The Eagle has landed ✦",
-    "Smooth landing. Mind the gap ✦",
-    "Back on solid ground ✦",
-  ];
-
-  const root = document.documentElement;
-  // The router runs this once but renders the header anew, so elements are
-  // looked up per page.
-  let button: Element | null = null;
-  let headerInner: Element | null = null;
-  let header: Element | null = null;
-  let themeToggle: HTMLElement | null = null;
-  let themeText: Element | null | undefined = null;
-  let toast: HTMLElement | null = null;
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // Below this width the links fold into a menu. Keep in sync with the CSS.
-  const compactMenu = window.matchMedia("(max-width: 719px)");
+  const compact = window.matchMedia("(max-width: 719px)");
 
-  const SCROLL_THRESHOLD_DIVISOR = 1.8;
+  const getParts = () => ({
+    menu: document.querySelector<HTMLElement>("#main-navigation"),
+    toggle: document.querySelector<HTMLElement>(".menu-toggle"),
+  });
 
-  let currentTheme = localStorage.getItem("theme") || "light";
-  let specialThemesUnlocked =
-    SPECIAL_THEMES.length > 0 &&
-    localStorage.getItem("specialThemesUnlocked") === "true";
-  let clickCount = 0;
-  let lastClickTime = 0;
-  let toastTimeout: ReturnType<typeof setTimeout> | undefined;
-  let isToastVisible = false;
-  let isLaunching = false;
-  let displayedTheme =
-    [...SPECIAL_THEMES, ...CLASS_THEMES].find((t) =>
-      root.classList.contains(t)
-    ) ?? "light";
-
-  const showToast = (message: string, duration = 2000) => {
-    if (toast) {
-      toast.textContent = message;
-      toast.classList.add("show");
-      isToastVisible = true;
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast?.classList.remove("show");
-        isToastVisible = false;
-      }, duration);
-    }
+  // The folded menu is only visually hidden, so its links also leave the tab
+  // order and the accessibility tree.
+  const setOpen = (isOpen: boolean) => {
+    const { menu, toggle } = getParts();
+    toggle?.setAttribute("aria-expanded", String(isOpen));
+    menu?.toggleAttribute("inert", compact.matches && !isOpen);
   };
-
-  // The collapsed menu is only visually hidden, so its links also leave the tab
-  // order and accessibility tree.
-  const syncMenuState = () => {
-    const isOpen = headerInner?.classList.contains("is-open") ?? false;
-    button?.setAttribute("aria-expanded", String(isOpen));
-    document
-      .getElementById("main-navigation")
-      ?.toggleAttribute("inert", compactMenu.matches && !isOpen);
-  };
-
-  const onMenuToggleClick = (event: Event) => {
-    event.stopPropagation();
-
-    if (headerInner?.classList.contains("is-open")) {
-      closeMenu();
-      return;
-    }
-
-    headerInner?.classList.remove("is-closing");
-    headerInner?.classList.add("is-open");
-    syncMenuState();
-  };
-
-  const closeMenu = ({ restoreFocus = false } = {}) => {
-    if (!headerInner?.classList.contains("is-open")) return;
-    headerInner.classList.remove("is-open");
-    headerInner.classList.add("is-closing");
-    syncMenuState();
-    if (restoreFocus) (button as HTMLElement | null)?.focus();
-    setTimeout(() => {
-      headerInner?.classList.remove("is-closing");
-    }, 500);
-  };
+  const isOpen = () =>
+    getParts().toggle?.getAttribute("aria-expanded") === "true";
 
   document.addEventListener("click", (event) => {
-    if (!headerInner?.classList.contains("is-open")) return;
-    const target = event.target as Node | null;
-    if (target && header?.contains(target)) return;
-    closeMenu();
+    const target = event.target as Element;
+    if (target.closest(".menu-toggle")) setOpen(!isOpen());
+    else if (isOpen() && !target.closest(".header-cloud")) setOpen(false);
   });
-
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeMenu({ restoreFocus: true });
+    if (event.key !== "Escape" || !isOpen()) return;
+    setOpen(false);
+    getParts().toggle?.focus();
   });
-
-  window.addEventListener("resize", () => {
-    if (!compactMenu.matches) {
-      headerInner?.classList.remove("is-open");
-      headerInner?.classList.remove("is-closing");
-    }
-  });
-
-  compactMenu.addEventListener("change", syncMenuState);
-
-  const checkScroll = () => {
-    const threshold = window.innerHeight / SCROLL_THRESHOLD_DIVISOR;
-    if (window.scrollY > threshold) {
-      headerInner?.classList.add("is-scrolled");
-    } else {
-      headerInner?.classList.remove("is-scrolled");
-    }
-  };
-
-  let isScrolling = false;
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!isScrolling) {
-        window.requestAnimationFrame(() => {
-          checkScroll();
-          isScrolling = false;
-        });
-        isScrolling = true;
-      }
-    },
-    { passive: true }
-  );
-
-  const formatTheme = (theme: string) =>
-    theme.charAt(0).toUpperCase() + theme.slice(1);
-
-  const syncThemeText = () => {
-    const activeTheme =
-      [...SPECIAL_THEMES, ...CLASS_THEMES].find((t) =>
-        root.classList.contains(t)
-      ) || "light";
-    const label = formatTheme(activeTheme);
-    if (themeText) themeText.textContent = label;
-    themeToggle?.setAttribute("aria-label", `Switch theme (current: ${label})`);
-  };
-
-  let switchingFrame = 0;
-
-  const setTheme = (theme: string) => {
-    // Otherwise every themed element runs its own color transition and keeps
-    // the main thread busy.
-    root.classList.add("theme-switching");
-    root.classList.remove(...CLASS_THEMES, ...SPECIAL_THEMES);
-    const baseTheme = BASE_THEMES[theme];
-    if (baseTheme) root.classList.add(baseTheme);
-    if (theme !== "light") root.classList.add(theme);
-    displayedTheme = theme;
-    syncThemeText();
-
-    cancelAnimationFrame(switchingFrame);
-    switchingFrame = requestAnimationFrame(() => {
-      switchingFrame = requestAnimationFrame(() =>
-        root.classList.remove("theme-switching")
-      );
-    });
-  };
-
-  // Every switch to a special theme launches a rocket. The first one gets the
-  // long ignition.
-  const launchIntoSpace = async (theme: string, isFirstFlight = false) => {
-    isLaunching = true;
-    const message = isFirstFlight
-      ? "Liftoff! Welcome to the Atmosphere ✦"
-      : RELAUNCH_MESSAGES[Math.floor(Math.random() * RELAUNCH_MESSAGES.length)];
-    showToast(message, isFirstFlight ? 3600 : 3000);
-
-    try {
-      const cosmos = await loadCosmos();
-      // The launch sky hides the restyle, so no view transition is needed.
-      await cosmos.launch(toast, () => setTheme(theme), { isFirstFlight });
-    } catch {
-      setTheme(theme);
-    } finally {
-      isLaunching = false;
-    }
-  };
-
-  // And every way back is a landing.
-  const returnToEarth = async (theme: string) => {
-    isLaunching = true;
-    showToast(
-      LANDING_MESSAGES[Math.floor(Math.random() * LANDING_MESSAGES.length)],
-      3000
-    );
-
-    try {
-      const cosmos = await loadCosmos();
-      await cosmos.land(toast, () => setTheme(theme));
-    } catch {
-      setTheme(theme);
-    } finally {
-      isLaunching = false;
-    }
-  };
-
-  const applyTheme = (theme: string) => {
-    if (theme === displayedTheme) return;
-    if (SPECIAL_THEMES.includes(theme)) {
-      launchIntoSpace(theme);
-      return;
-    }
-    if (SPECIAL_THEMES.includes(displayedTheme)) {
-      returnToEarth(theme);
-      return;
-    }
-    void changeBehindCover(() => setTheme(theme), COVERS[theme] ?? "");
-  };
-
-  const onThemeToggleClick = () => {
-    if (isLaunching) return;
-
-    const now = Date.now();
-    const isBurst = now - lastClickTime < 400 || isToastVisible;
-    clickCount = isBurst ? clickCount + 1 : 1;
-    lastClickTime = now;
-
-    if (!specialThemesUnlocked) {
-      if (clickCount >= UNLOCK_CLICKS) {
-        specialThemesUnlocked = true;
-        localStorage.setItem("specialThemesUnlocked", "true");
-        currentTheme = SPECIAL_THEMES[0];
-        localStorage.setItem("theme", currentTheme);
-        launchIntoSpace(currentTheme, true);
-        return;
-      }
-      if (clickCount >= UNLOCK_CLICKS - COUNTDOWN.length) {
-        // Warm up the launch pad while the countdown is still running.
-        loadCosmos().then((cosmos) => cosmos.prepare());
-        showToast(COUNTDOWN[clickCount - (UNLOCK_CLICKS - COUNTDOWN.length)]);
-      }
-    }
-
-    let availableThemes = [...THEMES];
-    if (specialThemesUnlocked) {
-      availableThemes = [...availableThemes, ...SPECIAL_THEMES];
-    }
-
-    const currentIndex = availableThemes.indexOf(currentTheme);
-    currentTheme = availableThemes[(currentIndex + 1) % availableThemes.length];
-    localStorage.setItem("theme", currentTheme);
-
-    applyTheme(currentTheme);
-  };
-
-  // Prefetch the space scene so its reveal never waits on the network.
-  const prepareNextTheme = () => {
-    if (!specialThemesUnlocked) return;
-    const availableThemes = [...THEMES, ...SPECIAL_THEMES];
-    const nextTheme =
-      availableThemes[
-        (availableThemes.indexOf(currentTheme) + 1) % availableThemes.length
-      ];
-    if (SPECIAL_THEMES.includes(nextTheme)) {
-      loadCosmos().then((cosmos) => cosmos.prepare());
-    }
-  };
-
-  const bindPage = () => {
-    button = document.querySelector(".menu-toggle");
-    headerInner = document.querySelector(".header-inner");
-    header = document.querySelector(".glass-header");
-    themeToggle = document.getElementById("theme-toggle");
-    themeText = themeToggle?.querySelector(".theme-text");
-    toast = document.getElementById("easter-egg-toast");
-    isToastVisible = false;
-
-    button?.addEventListener("click", onMenuToggleClick);
-    themeToggle?.addEventListener("click", onThemeToggleClick);
-    themeToggle?.addEventListener("pointerenter", prepareNextTheme);
-    themeToggle?.addEventListener("focus", prepareNextTheme);
-    syncThemeText();
-    syncMenuState();
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        header?.classList.add("is-ready");
-        checkScroll();
-      });
-    });
-  };
-
-  // Fires on the first load and after every client-side navigation.
-  document.addEventListener("astro:page-load", bindPage);
+  compact.addEventListener("change", () => setOpen(false));
+  document.addEventListener("astro:page-load", () => setOpen(false));
 </script>
 
 <style>
-  .glass-header {
+  .site-header {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
+    inset: 0 0 auto;
     z-index: 1000;
-    padding: 16px 24px;
     display: flex;
     justify-content: center;
-    --spring-close-height: cubic-bezier(0.33, 0.59, 0.75, 1);
-    --spring-close-width: cubic-bezier(0.5, 0, 0.87, 0.52);
-    --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .glass-header:not(.is-ready) .rest,
-  .glass-header:not(.is-ready) .char,
-  .glass-header:not(.is-ready) .appendix,
-  .glass-header:not(.is-ready) .appendix-inner {
-    transition: none !important;
-  }
-
-  .header-inner {
-    width: 100%;
-    max-width: var(--max-width);
-    display: flex;
-    justify-content: center;
-  }
-
-  .pills-wrapper {
-    display: flex;
-    width: 100%;
-    gap: 0;
-    position: relative;
-    justify-content: space-between;
-    align-items: flex-start;
-    transition: gap 0.5s var(--spring-close-width) 0s;
-  }
-
-  .header-inner.is-open .pills-wrapper {
-    gap: 12px;
-    transition: gap 0.5s var(--spring-bouncy) 0s;
-    animation: squeeze-open 0.6s var(--spring-bouncy) forwards;
-  }
-
-  .header-inner.is-closing .pills-wrapper {
-    animation: squeeze-close 0.5s var(--spring-close-height) forwards;
-  }
-
-  @keyframes squeeze-open {
-    0% {
-      transform: scale(1);
-    }
-    30% {
-      transform: scale(0.96);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  @keyframes squeeze-close {
-    0% {
-      transform: scale(1);
-    }
-    30% {
-      transform: scale(0.97);
-    }
-    100% {
-      transform: scale(1);
-    }
-  }
-
-  .unified-bg,
-  .pill-bg {
-    position: absolute;
-    inset: 0;
-    border-radius: 1.5rem;
-    background: var(--header-bg);
-    --blur-effect: blur(17px) saturate(180%);
-    -webkit-backdrop-filter: var(--blur-effect);
-    backdrop-filter: var(--blur-effect);
-    transform: translateZ(0);
-    border: 1px solid var(--border);
-    box-shadow: 0 8px 30px var(--header-shadow);
+    padding: 14px 16px;
     pointer-events: none;
   }
 
-  .unified-bg {
-    z-index: 0;
-    opacity: 1;
-    transition: opacity 0s 0.5s;
-  }
-
-  .pill-bg {
-    z-index: 0;
-    opacity: 0;
-    transition: opacity 0s 0.5s;
-  }
-
-  .logo-pill,
-  .menu-pill {
-    position: relative;
-    z-index: 1;
-    flex-grow: 1;
-    transition: flex-grow 0.5s var(--spring-close-width) 0s;
-  }
-
-  .logo-pill {
-    padding: 12px 16px 12px 24px;
-    display: block;
-  }
-
-  .menu-pill {
-    padding: 12px 24px 12px 16px;
+  .header-cloud {
     display: flex;
-    flex-direction: column;
-  }
-
-  .logo-pill .pill-bg {
-    border-radius: 1.5rem 0 0 1.5rem;
-    border-right-width: 0;
-    transition:
-      border-radius 0.5s var(--spring-close-width) 0s,
-      border-width 0.5s var(--spring-close-width) 0s,
-      opacity 0s 0.5s;
-  }
-
-  .menu-pill .pill-bg {
-    border-radius: 0 1.5rem 1.5rem 0;
-    border-left-width: 0;
-    transition:
-      border-radius 0.5s var(--spring-close-width) 0s,
-      border-width 0.5s var(--spring-close-width) 0s,
-      opacity 0s 0.5s;
-  }
-
-  .header-inner.is-open .logo-pill,
-  .header-inner.is-open .menu-pill {
-    flex-grow: 0;
-    padding: 12px 24px;
-    transition:
-      flex-grow 0.5s var(--spring-bouncy) 0s,
-      padding 0.5s var(--spring-bouncy) 0s;
-  }
-
-  .header-inner.is-open .unified-bg {
-    opacity: 0;
-    transition: opacity 0s 0s;
-  }
-
-  .header-inner.is-open .pill-bg {
-    opacity: 1;
-    transition: opacity 0s 0s;
-  }
-
-  .header-inner.is-open .logo-pill .pill-bg {
-    border-radius: 1.5rem;
-    border-right-width: 1px;
-    transition:
-      border-radius 0.4s var(--spring-bouncy) 0s,
-      border-width 0.4s var(--spring-bouncy) 0s,
-      opacity 0s 0s;
-  }
-
-  .header-inner.is-open .menu-pill .pill-bg {
-    border-radius: 1.5rem;
-    border-left-width: 1px;
-    transition:
-      border-radius 0.4s var(--spring-bouncy) 0s,
-      border-width 0.4s var(--spring-bouncy) 0s,
-      opacity 0s 0s;
-  }
-
-  .logo,
-  .menu-toggle {
-    position: relative;
-    z-index: 2;
-    line-height: 1.5;
-    margin: 0;
-    padding: 0;
-    white-space: nowrap;
-    font-family: inherit;
-    display: block;
-  }
-
-  .logo::before,
-  .menu-toggle::before,
-  .nav-links a::before,
-  .theme-toggle::before {
-    content: "";
-    position: absolute;
-    inset: -10px -8px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    width: 100%;
+    max-width: 860px;
+    padding: 10px 14px 10px 12px;
+    border-radius: 30px;
+    background: var(--header-bg-solid);
+    box-shadow: var(--cloud-shadow);
+    pointer-events: auto;
   }
 
   .logo {
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: -0.02em;
-    color: var(--text-muted);
-    text-decoration: none;
     display: flex;
     align-items: center;
+    gap: 9px;
     width: fit-content;
-    transition: color 0.2s ease;
-  }
-
-  .logo.active {
     color: var(--text);
-  }
-
-  .rest {
-    display: grid;
-    grid-template-columns: 0fr;
-    transition: grid-template-columns 0.8s cubic-bezier(0.65, 0, 0.05, 1) 0.15s;
-  }
-
-  .rest-inner {
-    overflow: hidden;
-    min-width: 0;
-    display: flex;
-    flex-wrap: nowrap;
-  }
-
-  .char {
-    display: block;
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(2px) scale(0.9);
-    transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: calc(var(--char-index) * 0.02s);
-  }
-
-  .header-inner.is-scrolled .rest {
-    grid-template-columns: 1fr;
-    transition: grid-template-columns 0.8s cubic-bezier(0.65, 0, 0.05, 1) 0s;
-  }
-
-  .header-inner.is-scrolled .char {
-    opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0) scale(1);
-    transition-delay: calc(0.3s + (var(--char-index) * 0.025s));
-  }
-
-  .appendix {
-    display: grid;
-    grid-template-columns: 1fr;
-    transition: grid-template-columns 0.8s cubic-bezier(0.65, 0, 0.05, 1) 0s;
-  }
-
-  .appendix-inner {
-    overflow: hidden;
-    min-width: 0;
+    font-family: var(--font-family-heading);
+    font-size: 1.06rem;
+    font-weight: 600;
     white-space: nowrap;
-    opacity: 1;
-    transform: translateX(0);
-    transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    transition-delay: 0.3s;
   }
 
-  .header-inner.is-scrolled .appendix {
-    grid-template-columns: 0fr;
-    transition: grid-template-columns 0.8s cubic-bezier(0.65, 0, 0.05, 1) 0.15s;
+  .logo-pip {
+    width: 30px;
+    fill: var(--accent);
   }
 
-  .header-inner.is-scrolled .appendix-inner {
-    opacity: 0;
-    transform: translateX(10px);
-    transition-delay: 0s;
-  }
-
-  .menu-toggle-wrapper {
-    display: flex;
-    justify-content: flex-end;
-    align-items: flex-start;
-    width: 100%;
-  }
-
-  .menu-toggle {
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 0.95rem;
-    color: var(--text);
-    appearance: none;
-    -webkit-appearance: none;
-  }
-
-  .nav-menu {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.4s var(--spring-close-height) 0s;
-    width: 100%;
-    position: relative;
-    z-index: 2;
-  }
-
-  .nav-menu-content {
-    overflow: hidden;
-    min-height: 0;
-    width: 100%;
-  }
-
-  .header-inner.is-open .nav-menu {
-    grid-template-rows: 1fr;
-    transition: grid-template-rows 0.6s var(--spring-bouncy) 0.1s;
+  .logo-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 5.6;
+    transform-origin: 0 -2px;
   }
 
   .nav-links {
     display: flex;
+    gap: 22px;
+    padding-right: 10px;
   }
 
   .nav-links a {
-    font-size: 0.9rem;
-    font-weight: 500;
+    display: block;
     color: var(--text-muted);
-    transition: color 0.2s ease;
-    white-space: nowrap;
-    text-decoration: none;
-    position: relative;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
   }
 
-  .nav-links a:hover,
-  .nav-links a.active {
+  .nav-links a[aria-current] {
     color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
   }
 
-  .nav-item {
-    opacity: 0;
-    transform: translateX(6px);
-    transition:
-      opacity 0.2s ease 0s,
-      transform 0.4s var(--spring-close-height) 0s;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .header-inner.is-open .nav-item {
-    opacity: 1;
-    transform: translateX(0);
-    transition:
-      opacity 0.3s ease,
-      transform 0.5s var(--spring-bouncy);
-    transition-delay: calc(0.2s + (var(--item-index) * 0.05s));
-  }
-
-  .nav-separator {
+  .menu-toggle {
     display: none;
-    pointer-events: none;
-  }
-
-  .theme-toggle {
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-muted);
-    display: inline-flex;
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
-    gap: 8px;
-  }
-
-  .theme-toggle:hover {
-    color: var(--text);
-  }
-
-  .theme-icon-wrapper {
-    position: relative;
-    width: 18px;
-    height: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: scale 0.12s ease;
-  }
-
-  /* Immediate feedback on press, before the new theme is painted. */
-  .theme-toggle:active .theme-icon-wrapper {
-    scale: 0.8;
-  }
-
-  .theme-icon {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 18px;
-    height: 18px;
-    transition:
-      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-      opacity 0.4s ease;
-  }
-
-  .theme-icon.sun {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  .theme-icon.moon {
-    opacity: 0;
-    transform: rotate(90deg) scale(0);
-  }
-
-  .theme-icon.orbit {
-    opacity: 0;
-    transform: rotate(90deg) scale(0);
-  }
-
-  :global(.dark) .theme-icon.sun {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0);
-  }
-
-  :global(.dark) .theme-icon.moon {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  :global(.space) .theme-icon.sun {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0);
-  }
-
-  :global(.space) .theme-icon.moon {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0);
-  }
-
-  :global(.space) .theme-icon.orbit {
-    opacity: 1;
-    transform: rotate(0deg) scale(1);
-  }
-
-  .easter-egg-toast {
-    position: fixed;
-    bottom: 24px;
-    max-width: calc(100vw - 136px);
-    text-align: center;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--card-bg);
-    color: var(--text);
-    padding: 8px 16px;
+    padding: 5px 16px;
+    border: 0;
     border-radius: var(--radius-pill);
-    border: 1px solid var(--border);
-    font-size: 0.9rem;
-    font-weight: 500;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    /* Above the launch sky, since the toast is the launch pad. */
-    z-index: 3100;
-    box-shadow: 0 4px 12px var(--header-shadow);
-  }
-
-  .easter-egg-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    background: var(--badge-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   @media (max-width: 719px) {
-    .menu-toggle-wrapper {
-      display: flex;
+    .menu-toggle {
+      display: block;
+    }
+
+    #main-navigation {
+      display: grid;
+      grid-template-rows: 0fr;
+      width: 100%;
+      transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .menu-toggle[aria-expanded="true"] + #main-navigation {
+      grid-template-rows: 1fr;
+    }
+
+    #main-navigation[inert] {
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s 0.4s;
     }
 
     .nav-links {
       flex-direction: column;
-      align-items: flex-end;
-      gap: 16px;
-      padding-top: 24px;
-      padding-bottom: 8px;
+      gap: 2px;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 8px;
     }
 
-    .nav-separator {
-      display: block;
-      align-self: stretch;
-      width: 100%;
-      height: 1px;
-      background: var(--border);
-      margin: 4px 0;
-      opacity: 0.8;
+    .nav-links a {
+      padding: 9px 0;
+      font-size: 1.05rem;
     }
   }
 
-  @media (min-width: 720px) {
-    .nav-separator {
-      display: none;
-    }
-  }
-
-  @media (min-width: 720px) {
-    .pills-wrapper {
-      width: 100%;
-      justify-content: space-between;
-      gap: 0 !important;
-      animation: none !important;
-      transform: none !important;
-    }
-
-    .unified-bg {
-      opacity: 1 !important;
-    }
-
-    .pill-bg {
-      opacity: 0 !important;
-      display: none;
-    }
-
-    .logo-pill,
-    .menu-pill {
-      position: relative;
-      z-index: 1;
-      flex-grow: 1;
-      transition:
-        flex-grow 0.5s var(--spring-close-width) 0s,
-        padding 0.5s var(--spring-close-width) 0s;
-    }
-
-    .logo-pill {
-      padding: 12px 24px;
-    }
-
-    .menu-pill {
-      padding: 12px 24px;
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-end;
-    }
-
-    .menu-toggle-wrapper {
-      display: none;
-    }
-
-    .nav-menu {
-      grid-template-rows: 1fr !important;
-      width: auto;
-    }
-
-    .nav-menu-content {
-      overflow: visible;
-    }
-
-    .nav-links {
-      flex-direction: row;
-      align-items: center;
-      gap: 24px;
-      padding: 0;
-    }
-
-    .nav-item {
-      opacity: 1 !important;
-      transform: none !important;
-      transition: none !important;
-    }
-
-    .theme-text {
-      display: none;
-    }
-
-    .theme-icon-wrapper {
-      display: inline-flex;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .glass-header * {
-      transition-duration: 0s !important;
-      animation-duration: 0s !important;
-      transition-delay: 0s !important;
-    }
-
-    .rest {
-      grid-template-columns: 1fr !important;
-    }
-
-    .appendix {
-      grid-template-columns: 0fr !important;
-    }
-
-    .char {
-      opacity: 1 !important;
-      filter: blur(0px) !important;
-      transform: translateY(0) scale(1) !important;
-    }
-
-    .nav-item {
-      opacity: 1 !important;
-      transform: translateX(0) !important;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .unified-bg,
-    .pill-bg {
-      background: var(--header-bg-solid);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
-  }
-
-  @media (max-width: 280px) {
-    .glass-header {
+  @media (max-width: 300px) {
+    .site-header {
       padding: 8px;
     }
 
-    .logo-pill,
-    .menu-pill {
-      min-width: 0;
-    }
-
-    .logo-pill {
-      padding: 10px 8px 10px 16px;
-    }
-
-    .menu-pill {
-      padding: 10px 16px 10px 8px;
-    }
-
-    .header-inner.is-open .logo-pill,
-    .header-inner.is-open .menu-pill {
-      padding: 10px 14px;
-    }
-
-    .header-inner.is-open .menu-pill {
-      flex-grow: 1;
-    }
-
-    .rest,
-    .appendix,
-    .theme-text {
-      display: none;
+    .logo {
+      font-size: 0;
+      gap: 0;
     }
   }
 
-  /* Too narrow for both pills, so the open menu takes the whole header. */
-  @media (max-width: 180px) {
-    .header-inner.is-open .logo-pill {
-      display: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-eyes {
+      animation: logo-blink 5.2s infinite;
+    }
+  }
+
+  @keyframes logo-blink {
+    0%,
+    94%,
+    100% {
+      scale: 1;
+    }
+    97% {
+      scale: 1 0.12;
     }
   }
 </style>

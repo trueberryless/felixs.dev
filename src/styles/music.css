@@ -143,7 +143,7 @@
   padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: var(--header-bg);
+  background: var(--header-bg-solid);
   -webkit-backdrop-filter: blur(17px) saturate(180%);
   backdrop-filter: blur(17px) saturate(180%);
   box-shadow: 0 8px 30px var(--header-shadow);
@@ -1147,24 +1147,6 @@
 }
 
 /* Space: everything glows a little. */
-:root.space .ms-spotlight {
-  box-shadow:
-    0 24px 60px -24px oklch(0.6 0.22 300 / 0.6),
-    inset 0 0 40px oklch(0.6 0.2 300 / 0.12);
-}
-
-:root.space .ms-current-line.is-active,
-:root.space .ms-clock-wedge.is-peak,
-:root.space .ms-ring-value {
-  filter: drop-shadow(0 0 6px var(--accent-glow));
-}
-
-:root.space .ms-spotlight-name {
-  background-image: var(--text-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
 
 @media (max-width: 600px) {
   .ms-spotlight {

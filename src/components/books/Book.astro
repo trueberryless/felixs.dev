@@ -131,16 +131,6 @@ const {
     box-shadow: -10px 20px 25px rgba(0, 0, 0, 0.2);
   }
 
-  :global(.dark) .back-cover {
-    box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.5);
-  }
-
-  :global(.dark)
-    .book-item:is(:hover:not(.is-steered), .is-lifted)
-    .back-cover {
-    box-shadow: -10px 20px 25px rgba(0, 0, 0, 0.7);
-  }
-
   .pages {
     position: absolute;
     background: var(--book-pages);
@@ -207,12 +197,6 @@ const {
 
     .book-item:is(:hover:not(.is-steered), .is-lifted) .back-cover {
       box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.15);
-    }
-
-    :global(.dark)
-      .book-item:is(:hover:not(.is-steered), .is-lifted)
-      .back-cover {
-      box-shadow: -4px 8px 15px rgba(0, 0, 0, 0.5);
     }
   }
 

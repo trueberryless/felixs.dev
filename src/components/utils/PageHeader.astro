@@ -47,16 +47,18 @@ const { title, description } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    min-width: 0;
     margin-bottom: 24px;
   }
 
   .page-title {
-    font-size: 2.2rem;
-    font-weight: 700;
+    font-size: clamp(1.3rem, 13vw, 2.6rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
     letter-spacing: -0.02em;
     color: var(--text);
     margin: 0;
-    line-height: 1.5;
+    line-height: 1.25;
   }
 
   .page-description {

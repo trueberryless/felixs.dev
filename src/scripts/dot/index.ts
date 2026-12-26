@@ -14,7 +14,6 @@ import {
 } from "@/lib/spring";
 
 import { adoptStyles } from "../adopt-styles";
-import { countFriends } from "../friends/memory";
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
 import { getTailOutline, resetTail, stepTail } from "./tail";
 import {
@@ -35,11 +34,9 @@ const TRAVEL: SpringFeel = { damping: 0.82, frequency: 36 };
 const MORPH: SpringFeel = { damping: 0.74, frequency: 32 };
 const PRESSED_SCALE = 0.97;
 const PRESSED_DOT_SCALE = 0.72;
-/** Moving this far during the opening takes the dot out of the name. */
-const TAKEOVER_DISTANCE = 16;
 /** How long to keep watching a target that may still start to move. */
 const LINGER_MS = 600;
-/** Resting this long on an empty spot turns the dot into a little friend. */
+/** Resting this long on an empty spot turns the dot into a little pip. */
 const REST_MS = 4000;
 /** Moving this far wakes it up again, so a trembling hand does not. */
 const WAKE_DISTANCE = 5;
@@ -59,7 +56,6 @@ const springs = [offsetX, offsetY, width, height, radius, press];
 
 let target: DotTarget = RESTING_TARGET;
 let pointer: Point | undefined;
-let pressedAt: Point | undefined;
 let position: Point = { x: 0, y: 0 };
 let isShown = false;
 let isHitStale = false;
@@ -68,9 +64,9 @@ let frame = 0;
 let last = 0;
 let lingerUntil = 0;
 let restTimer = 0;
-/** Where the dot turned into a friend, while it is one. */
+/** Where the dot turned into a pip, while it is one. */
 let restingAt: Point | undefined;
-let friends: typeof import("../friends") | undefined;
+let pips: typeof import("../pips") | undefined;
 let lastShape: DotShape | undefined;
 /** What is drawn while the dot is, or was just, the outline of a solid. */
 let outline: Outline | undefined;
@@ -226,7 +222,7 @@ function show(from: Point & { size: number }) {
 function hide() {
   if (!isShown) return;
   clearTimeout(restTimer);
-  leaveFriend();
+  leavePip();
   isShown = false;
   pointer = undefined;
   cancelAnimationFrame(frame);
@@ -238,7 +234,7 @@ function hide() {
 
 /** Starts waiting for the pointer to rest, from the beginning. */
 function stir() {
-  if (restingAt) leaveFriend();
+  if (restingAt) leavePip();
   clearTimeout(restTimer);
   restTimer = window.setTimeout(rest, REST_MS);
 }
@@ -246,56 +242,27 @@ function stir() {
 async function rest() {
   if (!canRest()) return;
   const at = pointer;
-  friends ??= await import("../friends");
-  if (!at || at !== pointer || !canRest() || !friends.rise(at)) return;
+  pips ??= await import("../pips");
+  if (!at || at !== pointer || !canRest() || !pips.rise(at)) return;
   restingAt = at;
   dot.toggleAttribute("data-resting", true);
 }
 
-async function loadFriends() {
-  friends = await import("../friends");
-}
-
 function canRest() {
   return (
-    isShown &&
-    target.kind === "dot" &&
-    !target.element &&
-    !document.hidden &&
-    root.dataset.naming === undefined
+    isShown && target.kind === "dot" && !target.element && !document.hidden
   );
 }
 
-/** The dot leaves the friend it turned into, which stays behind. */
-function leaveFriend() {
+/** The dot leaves the pip it turned into, which stays behind. */
+function leavePip() {
   if (!restingAt) return;
   restingAt = undefined;
   dot.removeAttribute("data-resting");
-  const from = friends?.release();
+  const from = pips?.release();
   if (from) show(from);
   isHitStale = true;
   wake();
-}
-
-/** The name's full stop, which is the dot until the pointer takes it. */
-function getFullStop() {
-  const mark = document.querySelector<HTMLElement>("[data-name-dot]");
-  const box = mark?.getBoundingClientRect();
-  if (!mark || !box || box.bottom < 0 || box.top > innerHeight)
-    return undefined;
-  return {
-    mark,
-    size: box.height,
-    x: box.left + box.width / 2,
-    y: box.top + box.height / 2,
-  };
-}
-
-function takeFromName(at: Point) {
-  const stop = getFullStop();
-  show(stop ?? { ...at, size: 0 });
-  for (const animation of stop?.mark.getAnimations() ?? []) animation.cancel();
-  delete root.dataset.naming;
 }
 
 function onMove(event: PointerEvent) {
@@ -314,14 +281,8 @@ function onMove(event: PointerEvent) {
     return;
   pointer = { x, y };
   stir();
-  const isNaming = root.dataset.naming !== undefined;
-  if (isShown && isNaming) {
-    const from = pressedAt ?? pointer;
-    const moved = Math.hypot(pointer.x - from.x, pointer.y - from.y);
-    if (moved < TAKEOVER_DISTANCE) return;
-  }
-  if (!isShown || isNaming) {
-    takeFromName(pointer);
+  if (!isShown) {
+    show({ ...pointer, size: 0 });
     isHitStale = true;
   }
   wake();
@@ -346,8 +307,7 @@ function start() {
   addEventListener("blur", hide);
   // Going back can bring this page back as it was left.
   addEventListener("pagehide", hide);
-  addEventListener("pointerdown", (event) => {
-    pressedAt = { x: event.clientX, y: event.clientY };
+  addEventListener("pointerdown", () => {
     stir();
     press.target = isHeld(target) ? PRESSED_SCALE : PRESSED_DOT_SCALE;
     wake();
@@ -373,9 +333,12 @@ function start() {
     { capture: true, passive: true }
   );
   addEventListener("keydown", stir);
+  // The router gives the root element the classes of the next page.
+  document.addEventListener("astro:after-swap", () =>
+    root.classList.toggle("has-dot", isShown)
+  );
   for (const type of ["astro:after-swap", "astro:page-load"])
     document.addEventListener(type, markStale);
-  if (isDotEnabled() && countFriends() > 0) void loadFriends();
   onDotPreferenceChange(() => {
     if (!isDotEnabled()) hide();
   });

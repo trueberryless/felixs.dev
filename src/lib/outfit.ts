@@ -1,4 +1,4 @@
-/** What a friend wears, drawn around a body with a radius of 22. */
+/** What a pip wears, drawn around a body with a radius of 22. */
 export type Outfit =
   | "flower"
   | "glasses"
@@ -41,7 +41,7 @@ const ELSEWHERE: Record<string, Outfit> = {
   "/resume": "tie",
 };
 
-/** Dresses a friend for the page, the season and how long it has lived. */
+/** Dresses a pip for the page, the season and how long it has lived. */
 export function getOutfits(path: string, now: Date, born: number): Outfit[] {
   const page = path.replace(/\/$/, "");
   const outfits: Outfit[] = [];

@@ -1,8 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
 
-import ThemeScript from "./ThemeScript.astro";
-
 export interface Props {
   description?: string | undefined;
   /** A page's own preview image, in place of the site-wide one. */
@@ -24,6 +22,7 @@ const ogImageAlt = image
 
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#a8cdf6" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <title>{title}</title>
 <meta name="description" content={description} />
@@ -51,51 +50,24 @@ const ogImageAlt = image
 <meta name="twitter:image" content={ogImage} />
 {ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
-<ThemeScript />
 <ClientRouter />
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link
-  rel="preconnect"
-  href="https://fonts.gstatic.com"
-  crossorigin="anonymous"
-/>
 <link rel="dns-prefetch" href="https://cdn.bsky.app" />
 <link rel="preconnect" href="https://npmx.social" />
-<link
-  rel="preload"
-  as="style"
-  href="https://fonts.googleapis.com/css2?family=Datatype&display=swap"
-  onload="
-    this.onload = null;
-    this.rel = 'stylesheet';
-  "
-/>
-<noscript>
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Datatype&display=swap"
-  />
-</noscript>
-<link
-  rel="preload"
-  as="style"
-  href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800;900&display=swap"
-  onload="
-    this.onload = null;
-    this.rel = 'stylesheet';
-  "
-/>
-<noscript>
-  <link
-    rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800;900&display=swap"
-  />
-</noscript>
-
 <link rel="me" href="https://sifa.id/p/felixs.dev" />
 
 <script>
   import "@/scripts/cover";
   import "@/scripts/dot";
+
+  // The world wakes up once the page itself is done.
+  let isAwake = false;
+  document.addEventListener("astro:page-load", () => {
+    if (isAwake || !document.querySelector("[data-island]")) return;
+    isAwake = true;
+    const wake = () => void import("@/scripts/pips");
+    if ("requestIdleCallback" in window)
+      requestIdleCallback(wake, { timeout: 1500 });
+    else setTimeout(wake, 300);
+  });
 </script>

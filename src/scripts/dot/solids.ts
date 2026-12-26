@@ -15,15 +15,12 @@ export interface Solid {
 
 const solids = new WeakMap<Element, Solid>();
 
-/** The book, icon or logo tile that an element shows, if it is one. */
+/** The book or icon in an element, if it holds one. */
 export function getSolid(element: Element): Solid | undefined {
-  // Logos are round planets in space.
-  if (element.matches(":root.space .logo-wrapper")) return undefined;
   const known = solids.get(element);
   if (known?.corners.every(({ isConnected }) => isConnected)) return known;
 
-  const solid =
-    createBook(element) ?? createIcon(element) ?? createTile(element);
+  const solid = createBook(element) ?? createIcon(element);
   if (solid) solids.set(element, solid);
   return solid;
 }
@@ -54,17 +51,6 @@ function createIcon(element: Element): Solid | undefined {
     margin:
       Math.min(MARGIN, icon.offsetWidth * ICON_MARGIN) +
       icon.offsetWidth * ICON_ROUNDING,
-  };
-}
-
-/** The logos around the name, which sway. */
-function createTile(element: Element): Solid | undefined {
-  if (!(element instanceof HTMLElement) || !element.matches(".logo-wrapper"))
-    return undefined;
-  const radius = Number.parseFloat(getComputedStyle(element).borderRadius) || 0;
-  return {
-    corners: addCorners(element, radius / element.offsetWidth),
-    margin: radius,
   };
 }
 

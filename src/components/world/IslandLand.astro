@@ -1,0 +1,214 @@
+---
+import { LAND, getCushion, getLandPaths } from "@/lib/land";
+import { ISLANDS, type Island, createWorld, getScenery } from "@/lib/world";
+import { drawThing } from "@/lib/scenery";
+
+interface Props {
+  island: Island;
+}
+
+const { island } = Astro.props;
+const { grass, shine } = getLandPaths(island);
+const cushion = getCushion(island);
+const index = ISLANDS.indexOf(island);
+// The spot where water runs over the edge, on every other side.
+const fall = index % 2 === 0 ? 1068 : 96;
+// Everyone sees the same few things at once, then the shared world joins them.
+const things = getScenery(createWorld(), island)
+  .map((thing) => drawThing(thing))
+  .join("");
+---
+
+<div
+  class="island"
+  data-island={island}
+  style={`--hue: ${(index * 41 + 20) % 360}`}
+  aria-hidden="true"
+>
+  <svg class="island-land" viewBox={`0 0 ${LAND.width} ${LAND.height}`}>
+    <g class="island-cushion-under">
+      {cushion.map(({ radius, x, y }) => (
+        <circle cx={x} cy={y + 13} r={radius} />
+      ))}
+    </g>
+    <g class="island-cushion">
+      {cushion.map(({ radius, x, y }) => (
+        <circle cx={x} cy={y} r={radius} />
+      ))}
+    </g>
+    <path class="island-grass" d={grass}></path>
+    <path class="island-shine" d={shine}></path>
+  </svg>
+  {index % 3 !== 1 && (
+    <div class="island-fall" style={`left: ${(fall / LAND.width) * 100}%`}>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  )}
+  <div class="island-things" data-things set:html={things} />
+  <div class="island-pips" data-pips></div>
+</div>
+
+<style is:global>
+  .island {
+    position: relative;
+    left: 50%;
+    width: max(100%, 760px);
+    aspect-ratio: 1200 / 430;
+    translate: -50% 0;
+    container-type: inline-size;
+    user-select: none;
+  }
+
+  .island-land {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .island-cushion-under {
+    fill: oklch(0.87 0.06 calc(var(--hue) + 260));
+  }
+
+  .island-cushion {
+    fill: white;
+  }
+
+  .island-shine {
+    fill: none;
+    stroke: oklch(0.92 0.095 142);
+    stroke-linecap: round;
+    stroke-width: 11;
+  }
+
+  .island-grass {
+    fill: oklch(0.85 0.115 155);
+    stroke: oklch(0.93 0.09 145);
+    stroke-width: 9;
+    paint-order: stroke;
+  }
+
+  .island-things,
+  .island-pips {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Water runs down as long glints, on the compositor only. */
+  .island-fall {
+    position: absolute;
+    top: 47%;
+    display: flex;
+    justify-content: space-evenly;
+    width: 5%;
+    height: 66%;
+    overflow: hidden;
+    border-radius: 40% 40% 50% 50% / 8% 8% 20% 20%;
+    background: linear-gradient(oklch(0.83 0.085 228), oklch(0.9 0.06 215));
+    mask-image: linear-gradient(black 55%, transparent);
+    translate: -50% 0;
+  }
+
+  .island-fall span {
+    --run: 170px;
+
+    width: 9%;
+    height: calc(100% + var(--run));
+    margin-top: calc(var(--run) * -1);
+    background: radial-gradient(
+        closest-side,
+        oklch(1 0 0 / 0.95) 96%,
+        transparent
+      )
+      0 0 / 100% var(--run);
+  }
+
+  .island-fall span:nth-child(2) {
+    --run: 120px;
+  }
+
+  .island-fall span:nth-child(3) {
+    --run: 210px;
+  }
+
+  .thing {
+    position: absolute;
+    width: calc(var(--size) * 1cqw);
+    translate: -50% -97%;
+    transform-origin: 50% 97%;
+    pointer-events: none;
+  }
+
+  .thing[data-old] {
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.4s ease,
+      scale 0.45s ease;
+  }
+
+  .thing svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .thing-turn {
+    position: absolute;
+    inset: 4% 10% auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .island-fall span {
+      animation: island-fall 1.7s linear infinite;
+    }
+
+    .island-fall span:nth-child(2) {
+      animation-duration: 1.25s;
+    }
+
+    .thing-turn {
+      animation: thing-turn 14s linear infinite;
+    }
+
+    .thing[data-new] {
+      animation: thing-grow 1.1s cubic-bezier(0.25, 1.6, 0.4, 1) backwards;
+    }
+
+    .thing[data-sways] svg {
+      transform-origin: 50% 97%;
+      animation: thing-sway 5s ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+  }
+
+  @keyframes island-fall {
+    to {
+      transform: translateY(var(--run));
+    }
+  }
+
+  @keyframes thing-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes thing-grow {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes thing-sway {
+    from {
+      rotate: -1.4deg;
+    }
+    to {
+      rotate: 1.4deg;
+    }
+  }
+</style>

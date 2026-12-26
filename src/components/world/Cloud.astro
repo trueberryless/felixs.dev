@@ -1,0 +1,68 @@
+---
+interface Props {
+  class?: string;
+  shape?: 0 | 1 | 2;
+  style?: string;
+}
+
+const { class: className, shape = 0, style } = Astro.props;
+const SHAPES = [
+  [
+    [46, 62, 30],
+    [84, 44, 38],
+    [128, 40, 34],
+    [164, 60, 30],
+    [105, 66, 34],
+  ],
+  [
+    [40, 60, 24],
+    [74, 42, 30],
+    [110, 52, 28],
+    [140, 64, 20],
+    [90, 68, 24],
+  ],
+  [
+    [44, 64, 26],
+    [80, 50, 30],
+    [118, 36, 36],
+    [158, 48, 32],
+    [192, 66, 24],
+    [120, 68, 30],
+  ],
+];
+const puffs = SHAPES[shape] ?? [];
+---
+
+<svg
+  class:list={["cloud", className]}
+  viewBox="0 0 230 104"
+  style={style}
+  aria-hidden="true"
+>
+  <g class="cloud-under">
+    {puffs.map(([x = 0, y = 0, r = 0]) => (
+      <circle cx={x} cy={y + 7} r={r} />
+    ))}
+  </g>
+  <g class="cloud-over">
+    {puffs.map(([x = 0, y = 0, r = 0]) => (
+      <circle cx={x} cy={y} r={r} />
+    ))}
+  </g>
+</svg>
+
+<style>
+  .cloud {
+    display: block;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .cloud-under {
+    fill: var(--under, oklch(0.88 0.05 300));
+  }
+
+  .cloud-over {
+    fill: white;
+  }
+</style>
