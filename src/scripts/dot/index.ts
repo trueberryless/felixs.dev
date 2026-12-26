@@ -268,6 +268,11 @@ function onMove(event: PointerEvent) {
     return;
   }
   if (!isDotEnabled()) return;
+  // Browsers show their own cursor over a window that is not in use.
+  if (!document.hasFocus()) {
+    hide();
+    return;
+  }
   pointer = { x: event.clientX, y: event.clientY };
   const isNaming = root.dataset.naming !== undefined;
   if (isShown && isNaming) {
@@ -299,6 +304,8 @@ function start() {
   addEventListener("pointerover", onOver, { passive: true });
   root.addEventListener("pointerleave", hide);
   addEventListener("blur", hide);
+  // Going back can bring this page back as it was left.
+  addEventListener("pagehide", hide);
   addEventListener("pointerdown", (event) => {
     pressedAt = { x: event.clientX, y: event.clientY };
     press.target = isHeld(target) ? PRESSED_SCALE : PRESSED_DOT_SCALE;

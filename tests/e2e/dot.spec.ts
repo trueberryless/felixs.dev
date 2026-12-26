@@ -195,6 +195,32 @@ test.describe("dot cursor", () => {
     await expect(page.locator("#dot")).toHaveCount(1);
   });
 
+  test("starts over when the browser brings the page back", async ({
+    page,
+  }) => {
+    await page.goto("/books");
+    await movePointerTo(page, LINK);
+    await expect(page.locator("html")).toHaveClass(/has-dot/);
+
+    await page.evaluate(() =>
+      dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true }))
+    );
+    await expect(page.locator("html")).not.toHaveClass(/has-dot/);
+
+    await movePointerTo(page, ".back-link");
+    await expect(page.locator("html")).toHaveClass(/has-dot/);
+  });
+
+  test("leaves a window that is not in use alone", async ({ page }) => {
+    await page.goto("/books");
+    await page.evaluate(() => {
+      document.hasFocus = () => false;
+    });
+    await movePointerTo(page, LINK);
+
+    await expect(page.locator("html")).not.toHaveClass(/has-dot/);
+  });
+
   test("gives the system cursor back on request and remembers it", async ({
     page,
   }) => {
