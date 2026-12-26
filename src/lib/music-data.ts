@@ -33,7 +33,9 @@ export async function getMusicStats(nowMs = Date.now()): Promise<MusicStats> {
   const store = isOnNetlify() ? getStore({ name: STORE_NAME }) : undefined;
 
   const saved = (await store?.get(key, { type: "json" }).catch(() => null)) as
-    MusicStats | null | undefined;
+    | MusicStats
+    | null
+    | undefined;
   if (saved) return saved;
 
   const plays = await getPlays();
@@ -73,7 +75,9 @@ export async function getDayStats(
   const store = isOnNetlify() ? getStore({ name: STORE_NAME }) : undefined;
 
   let saved = (await store?.get(key, { type: "json" }).catch(() => null)) as
-    MonthPlays | null | undefined;
+    | MonthPlays
+    | null
+    | undefined;
   if (!saved) {
     const plays = await getPlays();
     saved = {
