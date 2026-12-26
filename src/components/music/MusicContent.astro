@@ -7,6 +7,8 @@ import { actorDid, pdsEndpoint, scrobblerEndpoint } from "@/lib/const";
 import type { MusicStats } from "@/lib/music";
 import { getMusicStats } from "@/lib/music-data";
 
+import "@/styles/edge-scroll.css";
+
 const stats: MusicStats | null = await getMusicStats().catch(() => null);
 applyCache(Astro.response, stats ? dataCache : degradedCache);
 

@@ -2,7 +2,6 @@
 // more to scroll, and show page buttons there for mice. Focus and the picked
 // item always scroll fully into view. `data-edge-scroll="end"` starts at the
 // recent end and stays there on resize until the visitor scrolls.
-import "@/styles/edge-scroll.css";
 
 const SELECTOR = "[data-edge-scroll]:not([data-edge-ready])";
 // How long after a wheel, touch or key a scroll counts as the visitor's own.

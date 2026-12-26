@@ -3,6 +3,8 @@ import { formatPeriod, type UseItem } from "@/lib/uses";
 
 import UseIcon from "./UseIcon.astro";
 
+import "@/styles/edge-scroll.css";
+
 interface Props {
   label: string;
   years: { items: UseItem[]; year: number }[];
