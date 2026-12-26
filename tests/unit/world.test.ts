@@ -30,7 +30,7 @@ function play(nudges: Nudge[], from = createWorld()): StoredWorld {
 
 function getCrowd(count: number): Nudge[] {
   const random = createRandom(3);
-  const types = ["move-in", "plant", "water"] as const;
+  const types = ["move-in", "plant", "shine"] as const;
   return Array.from({ length: count }, () => ({
     island: ISLANDS[Math.floor(random() * ISLANDS.length)]!,
     type: types[Math.floor(random() * types.length)]!,
@@ -76,10 +76,10 @@ describe("nudgeWorld", () => {
     expect(two.pips[0]!.tint).not.toBe(two.pips[1]!.tint);
   });
 
-  test("lets rain grow an island and keep it for longer", () => {
+  test("lets a rainbow grow an island and keep it for longer", () => {
     const world = play([
       { island: "using", type: "plant", x: 0.1 },
-      { island: "using", type: "water" },
+      { island: "using", type: "shine" },
     ]);
 
     expect(world.things[0]).toMatchObject({ stage: 2, tended: NOW + 1 });
@@ -132,7 +132,7 @@ describe("parseNudge", () => {
       type: "plant",
       x: 0.5,
     });
-    expect(parseNudge({ island: "mars", type: "water" })).toBeUndefined();
+    expect(parseNudge({ island: "mars", type: "shine" })).toBeUndefined();
     expect(
       parseNudge({ island: "social", type: "plant", x: 7 })
     ).toBeUndefined();

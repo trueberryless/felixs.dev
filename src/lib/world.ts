@@ -106,7 +106,7 @@ export interface StoredWorld extends World {
 export type Nudge =
   | { island: Island; type: "move-in"; x: number }
   | { island: Island; type: "plant"; x: number }
-  | { island: Island; type: "water" };
+  | { island: Island; type: "shine" };
 
 const TINTS = 7;
 
@@ -120,7 +120,7 @@ export function parseNudge(value: unknown): Nudge | undefined {
   const { island, type, x } = value as Record<string, unknown>;
   if (!ISLANDS.includes(island as Island)) return undefined;
   const at = { island: island as Island };
-  if (type === "water") return { ...at, type };
+  if (type === "shine") return { ...at, type };
   if (type !== "move-in" && type !== "plant") return undefined;
   if (typeof x !== "number" || !(x >= 0 && x <= 1)) return undefined;
   return { ...at, type, x };
@@ -150,7 +150,7 @@ export function nudgeWorld(
 ): StoredWorld {
   const world = tidyWorld(before, now);
   world.nudges[visitor] = [...(world.nudges[visitor] ?? []), now];
-  if (nudge.type === "water") water(world, nudge.island, now);
+  if (nudge.type === "shine") shine(world, nudge.island, now);
   else if (nudge.type === "plant")
     grow(world, nudge.island, "front", nudge.x, now, random);
   else moveIn(world, nudge, now, random);
@@ -267,7 +267,8 @@ function grow(
   if (nearest) tend(nearest, now);
 }
 
-function water(world: StoredWorld, island: Island, now: number) {
+/** A rainbow makes everything on an island grow and stay longer. */
+function shine(world: StoredWorld, island: Island, now: number) {
   for (const thing of world.things)
     if (thing.island === island) tend(thing, now);
   for (const pip of world.pips) if (pip.island === island) pip.tended = now;

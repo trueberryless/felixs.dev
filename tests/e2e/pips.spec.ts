@@ -26,6 +26,13 @@ async function draw(page: Page, points: { x: number; y: number }[]) {
   }
 }
 
+function getCircle({ x, y }: { x: number; y: number }) {
+  return Array.from({ length: 41 }, (_, index) => ({
+    x: x + Math.cos((index / 40) * 2 * Math.PI) * 60,
+    y: y + Math.sin((index / 40) * 2 * Math.PI) * 60,
+  }));
+}
+
 test.describe("with a mouse", () => {
   test.skip(({ isMobile }) => isMobile, "Phones have no pointer to rest.");
 
@@ -75,20 +82,24 @@ test.describe("with a mouse", () => {
     expect(Math.abs((x ?? 0) - 0.5)).toBeLessThan(0.2);
   });
 
-  test("drawing a circle in the sky brings rain", async ({ page }) => {
+  test("drawing a circle on open sky brings a rainbow", async ({ page }) => {
     await page.goto("/books");
     await expect(page.locator(".pips-ground").first()).toBeAttached();
-    const watered = waitForNudge(page, "water");
-    await draw(
-      page,
-      Array.from({ length: 41 }, (_, index) => ({
-        x: SPOT.x + Math.cos((index / 40) * 2 * Math.PI) * 60,
-        y: SPOT.y + Math.sin((index / 40) * 2 * Math.PI) * 60,
-      }))
-    );
+    const shining = waitForNudge(page, "shine");
+    await draw(page, getCircle(SPOT));
 
-    await expect(page.locator(".rain")).toBeAttached();
-    expect((await watered).island).toBe("reading");
+    await expect(page.locator(".island-rainbow")).toBeAttached();
+    expect((await shining).island).toBe("reading");
+  });
+
+  test("circling over content does nothing", async ({ page }) => {
+    await page.goto("/books");
+    await expect(page.locator(".pips-ground").first()).toBeAttached();
+    const text = (await page.locator(".page-description").boundingBox())!;
+    await draw(page, getCircle({ x: text.x + 120, y: text.y + 12 }));
+    await page.waitForTimeout(300);
+
+    await expect(page.locator(".island-rainbow")).toHaveCount(0);
   });
 
   test("text and links keep the dot a dot", async ({ page }) => {

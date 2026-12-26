@@ -88,39 +88,6 @@ html > .pips-ground {
   border-radius: 70% 30% 70% 30%;
 }
 
-.rain {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.pips-ground .rain svg {
-  position: static;
-  display: block;
-  width: 100%;
-}
-
-.rain-drops {
-  position: absolute;
-  inset: 78% 6% auto;
-  height: 120px;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.rain[data-raining] .rain-drops {
-  opacity: 1;
-}
-
-.rain-drops i {
-  position: absolute;
-  width: 5px;
-  height: 13px;
-  border-radius: 60% 60% 50% 50%;
-  background: oklch(0.76 0.11 232);
-  animation: rain-fall 0.9s linear infinite;
-}
-
 /* Pips from before fade in where they are, already dressed. */
 .pip[data-back] {
   animation: pip-return 0.5s ease backwards;
@@ -175,16 +142,6 @@ html > .pips-ground {
 @keyframes pip-flap {
   to {
     transform: scaleY(0.45);
-  }
-}
-
-@keyframes rain-fall {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translateY(130px);
   }
 }
 

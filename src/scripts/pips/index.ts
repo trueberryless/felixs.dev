@@ -247,7 +247,7 @@ function hug(pip: Pip, other: Pip) {
   wake();
 }
 
-/** Everyone on an island is happy, for example about the rain. */
+/** Everyone on an island is happy, for example about a rainbow. */
 function cheer(ground: Ground) {
   for (const pip of pips) {
     if (pip.ground !== ground) continue;

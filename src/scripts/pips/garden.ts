@@ -4,10 +4,11 @@ import { findLoop } from "@/lib/gestures";
 import type { Colony } from ".";
 import type { Ground } from "./grounds";
 import { sparkle } from "./puffs";
-import { rain } from "./rain";
+import { growRainbow } from "./rainbow";
+import { isFreeSpot } from "./spot";
 
 // The two ways to garden with nothing but the pointer: stroking the grass
-// grows something there, and drawing a circle in the sky brings rain.
+// grows something there, and drawing a circle on open sky brings a rainbow.
 
 const GRASS = { above: 34, below: 62 };
 /** Stroking this far back and forth plants something. */
@@ -17,7 +18,6 @@ const STROKE_PAUSE_MS = 700;
 const LOOP_MS = 1500;
 const LOOP_STEP = 7;
 const PAUSE_MS = 5000;
-const RAIN_DELAY_MS = 2600;
 
 export function watchGarden(colony: Colony) {
   let path: (Point & { time: number })[] = [];
@@ -41,25 +41,14 @@ export function watchGarden(colony: Colony) {
       });
   };
 
-  const water = (loop: Point & { size: number }) => {
+  const shine = (loop: Point) => {
     const { ground } = colony.findNearestIsland(loop);
     if (!ground?.island) return;
     readyAt = performance.now() + PAUSE_MS;
-    const { island } = ground;
-    const x = Math.max(
-      ground.width * 0.12,
-      Math.min(ground.width * 0.88, ground.toLocal(loop).x)
-    );
-    const over = ground.toScreen({ x, y: (ground.getFloor(x) ?? 0) - 170 });
-    rain(
-      colony.sky.element,
-      { ...colony.sky.toLocal(loop), size: loop.size },
-      colony.sky.toLocal(over)
-    );
-    setTimeout(() => {
-      colony.cheer(ground);
-      void colony.nudge({ island, type: "water" });
-    }, RAIN_DELAY_MS);
+    sparkle(colony.sky, loop, 14);
+    growRainbow(ground);
+    colony.cheer(ground);
+    void colony.nudge({ island: ground.island, type: "shine" });
   };
 
   const strokeGrass = (at: Point, moved: number, way: number) => {
@@ -119,10 +108,13 @@ export function watchGarden(colony: Colony) {
       path = [...path.filter(({ time }) => now - time < LOOP_MS), at];
       // The circle may start anywhere on the way.
       for (let start = 0; start < path.length - 10; start += 3) {
-        const loop = findLoop(path.slice(start));
+        const drawn = path.slice(start);
+        const loop = findLoop(drawn);
         if (!loop) continue;
         path = [];
-        water(loop);
+        // Circling around while reading is not meant for the island.
+        const isOnSky = [loop, ...drawn.filter((_, index) => index % 4 === 0)];
+        if (isOnSky.every(isFreeSpot)) shine(loop);
         return;
       }
     },
