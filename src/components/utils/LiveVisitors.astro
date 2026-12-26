@@ -147,7 +147,8 @@ const MAX_SATELLITES = 12;
 
       digits.forEach((digit, index) => {
         const strip = container.children[index]?.firstElementChild as
-          HTMLElement | undefined;
+          | HTMLElement
+          | undefined;
         if (!strip) return;
         if (isFirst) strip.style.transition = "none";
         strip.style.setProperty("--digit", digit);

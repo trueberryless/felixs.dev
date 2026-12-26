@@ -211,7 +211,8 @@ function createState(gl: WebGLRenderingContext) {
 
   const uniform = (name: string) => gl.getUniformLocation(program, name);
   const pointSizeRange = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE) as
-    Float32Array | undefined;
+    | Float32Array
+    | undefined;
   gl.uniform1f(uniform("uMaxPointSize"), pointSizeRange?.[1] ?? 64);
   gl.uniform1f(uniform("uReach"), POINTER_REACH);
 
