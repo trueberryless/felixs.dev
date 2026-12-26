@@ -1,6 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import {
+  type APIRequestContext,
+  expect,
+  test,
+  type Page,
+} from "@playwright/test";
 
-const SPOT = { x: 130, y: 430 };
+const SPOT = { x: 560, y: 490 };
 
 test.beforeEach(({ context }) =>
   context.route("**/_server-islands/**", (route) => route.abort())
@@ -63,11 +68,10 @@ test.describe("with a mouse", () => {
 
   test("stroking the grass plants something there", async ({ page }) => {
     await page.goto("/uses");
-    const island = page.locator('[data-island="using"]');
-    await island.scrollIntoViewIfNeeded();
+    const island = page.locator('[data-island="using"] .meadow');
     await expect(island.locator(".pips-ground")).toBeAttached();
     const box = (await island.boundingBox())!;
-    const y = box.y + box.height * 0.38;
+    const y = box.y + 70;
     const planted = waitForNudge(page, "plant");
     await draw(
       page,
@@ -88,7 +92,7 @@ test.describe("with a mouse", () => {
     const shining = waitForNudge(page, "shine");
     await draw(page, getCircle(SPOT));
 
-    await expect(page.locator(".island-rainbow")).toBeAttached();
+    await expect(page.locator(".land-rainbow")).toBeAttached();
     expect((await shining).island).toBe("reading");
   });
 
@@ -99,7 +103,7 @@ test.describe("with a mouse", () => {
     await draw(page, getCircle({ x: text.x + 120, y: text.y + 12 }));
     await page.waitForTimeout(300);
 
-    await expect(page.locator(".island-rainbow")).toHaveCount(0);
+    await expect(page.locator(".land-rainbow")).toHaveCount(0);
   });
 
   test("text and links keep the dot a dot", async ({ page }) => {
@@ -113,32 +117,72 @@ test.describe("with a mouse", () => {
   });
 });
 
-test("visitors who play together get a campfire, a boat and a bridge", async ({
-  isMobile,
-  page,
-  request,
-}) => {
-  const visit = (island: string, visitor: number) =>
-    request.post("/api/world", {
+/** Lets some visitors look after a place. */
+async function playTogether(
+  request: APIRequestContext,
+  island: string,
+  visitors: number
+) {
+  for (let visitor = 1; visitor <= visitors; visitor++)
+    await request.post("/api/world", {
       data: {
         nudge: { island, type: "plant", x: 0.2 },
         visitor: `00000000-0000-4000-8000-00000000090${visitor}`,
       },
     });
-  for (const visitor of [1, 2, 3]) {
-    await visit("working", visitor);
-    await visit("meeting", visitor);
-  }
-  await page.setViewportSize({ height: 900, width: isMobile ? 390 : 1440 });
-  await page.goto("/");
+}
 
-  const island = page.locator('[data-island="meeting"]');
-  await expect(island.locator('[data-kind="campfire"]')).toBeAttached();
-  await expect(island.locator('[data-kind="picnic"]')).toBeAttached();
-  await expect(island.locator(".boat")).toBeAttached();
-  const bridge = page.locator(".stop", { has: island }).locator(".bridge");
-  await expect(bridge).toBeAttached();
-  await expect(bridge).toBeVisible({ visible: !isMobile });
+test("visitors who play together get a campfire and a boat", async ({
+  page,
+  request,
+}) => {
+  await playTogether(request, "working", 3);
+  await page.goto("/resume");
+
+  const land = page.locator('[data-island="working"]');
+  await expect(land.locator('[data-kind="campfire"]')).toBeVisible();
+  await expect(land.locator('[data-kind="picnic"]')).toBeAttached();
+  await expect(land.locator(".boat")).toBeAttached();
+});
+
+test("neighbouring places with visitors get a bridge", async ({
+  page,
+  request,
+}) => {
+  await playTogether(request, "reading", 2);
+  await playTogether(request, "listening", 2);
+  await page.goto("/music");
+
+  await expect(page.locator(".hill .bridge .step")).toHaveCount(6);
+});
+
+test("visitors on the same page see each other move", async ({ browser }) => {
+  const [first, second] = await Promise.all([
+    browser.newPage(),
+    browser.newPage(),
+  ]);
+  await first.goto("/events");
+  await second.goto("/events");
+  const guest = first.locator(".pip[data-guest]").last();
+  await expect(guest).toBeAttached({ timeout: 15_000 });
+  await expect(second.locator(".pip[data-guest]").first()).toBeAttached({
+    timeout: 15_000,
+  });
+
+  const getPlaces = () =>
+    first
+      .locator(".pip[data-guest]")
+      .evaluateAll((pips) =>
+        pips.map((pip) => (pip as HTMLElement).style.transform).join(" ")
+      );
+  await first.waitForTimeout(3500);
+  const before = await getPlaces();
+  await second.mouse.move(60, 200);
+  await second.mouse.move(300, 260, { steps: 8 });
+  await expect.poll(getPlaces, { timeout: 10_000 }).not.toBe(before);
+
+  await second.close();
+  await first.close();
 });
 
 test("islands are never bare, even without scripts", async ({ browser }) => {
@@ -146,7 +190,7 @@ test("islands are never bare, even without scripts", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/");
 
-  await expect(page.locator('[data-island="arrival"] .thing')).toHaveCount(7);
+  await expect(page.locator('[data-island="arrival"] .thing')).toHaveCount(6);
   await context.close();
 });
 
@@ -155,7 +199,7 @@ test("the world only listens to nudges it understands", async ({ request }) => {
   const send = (nudge: unknown, from = visitor) =>
     request.post("/api/world", { data: { nudge, visitor: from } });
 
-  const plant = { island: "social", type: "plant", x: 0.5 };
+  const plant = { island: "using", type: "plant", x: 0.5 };
   expect((await send({ ...plant, island: "mars" })).status()).toBe(400);
   expect((await send(plant, "somebody")).status()).toBe(400);
   const response = await send(plant);

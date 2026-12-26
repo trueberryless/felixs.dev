@@ -52,6 +52,10 @@
 
 /* Date and reading time pair up, as do the tags, with smaller gaps inside
    each group. */
+.post-meta[hidden] {
+  display: none;
+}
+
 .post-meta {
   display: flex;
   flex-wrap: wrap;

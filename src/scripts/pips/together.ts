@@ -2,10 +2,10 @@ import { type Island, type Together, hasBoat, hasBridge } from "@/lib/world";
 
 import type { Ground } from "./grounds";
 
-// What only comes from visitors playing together: a boat that sails around an
-// island, and rainbow steps between two neighbouring ones.
+// What only comes from visitors playing together: a boat that sails past an
+// island, and rainbow steps from the place before.
 
-const STEPS = [18, 48, 72, 98, 155, 195, 235, 290];
+const STEPS = [18, 62, 98, 155, 222, 290];
 const HUES = [18, 52, 88, 185, 235, 292, 345];
 const HOP_MS = 420;
 const WALK = { every: 15_000, chance: 0.5 };
@@ -13,29 +13,19 @@ const BODY =
   "M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z";
 
 export function updateTogether(together: Together) {
-  for (const element of document.querySelectorAll<HTMLElement>(
-    "[data-island]"
-  )) {
-    const island = element.dataset.island as Island;
-    toggle(element, ".boat", hasBoat(together, island), createBoat);
-    const content = element.parentElement?.querySelector(".stop-content");
-    if (content)
-      toggle(content, ".bridge", hasBridge(together, island), () =>
-        createBridge(island)
-      );
-  }
+  const land = document.querySelector<HTMLElement>("[data-island]");
+  const hill = land?.querySelector(".hill");
+  if (!land || !hill) return;
+  const island = land.dataset.island as Island;
+  toggle(hill, ".boat", hasBoat(together, island), createBoat);
+  toggle(hill, ".bridge", hasBridge(together, island), createBridge);
 }
 
 /** Sends a Pip down some bridge on screen every now and then. */
 export function startTravels() {
   setInterval(() => {
     if (document.hidden || Math.random() > WALK.chance) return;
-    const bridge = [...document.querySelectorAll<HTMLElement>(".bridge")].find(
-      (candidate) => {
-        const { height, top } = candidate.getBoundingClientRect();
-        return height > 0 && top < innerHeight * 0.6 && top + height > 200;
-      }
-    );
+    const bridge = document.querySelector<HTMLElement>(".bridge");
     if (bridge && !bridge.querySelector(".traveller")) walkDown(bridge);
   }, WALK.every);
 }
@@ -78,10 +68,9 @@ function createBoat() {
   return boat;
 }
 
-function createBridge(island: Island) {
+function createBridge() {
   const bridge = document.createElement("div");
-  bridge.className = `bridge is-${island.length % 2 === 0 ? "left" : "right"}`;
-  bridge.setAttribute("aria-hidden", "true");
+  bridge.className = "bridge";
   bridge.innerHTML = STEPS.map(
     (hue, index) =>
       `<div class="step" style="--i:${index};--tint:oklch(0.85 0.105 ${hue})"><svg viewBox="0 0 90 44"><g fill="var(--tint)">${getStepPuffs(7)}</g><g fill="white">${getStepPuffs(0)}</g></svg></div>`

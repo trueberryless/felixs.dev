@@ -8,11 +8,12 @@ import { keepInside, spread } from "./crowd";
 import { startDaydreams } from "./daydreams";
 import { watchGarden } from "./garden";
 import { Ground, findIslands } from "./grounds";
+import { getSitting, visit, watchGuests } from "./guests";
 import { CHILDHOOD_MS, type NewPip, Pip, RADIUS } from "./pip";
 import { watchPlay } from "./play";
 import { puff, say, sparkle } from "./puffs";
 import { growRainbow } from "./rainbow";
-import { updateScenery } from "./scenery";
+import { updateScenery, watchScene } from "./scenery";
 import { isFreeSpot } from "./spot";
 import { startTravels, updateTogether } from "./together";
 import { fetchWorld, sendNudge } from "./world-client";
@@ -36,6 +37,9 @@ const WINK_AFTER_MS = 620;
 const HOMESICK_MS = 2600;
 const REFRESH_MS = 12_000;
 const LEAP = 300;
+/** How much of a meadow each Pip needs. */
+const WIDTH_PER_PIP = 76;
+const ROOM = 86;
 
 /** Two drops that were one. */
 interface Bond {
@@ -314,9 +318,14 @@ function show(next: World) {
   }
 
   const known = new Set(pips.flatMap(({ worldId }) => worldId ?? []));
-  for (const { born, id, island, tint, x } of next.pips) {
-    const ground = islands.find((other) => other.island === island);
-    if (!ground || known.has(id)) continue;
+  const residents = islands.flatMap((ground) =>
+    next.pips
+      .filter(({ island }) => island === ground.island)
+      .slice(-Math.floor(ground.width / WIDTH_PER_PIP))
+      .map((resident) => ({ ...resident, ground }))
+  );
+  for (const { born, ground, id, tint, x } of residents) {
+    if (known.has(id)) continue;
     const place = (0.06 + x * 0.88) * ground.width;
     // One that just moved in here gets its name in the shared world.
     const newcomer = pips
@@ -329,10 +338,27 @@ function show(next: World) {
     arrive({ born, ground, hue: HUES[tint] ?? 0, id, isFirst, place });
   }
 
-  const alive = new Set(next.pips.map(({ id }) => id));
+  if (isFirst) for (const ground of islands) makeRoom(ground);
+
+  const alive = new Set(residents.map(({ id }) => id));
   const gone = pips.filter(({ worldId }) => worldId && !alive.has(worldId));
   for (const pip of gone) depart(pip);
   wake();
+}
+
+/** Gives everyone who is there already a place of their own. */
+function makeRoom(ground: Ground) {
+  const there = pips
+    .filter((pip) => pip.ground === ground)
+    .toSorted((a, b) => a.x - b.x);
+  const gap = Math.min(ROOM, (ground.width * 0.88) / there.length);
+  let from = ground.width * 0.06;
+  for (const [index, pip] of there.entries()) {
+    const most = ground.width * 0.94 - gap * (there.length - 1 - index);
+    pip.x = Math.min(most, Math.max(from, pip.x));
+    pip.land();
+    from = pip.x + gap;
+  }
 }
 
 /** Someone else's Pip: there already, or flying in while we watch. */
@@ -384,7 +410,7 @@ function step(now: number) {
   last = now;
 
   const present = pips.filter(isNear);
-  let isAwake = spread(present, seconds);
+  let isAwake = spread([...present, ...getSitting()], seconds);
   for (const pip of [...present, ...leaving])
     isAwake = pip.step(seconds, now) || isAwake;
   for (const pip of leaving) if (pip.radius < 1) remove(pip);
@@ -441,6 +467,7 @@ function openPage() {
   sky.element.remove();
   sky = new Ground(document.documentElement);
   islands = findIslands();
+  visit(islands[0]);
   bonds = [];
   resting = undefined;
   const before = world;
@@ -473,6 +500,8 @@ function start() {
 
   watchPlay(colony);
   watchGarden(colony);
+  watchGuests();
+  watchScene((at) => sparkle(sky, at, 6));
   if (!reducedMotion.matches) {
     startDaydreams(colony);
     startTravels();

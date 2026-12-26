@@ -1,33 +1,100 @@
 ---
 import "../styles/global.css";
-import BaseHead from "@/layouts/BaseHead.astro";
-import Header from "@/layouts/Header.astro";
+import Land from "@/components/world/Land.astro";
+import Sky from "@/components/world/Sky.astro";
 import Sprites from "@/components/world/Sprites.astro";
+import BaseHead, { type Props as HeadProps } from "@/layouts/BaseHead.astro";
 import Footer from "@/layouts/Footer.astro";
-import LiveVisitors from "@/components/utils/LiveVisitors.astro";
+import Header from "@/layouts/Header.astro";
+import type { Island } from "@/lib/world";
 
-interface Props {
-  title: string;
-  description?: string;
+interface Props extends HeadProps {
+  isLost?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { description, image, isLost, title } = Astro.props;
+
+// Every page is a place of its own in the Pips' world.
+const PLACES: Record<string, Island> = {
+  blog: "writing",
+  books: "reading",
+  events: "meeting",
+  music: "listening",
+  projects: "building",
+  resume: "working",
+  uses: "using",
+};
+const [section = "", page] = Astro.url.pathname.split("/").slice(1);
+const island = PLACES[section] ?? "arrival";
 ---
 
 <html lang="en">
   <head>
-    <BaseHead title={title} description={description} />
+    <BaseHead description={description} image={image} title={title} />
   </head>
   <body>
     <a class="skip-link button" href="#main">
       Skip to content
     </a>
     <Sprites />
+    <Sky island={island} />
     <Header />
-    <main id="main" tabindex="-1">
-      <slot />
+    <main
+      id="main"
+      class:list={["world", { "is-calm": Boolean(page) }]}
+      tabindex="-1"
+    >
+      <div class="world-content">
+        <slot />
+      </div>
+      <Land island={island} isLost={isLost} />
     </main>
     <Footer />
-    <LiveVisitors />
   </body>
 </html>
+
+<style>
+  .world {
+    --sink: 0px;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-top: 0;
+  }
+
+  .world-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    /* The page ends with a last look at the whole place. */
+    padding-bottom: min(70svh, 560px);
+    pointer-events: none;
+  }
+
+  /* Only what there is to read is in the way of the world behind it. */
+  .world-content :global(:is(.cloud-sheet, .banner, .cloud-letter, a, button)) {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 760px) {
+    .world {
+      --sink: -44px;
+    }
+  }
+
+  /* Long texts and low screens keep all of their room for reading. */
+  .is-calm :global(:is(.hill, .meadow)) {
+    position: relative;
+    bottom: 0;
+  }
+
+  @media (max-height: 520px) {
+    .world :global(:is(.hill, .meadow)) {
+      position: relative;
+      bottom: 0;
+    }
+  }
+</style>

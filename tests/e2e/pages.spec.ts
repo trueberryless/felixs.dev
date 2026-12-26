@@ -276,31 +276,3 @@ test.describe("mobile menu", () => {
     await expect(toggle).toBeFocused();
   });
 });
-
-test.describe("live visitors", () => {
-  test("stays out of the hero", async ({ page }) => {
-    await page.goto("/");
-
-    await expect(page.locator("live-visitors")).toHaveClass(/is-tucked/);
-  });
-
-  // Parallel tests share the server, so they may count too.
-  test("counts every open tab", async ({ browser }) => {
-    const first = await browser.newPage();
-    // The count is hidden on the hero, so the home page wouldn't show it.
-    await first.goto("/books");
-    await expect(first.locator("live-visitors").getByRole("status")).toHaveText(
-      /visit/
-    );
-
-    const second = await browser.newPage();
-    await second.goto("/blog");
-
-    await expect(
-      second.locator("live-visitors").getByRole("status")
-    ).toHaveText(/^([2-9]|\d{2,}) people/);
-
-    await first.close();
-    await second.close();
-  });
-});

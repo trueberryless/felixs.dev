@@ -1,0 +1,202 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+
+const STACK = [
+  { hue: 18, width: 250, x: 660 },
+  { hue: 222, width: 214, x: 690 },
+  { hue: 95, width: 230, x: 672 },
+  { hue: 292, width: 180, x: 704 },
+  { hue: 185, width: 196, x: 690 },
+];
+---
+
+{/* A tree to live and read in, and books that are as big as beds. */}
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+  <ellipse
+    cx="420"
+    cy="556"
+    rx="150"
+    ry="13"
+    fill="oklch(0.5 0.08 160 / 0.2)"
+  />
+  <ellipse
+    cx="786"
+    cy="558"
+    rx="160"
+    ry="12"
+    fill="oklch(0.5 0.08 160 / 0.2)"
+  />
+</Part>
+<Part box={[150, -40, 540, 600]}>
+  <g fill="oklch(0.73 0.12 152)">
+    <circle cx="260" cy="190" r="96" />
+    <circle cx="390" cy="96" r="130" />
+    <circle cx="560" cy="150" r="112" />
+    <circle cx="610" cy="246" r="74" />
+    <circle cx="430" cy="230" r="120" />
+  </g>
+  <path
+    d="M330 556Q366 470 350 300L280 236L306 224L372 280Q386 240 380 190H424Q420 250 440 284L524 218L542 236L462 330Q456 470 506 556Q420 574 330 556Z"
+    fill="oklch(0.68 0.08 50)"
+  />
+  <path
+    d="M400 310Q396 420 384 552M438 340Q436 440 462 548"
+    fill="none"
+    stroke="oklch(0.62 0.08 45)"
+    stroke-linecap="round"
+    stroke-width="6"
+  />
+  <g fill="oklch(0.81 0.115 150)">
+    <circle cx="238" cy="166" r="70" />
+    <circle cx="360" cy="66" r="98" />
+    <circle cx="540" cy="118" r="84" />
+    <circle cx="612" cy="226" r="48" />
+    <circle cx="450" cy="170" r="66" />
+    <circle cx="310" cy="190" r="50" />
+  </g>
+  <g fill="oklch(0.88 0.1 145)">
+    <circle cx="330" cy="36" r="46" />
+    <circle cx="520" cy="90" r="38" />
+    <circle cx="216" cy="140" r="30" />
+  </g>
+  <path
+    d="M384 556V478A33 33 0 0 1 450 478V558Q416 564 384 556Z"
+    fill="oklch(0.8 0.13 18)"
+  />
+  <circle cx="438" cy="512" r="4.5" fill="oklch(0.94 0.09 92)" />
+  <circle cx="412" cy="386" r="31" fill="oklch(0.6 0.08 45)" />
+  <circle cx="412" cy="386" r="25" fill="oklch(0.93 0.1 92)" />
+  <Actor x={412} y={412} hue={222} scale={0.86} look={[3, 1]} />
+  <path
+    d="M378 408Q412 424 446 408V418Q412 434 378 418Z"
+    fill="oklch(0.6 0.08 45)"
+  />
+</Part>
+{[
+  { delay: 0, hue: 52, x: 236, y: 214 },
+  { delay: 1.4, hue: 350, x: 566, y: 238 },
+].map(({ delay, hue, x, y }) => (
+  <Part box={[x - 24, y, 48, 120]} moves="swing" delay={delay}>
+    <path
+      d={`M${x} ${y}V${y + 58}`}
+      stroke="oklch(0.62 0.08 45)"
+      stroke-width="3"
+    />
+    <rect
+      x={x - 19}
+      y={y + 58}
+      width="38"
+      height="46"
+      rx="17"
+      fill={`oklch(0.9 0.1 ${hue})`}
+    />
+    <rect
+      x={x - 10}
+      y={y + 66}
+      width="20"
+      height="30"
+      rx="10"
+      fill="oklch(0.98 0.05 95)"
+    />
+    <path
+      d={`M${x - 13} ${y + 58}H${x + 13}M${x - 13} ${y + 104}H${x + 13}`}
+      stroke="oklch(0.62 0.08 45)"
+      stroke-linecap="round"
+      stroke-width="6"
+    />
+  </Part>
+))}
+<Part box={[640, 330, 300, 230]}>
+  {STACK.map(({ hue, width, x }, index) => {
+    const y = 516 - index * 41;
+    return (
+      <>
+        <rect
+          x={x}
+          y={y}
+          width={width}
+          height="41"
+          rx="9"
+          fill={`oklch(0.77 0.125 ${hue})`}
+        />
+        <path
+          d={`M${x + 14} ${y + 7}H${x + width}V${y + 34}H${x + 14}Q${x + 5} ${y + 20} ${x + 14} ${y + 7}Z`}
+          fill="oklch(0.98 0.018 85)"
+        />
+        <path
+          d={`M${x + 24} ${y + 16}H${x + width - 6}M${x + 24} ${y + 25}H${x + width - 6}`}
+          stroke="oklch(0.91 0.03 80)"
+          stroke-width="2.5"
+        />
+      </>
+    );
+  })}
+</Part>
+<Part box={[720, 230, 140, 126]} moves="bob">
+  <Actor x={788} y={336} hue={345} scale={1.7} look={[0, 3]}>
+    <g fill="none" stroke="oklch(0.42 0.08 295)" stroke-width="2">
+      <circle cx="-7.6" cy="-21" r="8.5" />
+      <circle cx="7.6" cy="-21" r="8.5" />
+    </g>
+  </Actor>
+  <path
+    d="M788 330Q762 312 728 320V356Q762 348 788 362Q814 348 848 356V320Q814 312 788 330Z"
+    fill="oklch(0.985 0.015 90)"
+  />
+  <path
+    d="M728 356Q762 348 788 362Q814 348 848 356V363Q814 355 788 369Q762 355 728 363Z"
+    fill="oklch(0.74 0.13 235)"
+  />
+  <path d="M788 330V362" stroke="oklch(0.88 0.03 80)" stroke-width="3" />
+</Part>
+<Part box={[900, 440, 90, 118]} moves="hop" delay={0.7}>
+  <Actor x={944} y={556} hue={88} scale={1.4} look={[-3, -4]} />
+</Part>
+<Part box={[232, 440, 116, 120]}>
+  <Actor x={286} y={556} hue={292} scale={1.4} face="asleep" />
+  <path
+    d="M246 552L288 528L334 552L330 560L288 537L250 560Z"
+    fill="oklch(0.77 0.13 18)"
+  />
+</Part>
+{[
+  { delay: 4, hue: 18, size: 1 },
+  { delay: 19, hue: 222, size: 0.7 },
+  { delay: 30, hue: 292, size: 0.84 },
+].map(({ delay, hue, size }, index) => (
+  <div
+    class="part is-drift flight"
+    style={`top:${[4, 22, -14][index]}%;animation-delay:${-delay}s`}
+  >
+    <svg class="is-flap" viewBox="0 0 120 70" style={`width:${size * 90}px`}>
+      <path
+        d="M60 34Q34 8 4 20L10 52Q38 42 60 60Q82 42 110 52L116 20Q86 8 60 34Z"
+        fill={`oklch(0.76 0.13 ${hue})`}
+      />
+      <path
+        d="M60 28Q36 4 10 14L14 44Q40 36 60 54Q80 36 106 44L110 14Q84 4 60 28Z"
+        fill="oklch(0.985 0.015 90)"
+      />
+      <path
+        d="M24 22Q38 20 50 30M26 32Q38 30 50 40M96 22Q82 20 70 30M94 32Q82 30 70 40"
+        fill="none"
+        stroke="oklch(0.87 0.03 80)"
+        stroke-linecap="round"
+        stroke-width="3"
+      />
+    </svg>
+  </div>
+))}
+
+<style>
+  .flight {
+    left: 30%;
+  }
+
+  .flight svg {
+    display: block;
+    overflow: visible;
+  }
+</style>

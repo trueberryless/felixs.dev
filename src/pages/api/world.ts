@@ -1,4 +1,4 @@
-import { isVisitorId } from "@/lib/presence";
+import { isVisitorId } from "@/lib/visits";
 import {
   getPublicWorld,
   isTooEager,

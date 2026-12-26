@@ -3,7 +3,7 @@ import type { Pip } from "./pip";
 // How Pips share the sky and the grass: they bump into each other and shuffle
 // apart until everyone has some space.
 
-const PERSONAL_SPACE = { island: 20, sky: 36 };
+const PERSONAL_SPACE = { island: 30, sky: 36 };
 const SHUFFLE = { island: 320, sky: 700 };
 /** Sidestepping a little, in radians, breaks up lines in the sky. */
 const SIDESTEP = 0.4;
@@ -15,7 +15,7 @@ export function spread(pips: Pip[], seconds: number): boolean {
   let isCrowded = false;
   for (const [index, a] of pips.entries()) {
     for (const b of pips.slice(index + 1)) {
-      if (a.ground !== b.ground || a.isBusy || b.isBusy) continue;
+      if (a.ground !== b.ground || !canMove(a, b)) continue;
       const place = a.ground.island ? "island" : "sky";
       // On an island, Pips can only give way to the sides.
       const x = b.x - a.x || 0.5;
@@ -38,6 +38,12 @@ export function spread(pips: Pip[], seconds: number): boolean {
     }
   }
   return isCrowded;
+}
+
+/** Pips on their way are left alone, but they make room for visitors. */
+function canMove(a: Pip, b: Pip) {
+  if (a.isGuest && b.isGuest) return false;
+  return [a, b].every(({ isBusy, isGuest }) => isGuest || !isBusy);
 }
 
 /** Keeps Pips in the sky on screen, and those on an island on its grass. */

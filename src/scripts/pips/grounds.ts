@@ -1,5 +1,5 @@
 import type { Point } from "@/lib/dot-outline";
-import { getGroundLevel } from "@/lib/land";
+import { getMeadowLevel } from "@/lib/land";
 import type { Island } from "@/lib/world";
 
 // Pips are drawn inside of what they belong to, the sky or an island, so the
@@ -7,9 +7,8 @@ import type { Island } from "@/lib/world";
 
 /** Long enough for all events of one frame. */
 const ORIGIN_MS = 8;
-/** Pips above an island fall down on it, up to this share of its height. */
-const ABOVE = 0.55;
-const BELOW = 0.6;
+/** Pips this close above the meadow fall down on it. */
+const ABOVE = 260;
 const SVG = "http://www.w3.org/2000/svg";
 
 export class Ground {
@@ -53,18 +52,17 @@ export class Ground {
   getFloor(x: number): number | undefined {
     if (!this.island) return undefined;
     const share = Math.max(0, Math.min(1, x / this.width));
-    return getGroundLevel(this.island, share) * this.host.clientHeight;
+    return getMeadowLevel(this.island, share);
   }
 
   /** Whether a point on screen is over this island. */
   covers(point: Point): boolean {
     const { x, y } = this.toLocal(point);
-    const height = this.host.clientHeight;
     return (
       x > this.width * 0.02 &&
       x < this.width * 0.98 &&
-      y > -height * ABOVE &&
-      y < height * BELOW
+      y > -ABOVE &&
+      y < this.host.clientHeight
     );
   }
 

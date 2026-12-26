@@ -1,86 +1,90 @@
 ---
-import Breadcrumbs from "@/components/utils/Breadcrumbs.astro";
+import CloudName from "@/components/world/CloudName.astro";
 
 interface Props {
   title: string;
-  description?: string;
 }
 
-const { title, description } = Astro.props;
+const { title } = Astro.props;
+// Letters shrink until the longest word fits beside the scene.
+const words = title.split(" ");
+const longest =
+  Math.max(...words.map((word) => word.length)) + (words.length - 1) * 3;
 ---
 
-<header class="page-header">
-  <div class="page-header-content">
-    <h1 class="page-title">{title}</h1>
-    {(Astro.slots.has("description") || description) && (
-      <p class="page-description">
-        <slot name="description">{description}</slot>
-      </p>
-    )}
-  </div>
-  <div class="page-header-aside">
-    <Breadcrumbs />
-  </div>
+{/* A page opens with its place in the Pips' world, and its name in clouds
+    above it. */}
+<header class="page-header" style={`--longest: ${longest}`}>
+  <CloudName name={title} />
+  {Astro.slots.has("description") && (
+    <p class="page-description cloud-sheet is-small">
+      <span>
+        <slot name="description" />
+      </span>
+    </p>
+  )}
 </header>
 
 <style>
   .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 2rem;
-  }
+    --letter-unit: min(1.6px, 0.102vw, 0.72vw / var(--longest), 0.17svh);
 
-  @media (max-width: 480px) {
-    .page-header {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 1.5rem;
-    }
-
-    .page-header-aside {
-      display: none;
-    }
-  }
-
-  .page-header-content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-    margin-bottom: 24px;
+    align-items: flex-start;
+    gap: clamp(8px, 2svh, 22px);
+    width: min(100%, 1500px);
+    min-height: calc(100svh - 134px);
+    margin: 0 auto;
+    padding: clamp(96px, 16svh, 170px) clamp(6px, 5vw, 80px) 0;
   }
 
-  .page-title {
-    font-size: clamp(1.3rem, 13vw, 2.6rem);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin: 0;
-    line-height: 1.25;
+  .page-header :global(.cloud-name) {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-left: calc(var(--letter-unit) * 6);
   }
 
   .page-description {
-    font-size: 1rem;
-    color: var(--text-muted);
+    max-width: min(420px, 100%);
+    color: var(--text);
+    font-size: 1.04rem;
+    font-weight: 600;
     line-height: 1.55;
-    margin: 0;
+    text-wrap: pretty;
   }
 
   .page-description :global(a) {
     color: var(--text);
     text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
     text-underline-offset: 3px;
-    text-decoration-thickness: 1px;
-    text-decoration-color: var(--border);
-    transition:
-      text-decoration-color 0.2s ease,
-      color 0.2s ease;
   }
 
-  .page-description :global(a:hover) {
-    color: var(--text);
-    text-decoration-color: var(--text-muted);
+  @media (max-width: 280px) {
+    .page-description.cloud-sheet {
+      --puffs: 14px;
+
+      font-size: 0.85rem;
+      hyphens: auto;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .page-header {
+      --letter-unit: min(1.2px, 0.2vw, 1.32vw / var(--longest), 0.15svh);
+
+      align-items: center;
+      min-height: calc(100svh - 92px);
+    }
+
+    .page-header :global(.cloud-name) {
+      align-items: center;
+    }
+
+    .page-description {
+      text-align: center;
+    }
   }
 </style>

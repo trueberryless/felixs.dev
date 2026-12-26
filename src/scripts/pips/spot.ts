@@ -4,7 +4,7 @@ import type { Point } from "@/lib/dot-outline";
 // where nothing is.
 const ROOM = 28;
 const TAKEN =
-  "a, button, canvas, iframe, img, input, label, picture, svg, textarea, video, .story, [data-dot], [role='button']";
+  "a, button, canvas, iframe, img, input, label, picture, svg, textarea, video, .cloud-sheet, [data-dot], [role='button']";
 
 /** Whether there is room for a pip around a point on screen. */
 export function isFreeSpot({ x, y }: Point): boolean {

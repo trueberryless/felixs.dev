@@ -1,64 +1,42 @@
 ---
-import "../styles/global.css";
-import BaseHead, { type Props as HeadProps } from "@/layouts/BaseHead.astro";
-import Header from "@/layouts/Header.astro";
-import Sprites from "@/components/world/Sprites.astro";
-import Footer from "@/layouts/Footer.astro";
-import IslandLand from "@/components/world/IslandLand.astro";
-import type { Island } from "@/lib/world";
-import LiveVisitors from "@/components/utils/LiveVisitors.astro";
+import type { Props as HeadProps } from "@/layouts/BaseHead.astro";
+
+import Layout from "./Layout.astro";
 
 type Props = HeadProps;
-
-const { description, image, title } = Astro.props;
-
-// The same islands as on the landing page, with the same Pips.
-const ISLANDS: Record<string, Island> = {
-  blog: "writing",
-  books: "reading",
-  events: "meeting",
-  music: "listening",
-  projects: "building",
-  resume: "working",
-  uses: "using",
-};
-const island = ISLANDS[Astro.url.pathname.split("/")[1] ?? ""];
 ---
 
-<html lang="en">
-  <head>
-    <BaseHead description={description} image={image} title={title} />
-  </head>
-  <body>
-    <a class="skip-link button" href="#main">
-      Skip to content
-    </a>
-    <Sprites />
-    <Header />
-    <main id="main" tabindex="-1">
-      <div class="content-wrapper page-layout">
-        <slot />
-      </div>
-      {island && (
-        <div class="page-island">
-          <IslandLand island={island} />
-        </div>
-      )}
-    </main>
-    <Footer />
-    <LiveVisitors />
-  </body>
-</html>
+<Layout {...Astro.props}>
+  <slot name="header" />
+  <div class:list={["page", { "is-alone": !Astro.slots.has("header") }]}>
+    <div class="cloud-sheet page-sheet">
+      <slot />
+    </div>
+  </div>
+</Layout>
 
 <style>
-  .page-island {
-    width: min(100%, 1100px);
-    margin: 60px auto 0;
-    padding-top: 40px;
+  .page {
+    padding-inline: clamp(6px, 2vw, 28px);
   }
 
-  .page-layout {
-    padding-top: 24px;
-    padding-bottom: 80px;
+  .page.is-alone {
+    padding-top: 110px;
+  }
+
+  .page-sheet {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-block: 14px 10px;
+  }
+
+  @media (max-width: 280px) {
+    .page {
+      padding-inline: 2px;
+    }
+
+    .page-sheet {
+      --puffs: 8px;
+    }
   }
 </style>

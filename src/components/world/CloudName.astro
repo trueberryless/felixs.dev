@@ -52,7 +52,7 @@ const words = name.split(" ").map((word, wordIndex) =>
 
 <style>
   .cloud-name {
-    --unit: min(0.088vw, 1.5px);
+    --unit: var(--letter-unit, min(0.088vw, 1.5px));
 
     display: flex;
     flex-wrap: wrap;
@@ -87,7 +87,7 @@ const words = name.split(" ").map((word, wordIndex) =>
 
   @media (max-width: 760px) {
     .cloud-name {
-      --unit: min(0.152vw, 1.15px);
+      --unit: var(--letter-unit, min(0.152vw, 1.15px));
 
       flex-direction: column;
       align-items: center;

@@ -1,0 +1,52 @@
+---
+interface Props {
+  face?: "asleep" | "awake" | "happy";
+  hue: number;
+  /** Where to look, in the units of the drawing. */
+  look?: [number, number];
+  scale?: number;
+  x: number;
+  y: number;
+}
+
+const { face = "awake", hue, look = [0, 0], scale = 1, x, y } = Astro.props;
+const [dx, dy] = look;
+const EYES = {
+  asleep: `M${-12 + dx} ${-2 + dy}Q${-7.6 + dx} ${3 + dy} ${-3.4 + dx} ${-2 + dy}M${3.4 + dx} ${-2 + dy}Q${7.6 + dx} ${3 + dy} ${12 + dx} ${-2 + dy}`,
+  awake: `M${-7.6 + dx} ${-8 + dy}V${3 + dy}M${7.6 + dx} ${-8 + dy}V${3 + dy}`,
+  happy: `M${-12 + dx} ${0 + dy}Q${-7.6 + dx} ${-9 + dy} ${-3.4 + dx} ${0 + dy}M${3.4 + dx} ${0 + dy}Q${7.6 + dx} ${-9 + dy} ${12 + dx} ${0 + dy}`,
+};
+---
+
+{/* A Pip that plays a part in a scene. It stands on x and y. */}
+<g transform={`translate(${x} ${y}) scale(${scale})`} data-poke>
+  <slot name="behind" />
+  <path
+    d="M0-43C12.5-43 22-33.5 22-21C22-7 14.5 0 0 0C-14.5 0-22-7-22-21C-22-33.5-12.5-43 0-43Z"
+    fill={`oklch(0.75 0.135 ${hue})`}
+  ></path>
+  <g transform="translate(0 -21)">
+    <path
+      d={EYES[face]}
+      fill="none"
+      stroke="white"
+      stroke-linecap="round"
+      stroke-width={face === "awake" ? 5.6 : 3.6}
+    ></path>
+    <ellipse
+      cx="-14"
+      cy="6"
+      rx="3.4"
+      ry="2.1"
+      fill="oklch(0.72 0.17 10 / 0.55)"
+    ></ellipse>
+    <ellipse
+      cx="14"
+      cy="6"
+      rx="3.4"
+      ry="2.1"
+      fill="oklch(0.72 0.17 10 / 0.55)"
+    ></ellipse>
+  </g>
+  <slot />
+</g>

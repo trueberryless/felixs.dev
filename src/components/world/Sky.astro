@@ -1,0 +1,279 @@
+---
+import type { Island } from "@/lib/world";
+
+import Cloud from "./Cloud.astro";
+
+interface Props {
+  island: Island;
+}
+
+const { island } = Astro.props;
+
+// Each place has its own time of day, as hues from the top of the sky down.
+const HUES: Record<Island, number[]> = {
+  arrival: [245, 268, 300, 335, 25],
+  building: [215, 195, 175, 155, 110],
+  listening: [285, 310, 335, 355, 40],
+  meeting: [230, 215, 200, 90, 70],
+  reading: [350, 15, 40, 65, 90],
+  using: [255, 230, 205, 40, 25],
+  working: [235, 222, 210, 190, 150],
+  writing: [280, 295, 310, 340, 20],
+};
+const hues = HUES[island];
+/** How far the sun is from the top right corner, and how high up. */
+const SUNS: Record<Island, [right: string, top: string]> = {
+  arrival: ["-3vw", "-90px"],
+  building: ["-6vw", "17svh"],
+  listening: ["6vw", "9svh"],
+  meeting: ["-5vw", "-60px"],
+  reading: ["2vw", "6svh"],
+  using: ["33vw", "2svh"],
+  working: ["1vw", "4svh"],
+  writing: ["30vw", "8svh"],
+};
+const [right, top] = SUNS[island];
+const isNight = island === "listening";
+const STARS = [
+  [140, 120, 9],
+  [420, 60, 6],
+  [560, 210, 8],
+  [820, 90, 10],
+  [980, 230, 6],
+  [1210, 70, 7],
+  [1500, 260, 9],
+  [300, 290, 6],
+] as const;
+// Sheets of paper, each cut in a long wave and laid over the one above.
+const SHEETS = [
+  "M0 150C180 60 330 250 560 190S900 40 1200 160S1500 210 1600 130V1000H0Z",
+  "M0 330C210 420 360 260 620 340S980 480 1230 360S1480 300 1600 380V1000H0Z",
+  "M0 560C160 470 420 590 640 530S1010 440 1240 560S1500 600 1600 520V1000H0Z",
+  "M0 740C240 830 430 690 700 760S1100 830 1300 730S1520 700 1600 760V1000H0Z",
+];
+---
+
+<div class="sky" data-sky={island} aria-hidden="true">
+  <svg
+    class="sky-paper"
+    viewBox="0 0 1600 1000"
+    preserveAspectRatio="xMidYMid slice"
+  >
+    <rect width="1600" height="1000" fill={`oklch(0.83 0.085 ${hues[0]})`} />
+    {SHEETS.map((sheet, index) => (
+      <>
+        <path
+          d={sheet}
+          transform="translate(0 -13)"
+          fill={`oklch(${0.9 + index * 0.012} 0.055 ${hues[index + 1]})`}
+        />
+        <path
+          d={sheet}
+          fill={`oklch(${0.86 + index * 0.02} ${0.078 - index * 0.004} ${hues[index + 1]})`}
+        />
+      </>
+    ))}
+  </svg>
+  {isNight && (
+    <svg
+      class="sky-stars"
+      viewBox="0 0 1600 500"
+      preserveAspectRatio="xMidYMin slice"
+    >
+      {STARS.map(([x, y, size]) => (
+        <path
+          d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10Z"
+          transform={`translate(${x} ${y}) scale(${size / 5})`}
+          fill="oklch(0.985 0.04 95)"
+        />
+      ))}
+    </svg>
+  )}
+  <svg
+    class:list={["sky-sun", { "is-moon": isNight }]}
+    viewBox="-200 -200 400 400"
+    style={`right:${right};top:${top}`}
+  >
+    {isNight ? (
+      <>
+        <path
+          d="M36-104A108 108 0 1 0 104 44A92 92 0 0 1 36-104Z"
+          fill="oklch(0.965 0.06 95)"
+        />
+        <circle cx="-52" cy="22" r="12" fill="oklch(0.93 0.07 92)" />
+        <circle cx="-14" cy="62" r="8" fill="oklch(0.93 0.07 92)" />
+      </>
+    ) : (
+      <>
+        <g fill="oklch(0.97 0.05 95 / 0.5)">
+          {Array.from({ length: 12 }, (_, index) => (
+            <path
+              d="M-15-108Q-16-150 0-172Q16-150 15-108Q0-116-15-108Z"
+              transform={`rotate(${index * 30})`}
+            />
+          ))}
+        </g>
+        <circle r="98" fill="oklch(0.97 0.055 95)" />
+        <circle r="78" fill="oklch(0.985 0.035 95)" />
+      </>
+    )}
+  </svg>
+  <svg
+    class="sky-far"
+    viewBox="0 0 1600 500"
+    preserveAspectRatio="xMidYMax slice"
+  >
+    {[
+      { scale: 1, x: 210, y: 190 },
+      { scale: 0.62, x: 760, y: 120 },
+      { scale: 1.2, x: 1330, y: 260 },
+    ].map(({ scale, x, y }) => (
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <path
+          d="M-120 0Q-60-26 0-22T120 0Q112 26 70 30Q50 74 8 78Q-36 74-56 34Q-104 28-120 0Z"
+          fill="oklch(0.93 0.035 285)"
+        />
+        <path
+          d="M-120 0Q-60-26 0-22T120 0Q60 18 0 15T-120 0Z"
+          fill="oklch(0.92 0.06 160)"
+        />
+        <circle cx="-46" cy="-34" r="19" fill="oklch(0.93 0.05 160)" />
+        <path d="M18-18V-46L38-64L58-46V-16Z" fill="oklch(0.95 0.035 340)" />
+      </g>
+    ))}
+  </svg>
+  <div class="sky-drift is-slow">
+    <Cloud shape={2} style="left: 6%; top: 20%; width: 210px" />
+    <Cloud shape={0} style="left: 47%; top: 9%; width: 150px" />
+    <Cloud shape={1} style="left: 80%; top: 31%; width: 190px" />
+  </div>
+  <div class="sky-drift">
+    <Cloud shape={0} style="left: -4%; top: 56%; width: 300px" />
+    <Cloud shape={2} style="left: 86%; top: 66%; width: 330px" />
+  </div>
+</div>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    contain: strict;
+  }
+
+  .sky-paper {
+    position: absolute;
+    inset: 0 0 -4%;
+    width: 100%;
+    height: 118%;
+  }
+
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--grain);
+  }
+
+  .sky-sun {
+    position: absolute;
+    width: clamp(240px, 27vw, 420px);
+  }
+
+  .sky-stars {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 56%;
+  }
+
+  .sky-far {
+    position: absolute;
+    bottom: 14%;
+    left: 0;
+    width: 100%;
+    height: 52%;
+    opacity: 0.8;
+  }
+
+  .sky-drift {
+    position: absolute;
+    inset: 0;
+  }
+
+  .sky-drift :global(.cloud) {
+    --under: oklch(0.92 0.04 285);
+
+    position: absolute;
+  }
+
+  .sky-drift.is-slow {
+    opacity: 0.72;
+  }
+
+  @media (max-width: 700px) {
+    .sky-drift :global(.cloud) {
+      scale: 0.62;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sky-sun:not(.is-moon) {
+      animation: sky-turn 160s linear infinite;
+    }
+
+    .sky-drift {
+      animation: sky-drift 70s ease-in-out infinite alternate;
+    }
+
+    .sky-drift.is-slow {
+      animation-duration: 120s;
+      animation-direction: alternate-reverse;
+    }
+
+    /* Everything far away moves a little while scrolling, off the main
+       thread. */
+    @supports (animation-timeline: scroll()) {
+      .sky-paper {
+        animation: sky-paper linear both;
+        animation-timeline: scroll();
+      }
+
+      .sky-far {
+        animation: sky-far linear both;
+        animation-timeline: scroll();
+      }
+    }
+  }
+
+  @keyframes sky-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes sky-drift {
+    from {
+      transform: translateX(-60px);
+    }
+    to {
+      transform: translateX(90px);
+    }
+  }
+
+  @keyframes sky-paper {
+    to {
+      transform: translateY(-13%);
+    }
+  }
+
+  @keyframes sky-far {
+    from {
+      transform: translateY(8%);
+    }
+    to {
+      transform: translateY(-34%);
+    }
+  }
+</style>

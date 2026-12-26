@@ -1,7 +1,7 @@
-import { getGroundLevel } from "./land";
-import { type Kind, SLOTS, type Thing } from "./world";
+import { getHillLevel, getMeadowLevel } from "./land";
+import { KINDS, type Kind, SLOTS, type Thing } from "./world";
 
-/** How wide each kind is, as a share of its island's width in percent. */
+/** How wide each kind is, in the units of the land it stands on. */
 const SIZES: Record<Kind, number> = {
   bench: 6.4,
   blossom: 10,
@@ -21,24 +21,33 @@ const STAGE_SIZES = [0, 0.52, 0.76, 1];
 const SWAYING = new Set<Kind>(["blossom", "flowers", "hammock", "tree"]);
 /** The colours of the rainbow, as hues. */
 export const HUES = [18, 52, 88, 185, 235, 292, 345];
-/** How much lower the front row stands. */
-const FRONT = 0.075;
+
+/** Only the things of one row, which stand on different ground. */
+export function drawRow(things: Thing[], row: "back" | "front"): string {
+  return things
+    .filter(({ kind }) => KINDS[kind].row === row)
+    .map((thing) => drawThing(thing))
+    .join("");
+}
 
 /** The markup of a thing on its island, the same on the server and later. */
-export function drawThing({ kind, island, slot, stage }: Thing): string {
+function drawThing({ kind, island, slot, stage }: Thing): string {
   const { row, x } = SLOTS[slot] ?? { row: "front", x: 0.5 };
-  const level = getGroundLevel(island, x) + (row === "front" ? FRONT : 0.012);
+  const level =
+    row === "front"
+      ? getMeadowLevel(island, x) + 36
+      : getHillLevel(island, x) + 8;
   const size = SIZES[kind] * (STAGE_SIZES[stage] ?? 1);
   const hue = HUES[(slot * 3 + island.length) % HUES.length] ?? 0;
   const style = [
     `left:${(x * 100).toFixed(1)}%`,
-    `top:${(level * 100).toFixed(2)}%`,
+    `top:${level.toFixed(1)}px`,
     `--size:${size.toFixed(2)}`,
     `--tint:oklch(0.8 0.115 ${hue})`,
     `--delay:${-(slot * 0.7).toFixed(1)}s`,
   ].join(";");
   const extra = MOVING_PARTS[kind] ?? "";
-  return `<div class="thing" data-kind="${kind}" data-key="${slot}-${kind}-${stage}"${SWAYING.has(kind) ? " data-sways" : ""} style="${style}"><svg viewBox="${VIEWS[kind]}"><use href="#thing-${kind}"/></svg>${extra}</div>`;
+  return `<div class="thing" data-kind="${kind}" data-key="${slot}-${kind}-${stage}" data-slot="${slot % 2}"${SWAYING.has(kind) ? " data-sways" : ""} style="${style}"><svg viewBox="${VIEWS[kind]}"><use href="#thing-${kind}"/></svg>${extra}</div>`;
 }
 
 /** Parts that move on their own, as layers the browser can animate cheaply. */

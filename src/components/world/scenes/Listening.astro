@@ -1,0 +1,161 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+
+const SHELL = [18, 62, 98, 155, 222, 290];
+const BULBS = [280, 350, 420, 490, 560, 630, 700, 770, 840];
+---
+
+{/* Tonight: the Pips, live on their open air stage. */}
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+</Part>
+<Part box={[200, 60, 720, 500]}>
+  <path d="M236 520A324 380 0 0 1 884 520Z" fill="oklch(0.62 0.1 292)" />
+  {SHELL.map((hue, index) => (
+    <path
+      d={`M${242 + index * 27} 520A${318 - index * 27} ${374 - index * 30} 0 0 1 ${878 - index * 27} 520`}
+      fill="none"
+      stroke={`oklch(0.86 0.1 ${hue})`}
+      stroke-width="31"
+    />
+  ))}
+  <path d="M390 520A170 208 0 0 1 730 520Z" fill="oklch(0.52 0.11 290)" />
+  <circle cx="560" cy="400" r="66" fill="oklch(0.6 0.12 300)" />
+  <path d="M196 508H924L900 560H220Z" fill="oklch(0.7 0.08 50)" />
+  <rect
+    x="186"
+    y="496"
+    width="748"
+    height="20"
+    rx="10"
+    fill="oklch(0.83 0.08 62)"
+  />
+  <path
+    d="M300 524V552M420 524V552M560 524V552M700 524V552M820 524V552"
+    stroke="oklch(0.62 0.08 45)"
+    stroke-width="4"
+  />
+</Part>
+<Part box={[250, 66, 620, 90]}>
+  <path
+    d="M250 86Q560 190 870 86"
+    fill="none"
+    stroke="oklch(0.5 0.1 290)"
+    stroke-width="3"
+  />
+  {BULBS.map((x, index) => {
+    const share = (x - 250) / 620;
+    const y = 86 + 104 * 2 * share * (1 - share);
+    return (
+      <circle
+        cx={x}
+        cy={y + 12}
+        r="11"
+        fill={`oklch(0.92 0.1 ${SHELL[index % 6]})`}
+      />
+    );
+  })}
+</Part>
+{[
+  { delay: 0, x: 190 },
+  { delay: 0.25, x: 846 },
+].map(({ delay, x }) => (
+  <Part box={[x, 340, 94, 160]} moves="pump" delay={delay}>
+    <rect
+      x={x}
+      y="340"
+      width="94"
+      height="160"
+      rx="16"
+      fill="oklch(0.42 0.09 292)"
+    />
+    <circle cx={x + 47} cy="384" r="22" fill="oklch(0.62 0.1 292)" />
+    <circle cx={x + 47} cy="384" r="9" fill="oklch(0.86 0.1 350)" />
+    <circle cx={x + 47} cy="446" r="34" fill="oklch(0.62 0.1 292)" />
+    <circle cx={x + 47} cy="446" r="15" fill="oklch(0.86 0.1 222)" />
+  </Part>
+))}
+<Part box={[486, 330, 150, 100]} moves="bob">
+  <Actor x={560} y={428} hue={52} scale={1.7} face="happy" />
+</Part>
+<Part box={[460, 376, 200, 124]}>
+  <path
+    d="M478 392L496 494M642 392L624 494"
+    stroke="oklch(0.9 0.02 280)"
+    stroke-width="5"
+  />
+  <ellipse
+    cx="478"
+    cy="390"
+    rx="36"
+    ry="7"
+    fill="oklch(0.9 0.11 92)"
+    transform="rotate(-10 478 390)"
+  />
+  <ellipse
+    cx="642"
+    cy="390"
+    rx="36"
+    ry="7"
+    fill="oklch(0.9 0.11 92)"
+    transform="rotate(10 642 390)"
+  />
+  <circle cx="560" cy="456" r="42" fill="oklch(0.75 0.14 350)" />
+  <circle cx="560" cy="456" r="33" fill="oklch(0.985 0.015 90)" />
+  <path
+    d="M560 446C548 432 530 450 560 470C590 450 572 432 560 446Z"
+    fill="oklch(0.77 0.14 10)"
+  />
+</Part>
+<Part box={[320, 370, 120, 130]} moves="bob" delay={0.5}>
+  <Actor x={378} y={498} hue={185} scale={1.75} face="happy" />
+  <g transform="translate(4 16) rotate(-20 376 470)">
+    <path
+      d="M376 464H456"
+      stroke="oklch(0.6 0.08 45)"
+      stroke-linecap="round"
+      stroke-width="10"
+    />
+    <path
+      d="M340 446Q356 440 366 452Q376 442 390 450Q402 464 390 480Q376 488 366 476Q354 488 340 482Q328 464 340 446Z"
+      fill="oklch(0.78 0.14 30)"
+    />
+    <circle cx="364" cy="464" r="8" fill="oklch(0.45 0.07 40)" />
+  </g>
+</Part>
+<Part box={[680, 360, 150, 140]} moves="bob" delay={0.8}>
+  <Actor x={742} y={498} hue={345} scale={1.75} look={[-4, 0]} />
+  <path
+    d="M694 498V446"
+    stroke="oklch(0.9 0.02 280)"
+    stroke-linecap="round"
+    stroke-width="5"
+  />
+  <rect
+    x="684"
+    y="424"
+    width="20"
+    height="28"
+    rx="10"
+    fill="oklch(0.42 0.09 292)"
+  />
+</Part>
+{[
+  { delay: 0, hue: 18, x: 330 },
+  { delay: 1.1, hue: 155, x: 610 },
+  { delay: 2.2, hue: 222, x: 800 },
+  { delay: 2.8, hue: 92, x: 480 },
+].map(({ delay, hue, x }) => (
+  <Part box={[x, 230, 60, 90]} moves="steam" delay={delay}>
+    <g fill={`oklch(0.9 0.11 ${hue})`} stroke={`oklch(0.9 0.11 ${hue})`}>
+      <ellipse cx={x + 16} cy="306" rx="12" ry="9" />
+      <ellipse cx={x + 46} cy="296" rx="12" ry="9" />
+      <path
+        d={`M${x + 26} 306V256L${x + 56} 246V296`}
+        fill="none"
+        stroke-width="6"
+      />
+    </g>
+  </Part>
+))}

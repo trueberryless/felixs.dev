@@ -40,8 +40,6 @@ const GRAVITY = 1900;
 const BOUNCE = 0.42;
 const EYE_SPEED = 16;
 
-let count = 0;
-
 export interface NewPip extends Point {
   born: number;
   /** How far down the slope it stands, in pixels. */
@@ -70,6 +68,8 @@ export class Pip {
   readonly grown: number;
   ground: Ground;
   readonly depth: number;
+  /** Whether it stands for someone who is visiting right now. */
+  isGuest = false;
   isHeld = false;
   isAsleep = false;
   worldId: string | undefined;
@@ -98,7 +98,7 @@ export class Pip {
 
   constructor({ born, depth, ground, grown, hue, worldId, x, y }: NewPip) {
     this.born = born;
-    this.depth = depth ?? 8 + Math.random() * 30;
+    this.depth = depth ?? 20 + Math.random() * 34;
     this.ground = ground;
     this.grown = grown;
     this.worldId = worldId;
@@ -207,7 +207,7 @@ export class Pip {
   }
 
   hop(speed = 260) {
-    if (this.#lift > 0 || this.isHeld) return;
+    if (this.#lift > 0 || (this.isHeld && !this.isGuest)) return;
     this.#liftSpeed = speed;
     this.wobble(-4);
   }
@@ -270,7 +270,7 @@ export class Pip {
     this.#paint();
     return (
       isLooking ||
-      this.isBusy ||
+      (this.isBusy && !this.isGuest) ||
       this.isMoving ||
       this.#lift > 0 ||
       now < this.#moodUntil ||
@@ -392,18 +392,14 @@ export class Pip {
   }
 
   #build() {
-    const mask = `pip-eyes-${count++}`;
     this.element.className = "pip";
     this.element.innerHTML = `
       <div class="pip-breath" style="animation-delay: ${-Math.random() * 3}s">
         <svg width="1" height="1">
-          <mask id="${mask}" maskUnits="userSpaceOnUse" x="-30" y="-30" width="60" height="60">
-            <rect x="-30" y="-30" width="60" height="60" fill="#fff" />
-            <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><path /><path /></g>
-          </mask>
           <g data-figure>
             <g class="pip-wings"><path d="M-17-4C-34-22-46-16-41-4C-48 0-40 10-19 6Z" /><path d="M17-4C34-22 46-16 41-4C48 0 40 10 19 6Z" /></g>
-            <path class="pip-body" d="${BODY}" mask="url(#${mask})" data-dot="rest" />
+            <path class="pip-body" d="${BODY}" data-dot="rest" />
+            <g class="pip-eyes"><path /><path /></g>
             <g class="pip-cheeks"><ellipse cx="-14" cy="6" rx="3.4" ry="2.2" /><ellipse cx="14" cy="6" rx="3.4" ry="2.2" /></g>
             <g class="pip-outfit"></g>
             <ellipse class="pip-halo" cx="0" cy="-33" rx="12" ry="3.6" />
@@ -411,7 +407,7 @@ export class Pip {
         </svg>
       </div>`;
     const [left, right] =
-      this.element.querySelectorAll<SVGPathElement>("mask path");
+      this.element.querySelectorAll<SVGPathElement>(".pip-eyes path");
     const figure = this.element.querySelector<SVGGElement>("[data-figure]");
     const outfit = this.element.querySelector<SVGGElement>(".pip-outfit");
     if (!left || !right || !figure || !outfit) return;

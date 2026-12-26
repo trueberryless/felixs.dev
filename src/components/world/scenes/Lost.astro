@@ -1,0 +1,63 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+---
+
+{/* Someone took a wrong turn and ended up on the moon. */}
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+</Part>
+<Part box={[420, 40, 400, 400]} moves="float">
+  <path
+    d="M700 64A190 190 0 1 0 806 300A156 156 0 0 1 700 64Z"
+    fill="oklch(0.95 0.075 95)"
+  />
+  <g fill="oklch(0.9 0.085 90)">
+    <circle cx="520" cy="200" r="18" />
+    <circle cx="566" cy="318" r="26" />
+    <circle cx="566" cy="140" r="10" />
+  </g>
+  <Actor x={672} y={378} hue={235} scale={2.1} face="asleep">
+    <path
+      d="M-19-35Q-8-60 22-56Q34-48 32-30Q24-42 18-36Q0-46-19-35Z"
+      fill="oklch(0.8 0.12 345)"
+    />
+    <circle cx="32" cy="-28" r="6" fill="white" />
+  </Actor>
+</Part>
+<Part box={[720, 80, 70, 220]} moves="swing">
+  <path d="M754 60V214" stroke="white" stroke-width="3" />
+  <path
+    d="M754 208L765 232L791 235L772 253L777 279L754 266L731 279L736 253L717 235L743 232Z"
+    fill="oklch(0.9 0.12 92)"
+    stroke="oklch(0.9 0.12 92)"
+    stroke-linejoin="round"
+    stroke-width="8"
+  />
+</Part>
+<Part box={[250, 390, 130, 170]}>
+  <path
+    d="M314 556V430"
+    stroke="oklch(0.64 0.08 50)"
+    stroke-linecap="round"
+    stroke-width="13"
+  />
+  <path
+    d="M262 402H354L382 428L354 454H262Q252 454 252 444V412Q252 402 262 402Z"
+    fill="oklch(0.8 0.085 60)"
+  />
+  <text
+    x="312"
+    y="443"
+    text-anchor="middle"
+    font-family="var(--font-family-heading)"
+    font-size="40"
+    font-weight="600"
+    fill="white"
+  >
+    ?
+  </text>
+</Part>
+<Part box={[400, 470, 90, 90]} moves="hop">
+  <Actor x={444} y={556} hue={18} scale={1.55} look={[4, -5]} />
+</Part>

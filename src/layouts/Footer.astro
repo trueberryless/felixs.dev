@@ -32,20 +32,6 @@ const socialLinks = [
 ---
 
 <footer>
-  <svg
-    class="footer-puffs"
-    viewBox="0 0 1440 130"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    {Array.from({ length: 14 }, (_, index) => (
-      <circle
-        cx={index * 112 - 10}
-        cy={104 - ((index * 37) % 34)}
-        r={78 + ((index * 23) % 30)}
-      />
-    ))}
-  </svg>
   <div class="footer-container">
     <nav aria-label="Footer Navigation">
       <ul class="nav-groups">
@@ -122,9 +108,9 @@ const socialLinks = [
   footer {
     width: 100%;
     position: relative;
-    margin-top: 90px;
+    z-index: 4;
     padding: 40px 64px 56px;
-    background: var(--card-bg);
+    background: white;
   }
 
   @media (max-width: 768px) {
@@ -143,13 +129,13 @@ const socialLinks = [
     margin: 0 auto;
   }
 
-  .footer-puffs {
+  footer::before {
+    content: "";
     position: absolute;
-    left: 0;
-    bottom: calc(100% - 2px);
-    width: 100%;
-    height: 90px;
-    fill: var(--card-bg);
+    inset: auto 0 calc(100% - 1px);
+    border-top: 54px solid transparent;
+    border-image: url("../assets/world/cloud.svg") 60 / 1 / 0 round;
+    pointer-events: none;
   }
 
   .nav-groups {

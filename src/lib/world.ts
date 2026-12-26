@@ -17,16 +17,16 @@ const BOAT_HELPERS = 3;
 /** Neighbouring islands with this many visitors each get a bridge. */
 const BRIDGE_HELPERS = 2;
 
+// In the order of the site's navigation, so neighbours are neighbours there.
 export const ISLANDS = [
   "arrival",
   "writing",
-  "building",
   "reading",
   "listening",
+  "meeting",
+  "building",
   "using",
   "working",
-  "meeting",
-  "social",
 ] as const;
 export type Island = (typeof ISLANDS)[number];
 
@@ -40,20 +40,20 @@ export interface Slot {
 
 /** The spots of an island. Neighbouring rows stand in each other's gaps. */
 export const SLOTS: readonly Slot[] = [
-  ...[0.1, 0.25, 0.4, 0.58, 0.74, 0.89].map((x) => ({
+  ...[0.045, 0.145, 0.245, 0.345].map((x) => ({
     row: "back" as const,
     x,
   })),
-  ...[0.05, 0.175, 0.325, 0.49, 0.66, 0.815, 0.95].map((x) => ({
+  ...[0.04, 0.17, 0.31, 0.46, 0.6, 0.76, 0.93].map((x) => ({
     row: "front" as const,
     x,
   })),
 ];
 
 /** How many spots of a row may be taken, so there is always some air. */
-const ROOM: Record<Row, number> = { back: 4, front: 5 };
+const ROOM: Record<Row, number> = { back: 3, front: 5 };
 /** How many stand there anyway, so an island is never bare. */
-const NATURAL: Record<Row, number> = { back: 3, front: 4 };
+const NATURAL: Record<Row, number> = { back: 2, front: 4 };
 
 interface KindRule {
   /**

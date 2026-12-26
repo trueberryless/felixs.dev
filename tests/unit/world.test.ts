@@ -66,13 +66,13 @@ describe("nudgeWorld", () => {
     const { things } = play([{ island: "reading", type: "plant", x: 0.5 }]);
 
     expect(things).toHaveLength(1);
-    expect(SLOTS[things[0]!.slot]).toEqual({ row: "front", x: 0.49 });
+    expect(SLOTS[things[0]!.slot]).toEqual({ row: "front", x: 0.46 });
     expect(things[0]!.stage).toBe(1);
   });
 
   test("builds something when neighbours move in", () => {
-    const one = play([{ island: "social", type: "move-in", x: 0.2 }]);
-    const two = play([{ island: "social", type: "move-in", x: 0.8 }], one);
+    const one = play([{ island: "using", type: "move-in", x: 0.2 }]);
+    const two = play([{ island: "using", type: "move-in", x: 0.8 }], one);
 
     expect(one.things).toHaveLength(0);
     expect(two.things).toHaveLength(1);
@@ -152,7 +152,7 @@ describe("getScenery", () => {
     const empty = createWorld();
 
     for (const island of ISLANDS) {
-      expect(getScenery(empty, island)).toHaveLength(7);
+      expect(getScenery(empty, island)).toHaveLength(6);
       expect(getScenery(empty, island)).toEqual(getScenery(empty, island));
     }
   });
@@ -179,17 +179,17 @@ describe("isTooEager", () => {
 
 describe("parseNudge", () => {
   test("only accepts what the world knows", () => {
-    expect(parseNudge({ island: "social", type: "plant", x: 0.5 })).toEqual({
-      island: "social",
+    expect(parseNudge({ island: "using", type: "plant", x: 0.5 })).toEqual({
+      island: "using",
       type: "plant",
       x: 0.5,
     });
     expect(parseNudge({ island: "mars", type: "shine" })).toBeUndefined();
     expect(
-      parseNudge({ island: "social", type: "plant", x: 7 })
+      parseNudge({ island: "using", type: "plant", x: 7 })
     ).toBeUndefined();
     expect(
-      parseNudge({ island: "social", type: "<script>", x: 0.5 })
+      parseNudge({ island: "using", type: "<script>", x: 0.5 })
     ).toBeUndefined();
     expect(parseNudge(null)).toBeUndefined();
   });

@@ -1,0 +1,40 @@
+---
+interface Props {
+  /** Left, top, width and height in the scene, which is 1000 by 600. */
+  box: [number, number, number, number];
+  class?: string;
+  /** Seconds to start into the movement. */
+  delay?: number;
+  moves?:
+    | "bob"
+    | "climb"
+    | "drift"
+    | "flap"
+    | "float"
+    | "hop"
+    | "pump"
+    | "spin"
+    | "steam"
+    | "sway"
+    | "swing"
+    | "type";
+  style?: string;
+}
+
+const {
+  box: [x, y, width, height],
+  class: className,
+  delay = 0,
+  moves,
+  style = "",
+} = Astro.props;
+---
+
+{/* A layer of a scene that moves as a whole, so only the compositor works. */}
+<svg
+  class:list={["part", moves && `is-${moves}`, className]}
+  viewBox={`${x} ${y} ${width} ${height}`}
+  style={`left:${x / 10}%;top:${y / 6}%;width:${width / 10}%;animation-delay:${-delay}s;${style}`}
+>
+  <slot />
+</svg>

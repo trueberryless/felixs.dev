@@ -1,45 +1,35 @@
 ---
+import Actor from "./Actor.astro";
 import Cloud from "./Cloud.astro";
 import CloudName from "./CloudName.astro";
-import IslandLand from "./IslandLand.astro";
-
-const BANDS = [18, 62, 98, 155, 222, 290];
-const clouds = [
-  { hue: 350, left: -3, shape: 0, speed: 46, top: 40, width: 13 },
-  { hue: 60, left: 90, shape: 2, speed: 58, top: 36, width: 14 },
-  { hue: 300, left: 66, shape: 1, speed: 40, top: 56, width: 8 },
-  { hue: 220, left: 22, shape: 1, speed: 52, top: 52, width: 9 },
-  // The rainbow ends in clouds.
-  { hue: 20, left: -1, shape: 2, speed: 70, top: 78, width: 23 },
-  { hue: 290, left: 80, shape: 0, speed: 64, top: 77, width: 24 },
-] as const;
 ---
 
 <section class="heaven" id="hero-section">
-  <svg class="heaven-rainbow" viewBox="0 0 1200 620" aria-hidden="true">
-    {BANDS.map((hue, index) => (
-      <path
-        d={`M${60 + index * 27} 620A${540 - index * 27} ${560 - index * 27} 0 0 1 ${1140 - index * 27} 620`}
-        style={`--i: ${index}; stroke: oklch(0.9 0.085 ${hue})`}
-        pathLength="1"
-      />
-    ))}
-  </svg>
-  <div class="heaven-clouds" aria-hidden="true">
-    {clouds.map(({ hue, left, shape, speed, top, width }) => (
-      <Cloud
-        class="heaven-cloud"
-        shape={shape}
-        style={`left: ${left}%; top: ${top}%; width: max(${width}%, 90px); --speed: ${speed}s; --under: oklch(0.89 0.055 ${hue})`}
-      />
-    ))}
-  </div>
-  <div class="heaven-title">
-    <CloudName name="Felix Schneider" />
+  <Cloud class="heaven-cloud is-left" shape={1} />
+  <Cloud class="heaven-cloud is-right" shape={0} />
+  <CloudName name="Felix Schneider" />
+  <div class="banner">
+    <svg
+      class="banner-pip is-first"
+      viewBox="-52 -62 104 72"
+      aria-hidden="true"
+    >
+      <g class="banner-wings">
+        <path d="M-17-25C-34-43-46-37-41-25C-48-21-40-11-19-15Z" />
+        <path d="M17-25C34-43 46-37 41-25C48-21 40-11 19-15Z" />
+      </g>
+      <Actor x={0} y={0} hue={235} face="happy" />
+      <ellipse class="banner-halo" cy="-54" rx="12" ry="3.6" />
+    </svg>
     <p>I build open source, and little worlds like this one.</p>
-  </div>
-  <div class="heaven-island">
-    <IslandLand island="arrival" />
+    <svg class="banner-pip is-last" viewBox="-52 -62 104 72" aria-hidden="true">
+      <g class="banner-wings">
+        <path d="M-17-25C-34-43-46-37-41-25C-48-21-40-11-19-15Z" />
+        <path d="M17-25C34-43 46-37 41-25C48-21 40-11 19-15Z" />
+      </g>
+      <Actor x={0} y={0} hue={345} look={[-3, 2]} />
+      <ellipse class="banner-halo" cy="-54" rx="12" ry="3.6" />
+    </svg>
   </div>
 </section>
 
@@ -48,97 +38,136 @@ const clouds = [
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: max(100svh, 640px);
-    padding-top: clamp(110px, 17svh, 190px);
+    align-items: center;
+    min-height: calc(100svh - 134px);
+    padding-top: clamp(92px, 13svh, 170px);
     overflow-x: clip;
   }
 
-  .heaven-rainbow {
+  .heaven :global(.heaven-cloud) {
     position: absolute;
-    left: 50%;
-    bottom: 13%;
-    width: max(100%, 900px);
-    max-width: 1500px;
-    translate: -50% 0;
-    pointer-events: none;
+    width: clamp(90px, 13vw, 200px);
   }
 
-  .heaven-rainbow path {
-    fill: none;
-    stroke-width: 28;
+  .heaven :global(.heaven-cloud.is-left) {
+    top: 46%;
+    left: 4%;
   }
 
-  .heaven-clouds {
-    position: absolute;
-    inset: 0;
+  .heaven :global(.heaven-cloud.is-right) {
+    top: 38%;
+    right: -3%;
   }
 
-  .heaven-clouds :global(.heaven-cloud) {
-    position: absolute;
-  }
-
-  .heaven-title {
+  /* Two Pips carry what there is to say through the sky. */
+  .banner {
     position: relative;
-    z-index: 2;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    margin-top: clamp(4px, 1.4svh, 18px);
+    padding-inline: 12px;
   }
 
-  .heaven-title p {
-    margin: clamp(6px, 1.4svh, 18px) auto 0;
-    padding-inline: 24px;
+  .banner p {
+    position: relative;
+    padding: 10px 34px 12px;
+    border-radius: 14px 14px 18px 18px / 10px 10px 26px 26px;
+    background: oklch(0.86 0.1 350);
+    box-shadow:
+      inset 0 5px 0 oklch(0.92 0.07 350),
+      inset 0 -5px 0 oklch(0.8 0.115 350);
     color: var(--text);
     font-family: var(--font-family-heading);
-    font-size: clamp(1.15rem, 2.2vw, 1.6rem);
-    font-weight: 500;
+    font-size: clamp(1.05rem, 1.75vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
     text-wrap: balance;
   }
 
-  .heaven-island {
+  .banner-pip {
     position: relative;
-    width: min(100%, 1240px);
-    margin: 0 auto -30px;
+    z-index: 1;
+    flex: none;
+    width: clamp(74px, 8vw, 104px);
+    overflow: visible;
+  }
+
+  .banner-pip.is-first {
+    margin-right: -26px;
+  }
+
+  .banner-pip.is-last {
+    margin-left: -26px;
+  }
+
+  .banner-wings {
+    fill: white;
+    stroke: oklch(0.86 0.05 285);
+    stroke-width: 1.6;
+  }
+
+  .banner-halo {
+    fill: none;
+    stroke: oklch(0.9 0.12 92);
+    stroke-width: 3.2;
+  }
+
+  @media (max-width: 760px) {
+    .heaven {
+      min-height: calc(100svh - 92px);
+    }
+
+    .banner p {
+      max-width: 250px;
+    }
+  }
+
+  @media (max-width: 300px) {
+    .banner-pip {
+      display: none;
+    }
+
+    .banner p {
+      padding-inline: 10px;
+      font-size: 0.9rem;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .heaven-rainbow path {
-      stroke-dasharray: 1;
-      animation: heaven-draw 1.7s cubic-bezier(0.4, 0, 0.1, 1) backwards;
-      animation-delay: calc(0.5s + var(--i) * 80ms);
+    .banner {
+      animation: banner-arrive 1.8s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1)
+        backwards;
     }
 
-    .heaven-clouds :global(.heaven-cloud) {
-      animation: heaven-drift var(--speed) ease-in-out infinite alternate;
+    .banner p,
+    .banner-pip {
+      animation: banner-float 2.6s ease-in-out infinite alternate;
     }
 
-    .heaven-title p {
-      animation: heaven-rise 0.9s 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    .banner-pip.is-last {
+      animation-delay: -1.1s;
     }
 
-    .heaven-island {
-      animation: heaven-rise 1.3s 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    .banner p {
+      animation-duration: 3.4s;
+      animation-delay: -0.6s;
     }
   }
 
-  @keyframes heaven-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-  }
-
-  @keyframes heaven-drift {
-    from {
-      transform: translateX(-34px);
-    }
-    to {
-      transform: translateX(44px);
-    }
-  }
-
-  @keyframes heaven-rise {
+  @keyframes banner-arrive {
     from {
       opacity: 0;
-      transform: translateY(46px);
+      transform: translateX(-46vw) rotate(-3deg);
+    }
+  }
+
+  @keyframes banner-float {
+    from {
+      transform: translateY(-4px);
+    }
+    to {
+      transform: translateY(5px);
     }
   }
 </style>

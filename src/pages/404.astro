@@ -1,72 +1,50 @@
 ---
-import Cloud from "@/components/world/Cloud.astro";
 import CloudName from "@/components/world/CloudName.astro";
-import IslandLand from "@/components/world/IslandLand.astro";
-import LayoutMinimal from "@/layouts/LayoutMinimal.astro";
+import Layout from "@/layouts/Layout.astro";
 ---
 
-<LayoutMinimal title="404 - Page Not Found">
+<Layout title="404 - Page Not Found" isLost>
   <section class="lost">
-    <Cloud class="lost-cloud is-left" shape={0} />
-    <Cloud class="lost-cloud is-right" shape={2} />
-    <div class="lost-text">
-      <CloudName name="404" />
-      <p>This page floated away.</p>
-      <a href="/" class="back-link button">
-        Return to Home
-      </a>
-    </div>
-    <div class="lost-island">
-      <IslandLand island="arrival" />
-    </div>
+    <CloudName name="404" />
+    <p class="cloud-sheet is-small">This page floated away.</p>
+    <a href="/" class="back-link button">
+      Return to Home
+    </a>
   </section>
-</LayoutMinimal>
+</Layout>
 
 <style>
   .lost {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 40px;
-    min-height: max(calc(100svh - 100px), 620px);
-    overflow: clip;
-  }
+    --letter-unit: min(2.6px, 0.2vw, 0.3svh);
 
-  .lost-text {
-    position: relative;
-    z-index: 2;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 18px;
-    padding-inline: 20px;
-    text-align: center;
+    width: min(100%, 1500px);
+    margin: 0 auto;
+    padding: clamp(100px, 18svh, 190px) clamp(8px, 6vw, 100px) 0;
   }
 
-  .lost-text p {
+  .lost p {
     font-family: var(--font-family-heading);
-    font-size: clamp(1.2rem, 3vw, 1.7rem);
+    font-size: 1.25rem;
     font-weight: 500;
   }
 
-  .lost-island {
-    width: min(100%, 1040px);
-    margin: 0 auto;
+  .lost .button {
+    margin-left: 24px;
   }
 
-  .lost :global(.lost-cloud) {
-    position: absolute;
-    width: clamp(110px, 17vw, 230px);
-  }
+  @media (max-width: 760px) {
+    .lost {
+      --letter-unit: 0.29vw;
 
-  .lost :global(.lost-cloud.is-left) {
-    top: 26%;
-    left: 5%;
-  }
+      align-items: center;
+    }
 
-  .lost :global(.lost-cloud.is-right) {
-    top: 12%;
-    right: 6%;
+    .lost .button {
+      margin-left: 0;
+    }
   }
 </style>

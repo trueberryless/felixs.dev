@@ -11,20 +11,7 @@ const { href, kicker, linkText } = Astro.props;
 const isExternal = href ? /^https?:\/\//.test(href) : false;
 ---
 
-<div class="story-frame">
-  <svg class="story-puffs" viewBox="0 0 1000 150" aria-hidden="true">
-    {[
-      [150, 118, 74],
-      [262, 92, 88],
-      [392, 74, 72],
-      [508, 100, 84],
-      [640, 86, 78],
-      [758, 108, 88],
-      [872, 128, 66],
-    ].map(([x, y, r]) => (
-      <circle cx={x} cy={y} r={r} />
-    ))}
-  </svg>
+<div class="story-frame cloud-sheet">
   <section class="story">
     <div class="story-copy">
       <span class="story-kicker">{kicker}</span>
@@ -48,40 +35,23 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
 </div>
 
 <style>
+  .story-frame {
+    container-type: inline-size;
+    height: 100%;
+  }
+
   .story {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 28px clamp(28px, 5vw, 64px);
-    padding: clamp(28px, 5vw, 56px) clamp(22px, 4.6vw, 60px)
-      clamp(36px, 5.5vw, 64px);
-    border-radius: clamp(34px, 6vw, 72px);
-    background: var(--card-bg);
-    box-shadow: var(--cloud-shadow);
+    gap: 26px clamp(28px, 6cqw, 72px);
+    padding: 8px 10px;
   }
 
-  /* Puffs along the top edge turn the card into a cloud. */
-  .story-frame {
-    position: relative;
-    padding-top: 7.5%;
-  }
-
-  .story-puffs {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    overflow: visible;
-    fill: var(--card-bg);
-  }
-
-  .story {
-    position: relative;
-  }
-
-  @media (min-width: 720px) {
+  @container (min-width: 640px) {
     .story {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      padding: 18px 26px;
     }
   }
 
@@ -104,7 +74,7 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
 
   .story-title {
     color: var(--text);
-    font-size: clamp(1.7rem, 4vw, 2.7rem);
+    font-size: clamp(1.7rem, 6cqw, 2.6rem);
     font-weight: 600;
     line-height: 1.12;
     text-wrap: balance;
@@ -134,10 +104,10 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
     min-width: 0;
   }
 
-  @media (max-width: 719px) {
+  @container (max-width: 639px) {
     .story-visual {
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
       margin-inline: auto;
     }
   }

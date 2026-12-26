@@ -1,0 +1,238 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+
+interface Commit {
+  hue: number;
+  x: number;
+  y: number;
+}
+
+// A tree that grows like a repository: branches leave the trunk and one of
+// them comes back.
+const BRANCHES = [
+  { d: "M300 556V120", hue: 292 },
+  { d: "M300 470C300 420 180 430 180 370V250", hue: 18 },
+  {
+    d: "M300 410C300 360 420 370 420 310V230C420 180 300 200 300 150",
+    hue: 185,
+  },
+  { d: "M180 330C180 290 100 300 100 250V200", hue: 88 },
+];
+const COMMITS: Commit[] = [
+  { hue: 292, x: 300, y: 470 },
+  { hue: 292, x: 300, y: 410 },
+  { hue: 292, x: 300, y: 330 },
+  { hue: 292, x: 300, y: 250 },
+  { hue: 292, x: 300, y: 150 },
+  { hue: 18, x: 180, y: 330 },
+  { hue: 18, x: 180, y: 250 },
+  { hue: 185, x: 420, y: 310 },
+  { hue: 185, x: 420, y: 240 },
+  { hue: 88, x: 100, y: 200 },
+];
+const DESKS = [
+  { delay: 0, face: "awake", hue: 235, x: 520 },
+  { delay: 0.4, face: "happy", hue: 345, x: 690 },
+] as const;
+const BLOCKS = [
+  [780, 508, 18],
+  [832, 508, 88],
+  [884, 508, 185],
+  [806, 456, 235],
+  [858, 456, 292],
+] as const;
+---
+
+{/* The workshop: a tree of commits, Pips at their laptops and a crane that
+    brings the next piece. */}
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+  <ellipse cx="300" cy="556" rx="90" ry="10" fill="oklch(0.5 0.08 190 / 0.2)" />
+</Part>
+<Part box={[60, 80, 400, 480]} moves="sway">
+  <g fill="none" stroke-linecap="round" stroke-width="17">
+    {BRANCHES.toReversed().map(({ d, hue }) => (
+      <path d={d} stroke={`oklch(0.8 0.115 ${hue})`} />
+    ))}
+  </g>
+  {COMMITS.map(({ hue, x, y }) => (
+    <>
+      <circle cx={x} cy={y} r="19" fill="white" />
+      <circle cx={x} cy={y} r="11" fill={`oklch(0.76 0.14 ${hue})`} />
+    </>
+  ))}
+  <g fill="oklch(0.84 0.115 150)">
+    <path d="M308 114Q344 74 376 104Q352 138 308 114Z" />
+    <path d="M292 112Q262 62 224 92Q246 130 292 112Z" />
+    <path d="M174 226Q140 190 118 218Q140 246 174 226Z" />
+    <path d="M428 214Q462 184 484 214Q460 240 428 214Z" />
+    <path d="M106 176Q132 140 160 162Q142 194 106 176Z" />
+  </g>
+  <path
+    d="M300 104C274 74 238 110 300 146C362 110 326 74 300 104Z"
+    fill="oklch(0.78 0.145 10)"
+  />
+  <Actor x={180} y={234} hue={52} scale={1.15} look={[4, 2]} />
+</Part>
+<Part box={[600, 20, 380, 540]}>
+  <g
+    fill="none"
+    stroke="oklch(0.86 0.125 85)"
+    stroke-linejoin="round"
+    stroke-width="10"
+  >
+    <path d="M930 556V70M964 556V70M930 70H964M600 84H980M600 84L640 60H930" />
+    <path
+      d="M930 120L964 170L930 220L964 270L930 320L964 370L930 420L964 470L930 520"
+      stroke-width="6"
+    />
+    <path
+      d="M640 60L670 84L700 60L730 84L760 60L790 84L820 60L850 84L880 60L910 84"
+      stroke-width="5"
+    />
+  </g>
+  <rect
+    x="916"
+    y="92"
+    width="62"
+    height="58"
+    rx="14"
+    fill="oklch(0.8 0.13 40)"
+  />
+  <rect
+    x="924"
+    y="100"
+    width="46"
+    height="34"
+    rx="9"
+    fill="oklch(0.94 0.04 220)"
+  />
+  <Actor x={947} y={136} hue={185} scale={0.72} look={[-4, 3]} />
+</Part>
+<Part box={[620, 84, 110, 210]} moves="swing">
+  <path
+    d="M675 84V190M675 190L640 214M675 190L710 214"
+    stroke="oklch(0.55 0.05 290)"
+    stroke-width="4"
+  />
+  <rect
+    x="632"
+    y="212"
+    width="86"
+    height="76"
+    rx="16"
+    fill="oklch(0.83 0.12 345)"
+  />
+  <rect
+    x="632"
+    y="212"
+    width="86"
+    height="16"
+    rx="8"
+    fill="oklch(0.92 0.07 345)"
+  />
+  <path
+    d="M675 250C663 236 645 254 675 274C705 254 687 236 675 250Z"
+    fill="white"
+  />
+</Part>
+<Part box={[776, 450, 164, 110]}>
+  {BLOCKS.map(([x, y, hue]) => (
+    <>
+      <rect
+        x={x}
+        y={y}
+        width="50"
+        height="50"
+        rx="11"
+        fill={`oklch(0.82 0.12 ${hue})`}
+      />
+      <rect
+        x={x}
+        y={y}
+        width="50"
+        height="11"
+        rx="5.5"
+        fill={`oklch(0.92 0.07 ${hue})`}
+      />
+    </>
+  ))}
+</Part>
+<Part box={[800, 372, 90, 86]} moves="hop" delay={1.2}>
+  <Actor x={846} y={456} hue={88} scale={1.4} look={[-4, -4]} />
+</Part>
+{DESKS.map(({ delay, face, hue, x }) => (
+  <>
+    <Part box={[x - 40, 376, 90, 90]} moves="type" delay={delay}>
+      <Actor x={x} y={470} hue={hue} scale={1.55} face={face} look={[1, 3]}>
+        <path
+          d="M-24-22A24 24 0 0 1 24-22"
+          fill="none"
+          stroke="oklch(0.45 0.09 292)"
+          stroke-width="4"
+        />
+        <rect
+          x="-29"
+          y="-27"
+          width="9"
+          height="15"
+          rx="4.5"
+          fill="oklch(0.45 0.09 292)"
+        />
+        <rect
+          x="20"
+          y="-27"
+          width="9"
+          height="15"
+          rx="4.5"
+          fill="oklch(0.45 0.09 292)"
+        />
+      </Actor>
+    </Part>
+    <Part box={[x - 74, 440, 148, 118]}>
+      <path
+        d={`M${x - 58} 504L${x - 64} 554M${x + 58} 504L${x + 64} 554`}
+        stroke="oklch(0.62 0.08 48)"
+        stroke-linecap="round"
+        stroke-width="9"
+      />
+      <rect
+        x={x - 74}
+        y="494"
+        width="148"
+        height="15"
+        rx="7.5"
+        fill="oklch(0.76 0.085 58)"
+      />
+      <path
+        d={`M${x - 36} 464Q${x - 36} 458 ${x - 30} 458H${x + 30}Q${x + 36} 458 ${x + 36} 464L${x + 40} 494H${x - 40}Z`}
+        fill="oklch(0.93 0.02 285)"
+      />
+      <path
+        d={`M${x} 474C${x - 5} 468 ${x - 12} 476 ${x} 485C${x + 12} 476 ${x + 5} 468 ${x} 474Z`}
+        fill="oklch(0.78 0.14 10)"
+      />
+    </Part>
+  </>
+))}
+{[
+  { delay: 0, text: "</>", x: 470 },
+  { delay: 1.7, text: "{ }", x: 700 },
+  { delay: 2.6, text: "+1", x: 590 },
+].map(({ delay, text, x }) => (
+  <Part box={[x, 300, 90, 60]} moves="steam" delay={delay}>
+    <rect x={x} y="302" width="84" height="48" rx="24" fill="white" />
+    <text
+      x={x + 42}
+      y="335"
+      text-anchor="middle"
+      font-family="ui-monospace, monospace"
+      font-size="26"
+      font-weight="700"
+      fill="oklch(0.62 0.15 292)"
+    >
+      {text}
+    </text>
+  </Part>
+))}

@@ -88,23 +88,9 @@ body {
 
 html {
   min-height: 100%;
-  /* From the high blue sky down to a warm horizon, with a hint of paper. */
   background-color: oklch(0.86 0.07 245);
-  background-image:
-    var(--grain),
-    linear-gradient(
-      oklch(0.8 0.09 245),
-      oklch(0.87 0.07 285) 34svh,
-      oklch(0.91 0.062 345) 62svh,
-      oklch(0.94 0.058 50) 92svh,
-      oklch(0.96 0.056 95) max(125svh, 17%),
-      oklch(0.93 0.065 155) max(165svh, 32%),
-      oklch(0.88 0.07 215) max(205svh, 48%),
-      oklch(0.87 0.07 285) max(245svh, 62%),
-      oklch(0.91 0.062 345) max(285svh, 77%),
-      oklch(0.95 0.058 70) max(325svh, 90%),
-      oklch(0.95 0.06 120) max(365svh, 100%)
-    );
+  /* What gets the focus is never hidden behind the header or the meadow. */
+  scroll-padding: 100px 0 170px;
   /* Never overscroll past the page's backgrounds. */
   overscroll-behavior: none;
 }
@@ -122,18 +108,39 @@ body {
 
 main {
   flex: 1;
-  padding-top: 100px;
 }
 
-main:has(> #hero-section) {
-  padding-top: 0;
+/* A cloud of any size: puffs run along its edges, and its lower side is in
+   the shade. */
+.cloud-sheet {
+  --puffs: clamp(26px, 5vw, 58px);
+
+  position: relative;
+  border: var(--puffs) solid transparent;
+  border-image: url("../assets/world/cloud.svg") 60 fill / 1 / 0 round;
+  /* Fills the hairlines between the pieces of the border. */
+  background: linear-gradient(white, white) center /
+    calc(100% - var(--puffs) * 0.9) calc(100% - var(--puffs) * 0.9) no-repeat
+    border-box;
 }
 
-.content-wrapper {
-  width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 24px;
+.cloud-sheet::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--puffs) * -1);
+  z-index: -1;
+  border: var(--puffs) solid transparent;
+  border-image: url("../assets/world/cloud-under.svg") 60 fill / 1 / 0 round;
+  translate: 0 9px;
+  pointer-events: none;
+}
+
+.cloud-sheet.is-small {
+  --puffs: 24px;
+}
+
+.cloud-sheet.is-small::before {
+  translate: 0 6px;
 }
 
 /* Smartwatches and very narrow windows. */
@@ -144,10 +151,6 @@ main:has(> #hero-section) {
 
   body {
     hyphens: auto;
-  }
-
-  .content-wrapper {
-    padding: 0 12px;
   }
 }
 

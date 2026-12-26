@@ -300,6 +300,14 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
     font-variant-numeric: tabular-nums;
   }
 
+  @media (max-width: 280px) {
+    .shelf-year-label {
+      font-size: 0.68rem;
+      line-height: 1;
+      writing-mode: vertical-rl;
+    }
+  }
+
   .shelf-authors {
     display: flex;
     flex-wrap: wrap;

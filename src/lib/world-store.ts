@@ -5,7 +5,7 @@ import { type StoredWorld, createWorld } from "./world";
 
 const STORE_NAME = "world";
 // Bump to start over, for example when the world changes shape.
-const KEY = "v2";
+const KEY = "v3";
 const MAX_TRIES = 6;
 
 let memory = createWorld();
