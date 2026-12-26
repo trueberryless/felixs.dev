@@ -1,6 +1,7 @@
 import { type Outline, getBounds, getHullOutline } from "@/lib/dot-outline";
-import { type Look, TEXT_HEIGHT, getMargin } from "@/lib/dot-shape";
+import { type Look, MARGINS } from "@/lib/dot-shape";
 
+import { getContentBox, getContentKind } from "./content";
 import { type Solid, getCorners, getSolid } from "./solids";
 
 const INTERACTIVE = [
@@ -19,10 +20,14 @@ const READING_TEXT =
   ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
 const FULL_STOP = "[data-name-dot]";
 const PLAIN = "[data-dot='rest']";
+/** Targets to cover whole, although their content is smaller. */
+const FILLED = "[data-dot='fill']";
 
 const DOT_SIZE = 14;
 const CARET_WIDTH = 2;
 const BARE_RADIUS = 12;
+/** For parts of a chart, which are thin and have no words or icon. */
+const PART_RADIUS = 4;
 /** The share of the screen above which a target counts as its background. */
 const BACKDROP_SHARE = 0.6;
 
@@ -37,8 +42,6 @@ export interface DotTarget {
   radius: number;
   size: number;
   solid?: Solid;
-  /** The part of a taller click area to leave out above and below its text. */
-  trim: { bottom: number; top: number };
 }
 
 export interface DotShape {
@@ -54,15 +57,14 @@ export const RESTING_TARGET: DotTarget = {
   element: undefined,
   isInverted: false,
   kind: "dot",
-  look: "bare",
+  look: "text",
   radius: DOT_SIZE / 2,
   size: DOT_SIZE,
-  trim: { bottom: 0, top: 0 },
 };
 
 /** Finds what the pointer is over and what the dot becomes there. */
 export function findTarget(hit: Element | null): DotTarget {
-  const element = hit?.closest(INTERACTIVE);
+  const element = getInteractive(hit);
   if (!element) {
     const text = hit?.closest(READING_TEXT);
     return text ? getCaret(text) : RESTING_TARGET;
@@ -84,22 +86,20 @@ export function findTarget(hit: Element | null): DotTarget {
   if (box.width * box.height > innerWidth * innerHeight * BACKDROP_SHARE)
     return RESTING_TARGET;
 
-  const isGraphic = element instanceof SVGElement;
-  const surface = isGraphic ? undefined : getSurface(element, box);
+  const look = getLook(element, box);
   return {
     element,
     isInverted: element.getAttribute("aria-pressed") === "true",
     kind: "wrap",
-    look: isGraphic ? "graphic" : surface === undefined ? "bare" : "surface",
-    radius: surface ?? (isGraphic ? box.height : BARE_RADIUS),
+    look,
+    radius: getRadius(element, box, look),
     size: DOT_SIZE,
-    trim: getTrim(element, box),
   };
 }
 
 /** Where the dot goes and how big it gets for a target. */
 export function getShape(
-  { element, kind, look, radius, size, solid, trim }: DotTarget,
+  { element, kind, look, radius, size, solid }: DotTarget,
   pointer: { x: number; y: number }
 ): DotShape {
   if (element && kind === "stop") {
@@ -117,8 +117,8 @@ export function getShape(
     return { ...middle, height, outline, radius: BARE_RADIUS, width };
   }
   if (element && kind === "wrap") {
-    const box = getHoveredBox(element, pointer, trim);
-    const margin = getMargin(box, look);
+    const box = getHoveredBox(element, look, pointer);
+    const margin = MARGINS[look];
     const width = box.width + margin.x * 2;
     const height = box.height + margin.y * 2;
     return {
@@ -138,49 +138,66 @@ function getCaret(element: Element): DotTarget {
   return { ...RESTING_TARGET, element, kind: "caret", size: fontSize * 1.35 };
 }
 
-/** The corner radius of the box a target draws around itself, if it has one. */
-function getSurface(element: Element, box: DOMRect): number | undefined {
-  const child = element.firstElementChild;
-  const isWrapper =
-    element.childElementCount === 1 &&
-    child !== null &&
-    Math.abs(child.clientHeight - box.height) < 4 &&
-    Math.abs(child.clientWidth - box.width) < 4;
-  for (const candidate of isWrapper ? [element, child] : [element]) {
+function getInteractive(hit: Element | null) {
+  const element = hit?.closest(INTERACTIVE);
+  // Radio buttons and checkboxes hide behind the label that shows them.
+  return element?.matches("[type='checkbox'], [type='radio']")
+    ? (element.closest("label") ?? element)
+    : element;
+}
+
+/** The part of a target that draws a box around it, if there is one. */
+function getSurface(element: Element, box: DOMRect): Element | undefined {
+  const covering = [...element.children].filter(
+    (child) =>
+      !child.matches("input") &&
+      Math.abs(child.clientHeight - box.height) < 4 &&
+      Math.abs(child.clientWidth - box.width) < 4
+  );
+  return [element, ...covering].find((candidate) => {
     const style = getComputedStyle(candidate);
     const isFilled =
       style.backgroundColor !== "transparent" &&
       !/(?:,|\/) ?0\)$/.test(style.backgroundColor);
-    if (isFilled || Number.parseFloat(style.borderTopWidth) > 0)
-      return Number.parseFloat(style.borderTopLeftRadius) || 0;
-  }
-  return undefined;
+    const isShaped =
+      Number.parseFloat(style.borderTopLeftRadius) > 0 &&
+      Number.parseFloat(style.paddingLeft) > 0;
+    return isFilled || isShaped || Number.parseFloat(style.borderTopWidth) > 0;
+  });
 }
 
-// Small links are often taller than their text, so they are easier to hit.
-function getTrim(element: Element, box: DOMRect): DotTarget["trim"] {
-  const style = getComputedStyle(element);
-  const bottom = Number.parseFloat(style.paddingBottom) || 0;
-  const top = Number.parseFloat(style.paddingTop) || 0;
-  const isPaddedAside =
-    Number.parseFloat(style.paddingLeft) > 0 ||
-    Number.parseFloat(style.paddingRight) > 0;
-  return isPaddedAside || box.height - top - bottom >= TEXT_HEIGHT
-    ? RESTING_TARGET.trim
-    : { bottom, top };
+function getLook(element: Element, box: DOMRect): Look {
+  if (element instanceof SVGElement) return "graphic";
+  if (element.matches(FILLED) || getSurface(element, box)) return "surface";
+  const content = getContentKind(element);
+  return content === "nothing" ? "surface" : content;
+}
+
+function getRadius(element: Element, box: DOMRect, look: Look): number {
+  if (look === "graphic") {
+    return element instanceof SVGRectElement
+      ? element.rx.baseVal.value + MARGINS.graphic.x
+      : box.height;
+  }
+  if (look !== "surface") return BARE_RADIUS;
+  const surface = getSurface(element, box);
+  const { borderTopLeftRadius } = getComputedStyle(surface ?? element);
+  return Number.parseFloat(borderTopLeftRadius) || (surface ? 0 : PART_RADIUS);
 }
 
 function getHoveredBox(
   element: Element,
-  pointer: { y: number },
-  { bottom, top }: DotTarget["trim"]
+  look: Look,
+  pointer: { y: number }
 ): DOMRect {
   // Chart parts carry labels and hit areas, but the circle is what shows.
   const circle =
     element instanceof SVGElement ? element.querySelector("circle") : null;
   if (circle) return circle.getBoundingClientRect();
-  const { height, width, x, y } = getHoveredLine(element, pointer);
-  return new DOMRect(x, y + top, width, height - top - bottom);
+  const isInline = getComputedStyle(element).display === "inline";
+  return look === "surface" || look === "graphic" || isInline
+    ? getHoveredLine(element, pointer)
+    : getContentBox(element);
 }
 
 // A link broken over several lines is wrapped where the pointer is.

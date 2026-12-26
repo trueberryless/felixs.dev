@@ -131,7 +131,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
       );
     })}
   </svg>
-  <span class="bubble-tip" aria-hidden="true"></span>
+  <span class="bubble-tip" aria-hidden="true" popover="manual"></span>
 </div>
 
 <script>
@@ -176,6 +176,14 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
         frame = settled ? 0 : requestAnimationFrame(step);
       };
 
+      // Shown last, it lies above the dot cursor in the top layer.
+      const show = () => {
+        if (tip.classList.contains("is-visible")) return;
+        if (tip.matches(":popover-open")) tip.hidePopover();
+        tip.showPopover();
+        tip.classList.add("is-visible");
+      };
+
       const label = (event: Event) =>
         (event.target as Element).closest<SVGGElement>(".bubble-group")?.dataset
           .tip;
@@ -186,18 +194,14 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
           tip.classList.remove("is-visible");
           return;
         }
-        const box = wrap.getBoundingClientRect();
-        target = {
-          x: event.clientX - box.left,
-          y: event.clientY - box.top - TIP_LIFT,
-        };
+        target = { x: event.clientX, y: event.clientY - TIP_LIFT };
         tip.textContent = text;
         if (!tip.classList.contains("is-visible") || !smooth.matches) {
           position = { ...target };
           tilt = 0;
           place();
         }
-        tip.classList.add("is-visible");
+        show();
         if (smooth.matches) frame ||= requestAnimationFrame(step);
       });
       wrap.addEventListener("focusin", (event) => {
@@ -207,20 +211,17 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
         const text = label(event);
         if (!circle || !text) return;
         const box = circle.getBoundingClientRect();
-        const frameBox = wrap.getBoundingClientRect();
-        position = {
-          x: box.left + box.width / 2 - frameBox.left,
-          y: box.top - frameBox.top,
-        };
+        position = { x: box.left + box.width / 2, y: box.top };
         target = { ...position };
         tilt = 0;
         place();
         tip.textContent = text;
-        tip.classList.add("is-visible");
+        show();
       });
       const hide = () => tip.classList.remove("is-visible");
       wrap.addEventListener("pointerleave", hide);
       wrap.addEventListener("focusout", hide);
+      window.addEventListener("scroll", hide, { passive: true });
     }
   }
   enableTips();
@@ -334,8 +335,10 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
   }
 
   .bubble-tip {
-    position: absolute;
-    z-index: 3;
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
     padding: 6px 12px;
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);

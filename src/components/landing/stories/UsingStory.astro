@@ -276,7 +276,8 @@ const placeholder = `Search ${active.length} things`;
   .launcher-results:not(:has(.launcher-link:is(:hover, :focus-visible)))
     .launcher-result[data-first]
     .launcher-link,
-  .launcher-link:is(:hover, :focus-visible) {
+  .launcher-link:focus-visible,
+  :global(:root:not(.has-dot)) .launcher-link:hover {
     background: var(--hover-bg);
   }
 

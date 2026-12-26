@@ -50,6 +50,7 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
               <button
                 type="button"
                 class="shelf-year-button"
+                data-dot="fill"
                 aria-pressed="false"
                 data-year={year.year}
               >
@@ -239,6 +240,7 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
   }
 
   .shelf-year-button {
+    border-radius: 10px;
     display: flex;
     flex-direction: column;
     align-items: center;

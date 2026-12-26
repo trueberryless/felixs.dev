@@ -108,6 +108,27 @@ test.describe("dot cursor", () => {
       .toBeCloseTo(9, 0);
   });
 
+  test("goes around the words of a wide link", async ({ page }) => {
+    await page.goto("/404");
+    await page
+      .locator(".back-link")
+      .evaluate((link) =>
+        link.insertAdjacentHTML(
+          "afterend",
+          `<a id="title" href="/" style="display: block; width: 500px; text-align: left"><span>Short title</span></a>`
+        )
+      );
+    await movePointerTo(page, "#title span");
+    const words = (await page.locator("#title span").boundingBox())!;
+
+    await expect
+      .poll(async () => {
+        const box = (await page.locator(".dot-body").boundingBox())!;
+        return Math.abs(box.width - words.width - 18);
+      })
+      .toBeLessThan(1);
+  });
+
   test("wraps only the name in the header", async ({ page }) => {
     await page.goto("/books");
     await movePointerTo(page, ".logo");
