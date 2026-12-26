@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 import {
   getBounds,
   getBoxOutline,
+  getDropOutline,
   getHullOutline,
   mixOutlines,
 } from "../../src/lib/dot-outline";
@@ -38,6 +39,21 @@ describe("getHullOutline", () => {
     expect(getHullOutline([...SQUARE, { x: 50, y: 50 }], 10)).toEqual(
       getHullOutline(SQUARE, 10)
     );
+  });
+});
+
+describe("getDropOutline", () => {
+  test("keeps the front a full circle and only grows behind it", () => {
+    const { height, width, x } = getBounds(
+      getDropOutline([
+        { radius: 7, x: 0, y: 0 },
+        { radius: 2, x: -30, y: 0 },
+      ])
+    );
+
+    expect(x + width / 2).toBeCloseTo(7, 1);
+    expect(x - width / 2).toBeCloseTo(-32, 1);
+    expect(height).toBeCloseTo(14, 1);
   });
 });
 

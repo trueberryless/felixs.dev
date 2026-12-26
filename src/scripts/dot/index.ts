@@ -5,7 +5,6 @@ import {
   getBoxOutline,
   mixOutlines,
 } from "@/lib/dot-outline";
-import { getStretchTransform, getStretchVector } from "@/lib/dot-shape";
 import {
   type SpringFeel,
   createSpring,
@@ -16,6 +15,7 @@ import {
 
 import { adoptStyles } from "../adopt-styles";
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
+import { getTailOutline, resetTail, stepTail } from "./tail";
 import {
   type DotShape,
   type DotTarget,
@@ -28,15 +28,12 @@ import styles from "@/styles/dot.css?inline";
 
 // Only draws the cursor. Hit testing stays native, so clicks are untouched.
 // The dot always sits exactly at the pointer or its target. Springs only carry
-// the way between the two and the shape, so nothing trails behind.
+// the way between the two and the shape.
 
 const TRAVEL: SpringFeel = { damping: 0.82, frequency: 36 };
 const MORPH: SpringFeel = { damping: 0.74, frequency: 32 };
-const WOBBLE: SpringFeel = { damping: 0.5, frequency: 40 };
 const PRESSED_SCALE = 0.97;
 const PRESSED_DOT_SCALE = 0.72;
-// Stretching reads on the small dot, a big shape would only look bent.
-const STRETCH_SIZE = 16;
 /** Moving this far during the opening takes the dot out of the name. */
 const TAKEOVER_DISTANCE = 16;
 /** How long to keep watching a target that may still start to move. */
@@ -53,10 +50,7 @@ const height = createSpring();
 const radius = createSpring();
 const press = createSpring(1);
 const blend = createSpring(1);
-const stretchX = createSpring();
-const stretchY = createSpring();
 const springs = [offsetX, offsetY, width, height, radius, press];
-const stretches = [stretchX, stretchY];
 
 let target: DotTarget = RESTING_TARGET;
 let pointer: Point | undefined;
@@ -139,15 +133,8 @@ function step(now: number) {
         )
       : undefined;
 
-  const next = { x: shape.x + offsetX.value, y: shape.y + offsetY.value };
-  const stretch = getStretchVector(
-    (next.x - position.x) / seconds,
-    (next.y - position.y) / seconds
-  );
-  position = next;
-  stretchX.target = stretch.x;
-  stretchY.target = stretch.y;
-  for (const spring of stretches) stepSpring(spring, WOBBLE, seconds);
+  position = { x: shape.x + offsetX.value, y: shape.y + offsetY.value };
+  const isTrailing = stepTail(position, seconds);
   paint();
 
   if (isHeld(target) && hasMoved(shape)) lingerUntil = now + LINGER_MS;
@@ -155,8 +142,8 @@ function step(now: number) {
   const isSettled =
     now > lingerUntil &&
     !isBlending &&
-    springs.every((spring) => isResting(spring)) &&
-    stretches.every((spring) => isResting(spring, 0.002));
+    !isTrailing &&
+    springs.every((spring) => isResting(spring));
   if (isSettled) last = 0;
   else frame = requestAnimationFrame(step);
 }
@@ -180,33 +167,30 @@ function getSpringOutline() {
 }
 
 function paint() {
-  const bounds = outline && getBounds(outline);
+  const drawn =
+    outline ??
+    (isHeld(target) ? undefined : getTailOutline(position, width.value));
+  const bounds = drawn && getBounds(drawn);
   const w = Math.max(1, bounds?.width ?? width.value);
   const h = Math.max(1, bounds?.height ?? height.value);
   const x = position.x + (bounds?.x ?? 0);
   const y = position.y + (bounds?.y ?? 0);
-  const share = Math.min(1, STRETCH_SIZE / Math.max(w, h));
-  const { angle, long, short } = getStretchTransform(
-    stretchX.value * share,
-    stretchY.value * share
-  );
   dot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   body.style.width = `${w.toFixed(2)}px`;
   body.style.height = `${h.toFixed(2)}px`;
-  body.style.borderRadius = outline
+  body.style.borderRadius = drawn
     ? "0"
     : `${Math.max(0, radius.value).toFixed(2)}px`;
   body.style.clipPath =
-    outline && bounds
-      ? `polygon(${outline
+    drawn && bounds
+      ? `polygon(${drawn
           .map(
             (point) =>
               `${(point.x - bounds.x + w / 2).toFixed(2)}px ${(point.y - bounds.y + h / 2).toFixed(2)}px`
           )
           .join(", ")})`
       : "";
-  const turn = angle.toFixed(4);
-  body.style.transform = `translate(-50%, -50%) scale(${press.value.toFixed(3)}) rotate(${turn}rad) scale(${long.toFixed(3)}, ${short.toFixed(3)}) rotate(${-turn}rad)`;
+  body.style.transform = `translate(-50%, -50%) scale(${press.value.toFixed(3)})`;
 }
 
 function wake() {
@@ -218,8 +202,8 @@ function show(from: Point & { size: number }) {
   isShown = true;
   if (!dot.isConnected) build();
   position = { x: from.x, y: from.y };
-  for (const spring of [offsetX, offsetY, stretchX, stretchY])
-    jumpTo(spring, 0);
+  resetTail(position);
+  for (const spring of [offsetX, offsetY]) jumpTo(spring, 0);
   jumpTo(width, from.size);
   jumpTo(height, from.size);
   jumpTo(radius, from.size / 2);

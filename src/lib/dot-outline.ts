@@ -48,6 +48,28 @@ export function getHullOutline(
   };
 }
 
+export interface Circle extends Point {
+  radius: number;
+}
+
+/** The outline around some circles, like a drop around a head and its tail. */
+export function getDropOutline(circles: Circle[]): Outline {
+  return DIRECTIONS.map((direction) => {
+    let furthest: Point = { x: 0, y: 0 };
+    let reach = Number.NEGATIVE_INFINITY;
+    for (const { radius, x, y } of circles) {
+      const distance = x * direction.x + y * direction.y + radius;
+      if (distance <= reach) continue;
+      reach = distance;
+      furthest = {
+        x: x + direction.x * radius,
+        y: y + direction.y * radius,
+      };
+    }
+    return furthest;
+  });
+}
+
 /** The outline part of the way between two others. */
 export function mixOutlines(from: Outline, to: Outline, share: number) {
   return to.map((point, index) => {
