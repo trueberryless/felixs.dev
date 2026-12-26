@@ -411,7 +411,7 @@ const placeholder = `Search ${active.length} things`;
       this.#input = this.querySelector("input");
       this.#ghost = this.querySelector("[data-ghost]");
       this.#rows = [...this.querySelectorAll<HTMLElement>(".launcher-result")];
-      this.#show("", false);
+      this.#show(this.#input?.value ?? "", false);
 
       this.#input?.addEventListener("input", () => {
         this.#stopDemo();
