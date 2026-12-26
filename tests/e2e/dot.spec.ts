@@ -50,6 +50,19 @@ test.describe("dot cursor", () => {
       .toBeLessThan(1);
   });
 
+  test("stays a dot over things that move by themselves", async ({ page }) => {
+    await page.goto("/404");
+    await page
+      .locator(".back-link")
+      .evaluate((link) => link.setAttribute("data-reacts", ""));
+    await movePointerTo(page, ".back-link");
+
+    await expect(page.locator("#dot")).toHaveAttribute("data-kind", "dot");
+    await expect
+      .poll(async () => (await page.locator(".dot-body").boundingBox())!.width)
+      .toBeLessThan(20);
+  });
+
   test("stays exactly at the pointer", async ({ page }) => {
     await page.goto("/books");
     await page.mouse.move(20, 500);

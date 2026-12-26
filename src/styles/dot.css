@@ -43,6 +43,11 @@
   transition: opacity 0.2s ease;
 }
 
+/* Keeps the dot visible on covers and icons of any colour. */
+#dot:not([data-kind="wrap"], [data-kind="caret"]) .dot-body::before {
+  box-shadow: 0 0 0 1.5px var(--card-bg);
+}
+
 #dot[data-kind="wrap"] .dot-body::before {
   opacity: 0.08;
 }
@@ -54,7 +59,9 @@
 /* Without the dot, controls answer to a mouse by themselves. */
 @media (hover: hover) {
   :root:not(.has-dot)
-    :is(a[href], button:not(:disabled), summary, [role="button"]):hover {
+    :is(a[href], button:not(:disabled), summary, [role="button"]):not(
+      [data-reacts]
+    ):hover {
     opacity: 0.8;
   }
 }

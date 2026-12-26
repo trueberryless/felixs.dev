@@ -14,6 +14,8 @@ const TEXT_FIELD =
 const READING_TEXT =
   ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
 const FULL_STOP = "[data-name-dot]";
+/** Books, icons and posts that answer to the pointer with their own motion. */
+const REACTS = "[data-reacts]";
 
 const DOT_SIZE = 14;
 const CARET_WIDTH = 2;
@@ -61,6 +63,7 @@ export function findTarget(hit: Element | null): DotTarget {
     return RESTING_TARGET;
   if (element.matches(FULL_STOP))
     return { ...RESTING_TARGET, element, kind: "stop" };
+  if (element.matches(REACTS)) return { ...RESTING_TARGET, element };
 
   const field = element.matches(TEXT_FIELD)
     ? element
