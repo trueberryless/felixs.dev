@@ -1,12 +1,15 @@
 import { type Colony, isNear } from ".";
 import type { Pip } from "./pip";
 import { puff, say } from "./puffs";
+import { getCampfire } from "./together";
 
 // What Pips do on their own: blink, look around, go for a walk, hum, chat,
 // fall asleep and grow a flower.
 
 const TICK_MS = 1000;
 const TIRED_MS = 45_000;
+/** This close to a campfire, Pips stay and hum. */
+const COSY = 105;
 const CHAT_DISTANCE = 130;
 const GREETINGS = ["hi", "psst", "hehe", "la la", "!"];
 
@@ -41,9 +44,7 @@ function dream(colony: Colony, pip: Pip, ticks: number) {
     if (chance < 0.3) pip.feel("blink", 110);
     else if (chance < 0.33) pip.feel("wink", 450);
     else if (chance < 0.36) pip.hop(200);
-    else if (chance < 0.46 && pip.ground.island && !pip.isBusy)
-      // A little walk.
-      pip.velocity = { x: (Math.random() - 0.5) * 260, y: -210 };
+    else if (chance < 0.46 && pip.ground.island && !pip.isBusy) stroll(pip);
     else if (chance < 0.52) {
       pip.lookAt({
         x: pip.x + (Math.random() - 0.5) * 400,
@@ -56,6 +57,22 @@ function dream(colony: Colony, pip: Pip, ticks: number) {
     }
     wake();
   }, Math.random() * TICK_MS);
+}
+
+/** A little walk, and rather towards a campfire than away from it. */
+function stroll(pip: Pip) {
+  const fire = getCampfire(pip.ground);
+  const way =
+    fire !== undefined && Math.random() < 0.7
+      ? Math.sign(fire - pip.x)
+      : Math.sign(Math.random() - 0.5);
+  if (fire !== undefined && Math.abs(fire - pip.x) < COSY) {
+    pip.feel("happy", 1600);
+    pip.wobble(2.5);
+    puff(pip, "note");
+    return;
+  }
+  pip.velocity = { x: way * (50 + Math.random() * 90), y: -210 };
 }
 
 /** Two that sit close together sometimes have something to say. */

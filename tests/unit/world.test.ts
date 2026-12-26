@@ -9,7 +9,10 @@ import {
   type StoredWorld,
   createRandom,
   createWorld,
+  getPublicWorld,
   getScenery,
+  hasBoat,
+  hasBridge,
   isTooEager,
   nudgeWorld,
   parseNudge,
@@ -86,12 +89,61 @@ describe("nudgeWorld", () => {
   });
 });
 
+describe("playing together", () => {
+  const visit = (island: "reading" | "listening", visitors: string[]) =>
+    visitors.reduce(
+      (world, visitor, index) =>
+        nudgeWorld(
+          world,
+          { island, type: "shine" },
+          { now: NOW + index, random: createRandom(5), visitor }
+        ),
+      createWorld()
+    );
+  const getKinds = (visitors: string[]) =>
+    visit("reading", visitors)
+      .things.map(({ kind }) => kind)
+      .toSorted();
+
+  test("grows special things only for different visitors", () => {
+    expect(getKinds(["a", "a", "a", "a", "a"])).toEqual([]);
+    expect(getKinds(["a", "b"])).toEqual(["campfire"]);
+    expect(getKinds(["a", "b", "c"])).toEqual(["campfire", "picnic"]);
+    expect(getKinds(["a", "b", "c", "d"])).toEqual([
+      "campfire",
+      "hammock",
+      "picnic",
+    ]);
+  });
+
+  test("sends a boat and builds bridges between neighbours", () => {
+    const two = getPublicWorld(visit("reading", ["a", "b"])).together;
+    const three = getPublicWorld(visit("reading", ["a", "b", "c"])).together;
+
+    expect(hasBoat(two, "reading")).toBe(false);
+    expect(hasBoat(three, "reading")).toBe(true);
+    expect(hasBridge(two, "listening")).toBe(false);
+    expect(hasBridge({ ...two, listening: 2 }, "listening")).toBe(true);
+    expect(hasBridge({ ...two, arrival: 9 }, "arrival")).toBe(false);
+  });
+
+  test("tells how many helped, but never who", () => {
+    const world = getPublicWorld(visit("reading", ["secret-a", "secret-b"]));
+
+    expect(world.together).toEqual({ reading: 2 });
+    expect(JSON.stringify(world)).not.toContain("secret");
+  });
+});
+
 describe("tidyWorld", () => {
   test("lets go of everything nobody cared for in a week", () => {
     const world = play(getCrowd(40));
 
     expect(tidyWorld(world, NOW + 1000).things.length).toBeGreaterThan(0);
-    expect(tidyWorld(world, NOW + 100 + LIFE_MS)).toEqual(createWorld());
+    const { helpers, ...later } = tidyWorld(world, NOW + 100 + LIFE_MS);
+    const { helpers: _, ...empty } = createWorld();
+    expect(later).toEqual(empty);
+    expect(Object.values(helpers).flatMap(Object.keys)).toEqual([]);
   });
 });
 

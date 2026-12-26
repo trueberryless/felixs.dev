@@ -294,6 +294,27 @@ const things = getScenery(createWorld(), island)
     inset: 4% 10% auto;
   }
 
+  .thing-flame {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 80%;
+  }
+
+  .boat {
+    position: absolute;
+    top: 53%;
+    left: 0;
+    width: 10.5cqw;
+    transform: translateX(43cqw);
+    cursor: pointer;
+  }
+
+  .boat svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
   /* Phones only see the middle of an island. */
   @media (max-width: 759px) {
     .fall.is-left {
@@ -339,6 +360,20 @@ const things = getScenery(createWorld(), island)
       animation: thing-turn 14s linear infinite;
     }
 
+    .thing-flame {
+      animation: thing-flicker 0.7s ease-in-out infinite alternate;
+    }
+
+    .boat {
+      animation:
+        boat-sail 80s linear infinite,
+        boat-arrive 1.6s ease backwards;
+    }
+
+    .boat svg {
+      animation: boat-rock 3.4s ease-in-out infinite alternate;
+    }
+
     .thing[data-new] {
       animation: thing-grow 1.1s cubic-bezier(0.25, 1.6, 0.4, 1) backwards;
     }
@@ -365,6 +400,50 @@ const things = getScenery(createWorld(), island)
   @keyframes fall-run {
     to {
       transform: translateY(var(--run));
+    }
+  }
+
+  @keyframes thing-flicker {
+    from {
+      transform: scale(0.96, 0.93) skewX(-3deg);
+    }
+    to {
+      transform: scale(1.04, 1.1) skewX(4deg);
+    }
+  }
+
+  @keyframes boat-arrive {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes boat-rock {
+    from {
+      transform: translateY(-4%) rotate(-2.5deg);
+    }
+    to {
+      transform: translateY(5%) rotate(2.5deg);
+    }
+  }
+
+  /* It turns around at both ends. */
+  @keyframes boat-sail {
+    0%,
+    100% {
+      transform: translateX(43cqw);
+    }
+    23% {
+      transform: translateX(72cqw);
+    }
+    25% {
+      transform: translateX(72cqw) scaleX(-1);
+    }
+    73% {
+      transform: translateX(16cqw) scaleX(-1);
+    }
+    75% {
+      transform: translateX(16cqw);
     }
   }
 

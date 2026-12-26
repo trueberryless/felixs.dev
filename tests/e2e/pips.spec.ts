@@ -113,6 +113,34 @@ test.describe("with a mouse", () => {
   });
 });
 
+test("visitors who play together get a campfire, a boat and a bridge", async ({
+  isMobile,
+  page,
+  request,
+}) => {
+  const visit = (island: string, visitor: number) =>
+    request.post("/api/world", {
+      data: {
+        nudge: { island, type: "plant", x: 0.2 },
+        visitor: `00000000-0000-4000-8000-00000000090${visitor}`,
+      },
+    });
+  for (const visitor of [1, 2, 3]) {
+    await visit("working", visitor);
+    await visit("meeting", visitor);
+  }
+  await page.setViewportSize({ height: 900, width: isMobile ? 390 : 1440 });
+  await page.goto("/");
+
+  const island = page.locator('[data-island="meeting"]');
+  await expect(island.locator('[data-kind="campfire"]')).toBeAttached();
+  await expect(island.locator('[data-kind="picnic"]')).toBeAttached();
+  await expect(island.locator(".boat")).toBeAttached();
+  const bridge = page.locator(".stop", { has: island }).locator(".bridge");
+  await expect(bridge).toBeAttached();
+  await expect(bridge).toBeVisible({ visible: !isMobile });
+});
+
 test("islands are never bare, even without scripts", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
@@ -132,8 +160,12 @@ test("the world only listens to nudges it understands", async ({ request }) => {
   expect((await send(plant, "somebody")).status()).toBe(400);
   const response = await send(plant);
   expect(response.status()).toBe(200);
-  expect(Object.keys(await response.json()).toSorted()).toEqual([
+  const world = await response.json();
+  expect(Object.keys(world).toSorted()).toEqual([
     "pips",
+    "rainbows",
     "things",
+    "together",
   ]);
+  expect(JSON.stringify(world)).not.toContain(visitor);
 });

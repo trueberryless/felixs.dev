@@ -11,6 +11,11 @@ const PIPS_PER_THING = 2;
 const MAX_STAGE = 3;
 const NUDGES = 24;
 const NUDGE_WINDOW_MS = 10 * 60_000;
+const RAINBOW_MS = 45_000;
+/** With this many visitors, a boat sails around an island. */
+const BOAT_HELPERS = 3;
+/** Neighbouring islands with this many visitors each get a bridge. */
+const BRIDGE_HELPERS = 2;
 
 export const ISLANDS = [
   "arrival",
@@ -51,6 +56,11 @@ const ROOM: Record<Row, number> = { back: 4, front: 5 };
 const NATURAL: Record<Row, number> = { back: 3, front: 4 };
 
 interface KindRule {
+  /**
+   * How many different visitors have to look after an island before this one
+   * grows there. The others grow by themselves.
+   */
+  helpers?: number;
   /** How many an island may have. */
   most: number;
   row: Row;
@@ -62,10 +72,13 @@ export const KINDS = {
   bench: { most: 1, row: "front", share: 1 },
   blossom: { most: 2, row: "back", share: 2 },
   bush: { most: 2, row: "front", share: 1.5 },
+  campfire: { helpers: 2, most: 1, row: "front", share: 0 },
   flowers: { most: 3, row: "front", share: 3 },
+  hammock: { helpers: 4, most: 1, row: "back", share: 0 },
   house: { most: 2, row: "back", share: 2.5 },
   lantern: { most: 2, row: "front", share: 1 },
   mushroom: { most: 2, row: "front", share: 1.5 },
+  picnic: { helpers: 3, most: 1, row: "front", share: 0 },
   pond: { most: 1, row: "front", share: 1 },
   tree: { most: 2, row: "back", share: 2 },
   windmill: { most: 1, row: "back", share: 1 },
@@ -93,12 +106,25 @@ interface Pip {
   x: number;
 }
 
-export interface World {
-  pips: Pip[];
-  things: Thing[];
+interface Rainbow {
+  island: Island;
+  time: number;
 }
 
-export interface StoredWorld extends World {
+/** How many different visitors have looked after each island lately. */
+export type Together = Partial<Record<Island, number>>;
+
+export interface World {
+  pips: Pip[];
+  /** The ones that were drawn a moment ago, for everyone who is watching. */
+  rainbows: Rainbow[];
+  things: Thing[];
+  together: Together;
+}
+
+export interface StoredWorld extends Omit<World, "together"> {
+  /** When each visitor last looked after an island. */
+  helpers: Partial<Record<Island, Record<string, number>>>;
   /** When each visitor last nudged the world, to slow down floods. */
   nudges: Record<string, number[]>;
 }
@@ -111,7 +137,7 @@ export type Nudge =
 const TINTS = 7;
 
 export function createWorld(): StoredWorld {
-  return { nudges: {}, pips: [], things: [] };
+  return { helpers: {}, nudges: {}, pips: [], rainbows: [], things: [] };
 }
 
 /** Reads a nudge from a request, or nothing if it makes no sense. */
@@ -150,6 +176,9 @@ export function nudgeWorld(
 ): StoredWorld {
   const world = tidyWorld(before, now);
   world.nudges[visitor] = [...(world.nudges[visitor] ?? []), now];
+  const { island } = nudge;
+  world.helpers[island] = { ...world.helpers[island], [visitor]: now };
+  growTogether(world, island, now);
   if (nudge.type === "shine") shine(world, nudge.island, now);
   else if (nudge.type === "plant")
     grow(world, nudge.island, "front", nudge.x, now, random);
@@ -161,6 +190,14 @@ export function nudgeWorld(
 export function tidyWorld(world: StoredWorld, now: number): StoredWorld {
   const isAlive = ({ tended }: { tended: number }) => now - tended < LIFE_MS;
   return {
+    helpers: Object.fromEntries(
+      Object.entries(world.helpers).map(([island, visitors]) => [
+        island,
+        Object.fromEntries(
+          Object.entries(visitors).filter(([, time]) => now - time < LIFE_MS)
+        ),
+      ])
+    ),
     nudges: Object.fromEntries(
       Object.entries(world.nudges)
         .map(
@@ -173,6 +210,7 @@ export function tidyWorld(world: StoredWorld, now: number): StoredWorld {
         .filter(([, times]) => times.length > 0)
     ),
     pips: world.pips.filter(isAlive),
+    rainbows: world.rainbows.filter(({ time }) => now - time < RAINBOW_MS),
     things: world.things.filter(isAlive),
   };
 }
@@ -181,7 +219,10 @@ export function tidyWorld(world: StoredWorld, now: number): StoredWorld {
  * Everything that stands on an island. A few things are always there, and only
  * step aside where visitors grow something, so nothing else ever moves.
  */
-export function getScenery({ things }: World, island: Island): Thing[] {
+export function getScenery(
+  { things }: Pick<World, "things">,
+  island: Island
+): Thing[] {
   const own = things.filter((thing) => thing.island === island);
   for (const natural of getNaturalThings(island)) {
     const { row } = KINDS[natural.kind];
@@ -216,6 +257,73 @@ function getNaturalThings(island: Island): Thing[] {
     }
   }
   return natural;
+}
+
+/** What visitors may know, which leaves out who did what. */
+export function getPublicWorld(world: StoredWorld): World {
+  const { pips, rainbows, things } = world;
+  const together: Together = {};
+  for (const island of ISLANDS) {
+    const count = countHelpers(world, island);
+    if (count > 0) together[island] = count;
+  }
+  return { pips, rainbows, things, together };
+}
+
+export function hasBoat(together: Together, island: Island): boolean {
+  return (together[island] ?? 0) >= BOAT_HELPERS;
+}
+
+/** Whether steps lead down to an island from the one above. */
+export function hasBridge(together: Together, island: Island): boolean {
+  const above = ISLANDS[ISLANDS.indexOf(island) - 1];
+  return (
+    above !== undefined &&
+    [above, island].every((end) => (together[end] ?? 0) >= BRIDGE_HELPERS)
+  );
+}
+
+function countHelpers({ helpers }: StoredWorld, island: Island) {
+  return Object.keys(helpers[island] ?? {}).length;
+}
+
+/** Grows what only comes from playing together, one thing per nudge. */
+function growTogether(world: StoredWorld, island: Island, now: number) {
+  const count = countHelpers(world, island);
+  const own = world.things.filter((thing) => thing.island === island);
+  const kind = (Object.keys(KINDS) as Kind[])
+    .filter((candidate) => {
+      const { helpers }: KindRule = KINDS[candidate];
+      return (
+        helpers !== undefined &&
+        helpers <= count &&
+        own.every((thing) => thing.kind !== candidate)
+      );
+    })
+    .toSorted((a, b) => getHelpers(a) - getHelpers(b))[0];
+  if (!kind) return;
+
+  const { row } = KINDS[kind];
+  const inRow = own.filter((thing) => isIn(thing, row));
+  const middle = (slot: number) => Math.abs((SLOTS[slot]?.x ?? 0) - 0.5);
+  let slot = getFreeSlots(own, row).toSorted(
+    (a, b) => middle(a) - middle(b)
+  )[0];
+  if (inRow.length >= ROOM[row] || slot === undefined) {
+    // It takes the place of what was forgotten the longest.
+    const oldest = inRow
+      .filter((thing) => getHelpers(thing.kind) === 0)
+      .toSorted((a, b) => a.tended - b.tended)[0];
+    if (!oldest) return;
+    ({ slot } = oldest);
+    world.things = world.things.filter((thing) => thing !== oldest);
+  }
+  world.things.push({ born: now, island, kind, slot, stage: 2, tended: now });
+}
+
+function getHelpers(kind: Kind): number {
+  const { helpers }: KindRule = KINDS[kind];
+  return helpers ?? 0;
 }
 
 function moveIn(
@@ -269,6 +377,7 @@ function grow(
 
 /** A rainbow makes everything on an island grow and stay longer. */
 function shine(world: StoredWorld, island: Island, now: number) {
+  world.rainbows.push({ island, time: now });
   for (const thing of world.things)
     if (thing.island === island) tend(thing, now);
   for (const pip of world.pips) if (pip.island === island) pip.tended = now;

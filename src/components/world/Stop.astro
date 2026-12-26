@@ -41,6 +41,77 @@ const { cloud = 0, island } = Astro.props;
     margin-top: clamp(14px, 3vw, 44px);
   }
 
+  /* Steps beside the text, from the island above down to this one. There is
+     only room for them on wide screens. */
+  .stop-content > :global(.bridge) {
+    display: none;
+  }
+
+  @media (min-width: 1300px) {
+    .stop-content > :global(.bridge) {
+      position: absolute;
+      top: -110px;
+      bottom: -70px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 132px;
+    }
+
+    .stop-content > :global(.bridge.is-left) {
+      right: calc(100% - 4px);
+    }
+
+    .stop-content > :global(.bridge.is-right) {
+      left: calc(100% - 4px);
+    }
+
+    .stop:has(:global(.bridge.is-left)) :global(.stop-cloud.is-left),
+    .stop:has(:global(.bridge.is-right)) :global(.stop-cloud.is-right) {
+      opacity: 0;
+    }
+  }
+
+  .stop :global(.stop-cloud) {
+    transition: opacity 0.6s ease;
+  }
+
+  :global(.bridge .step) {
+    width: 82px;
+  }
+
+  :global(.bridge .step:nth-child(even)) {
+    margin-left: 48px;
+  }
+
+  :global(.bridge svg) {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  :global(.traveller) {
+    position: absolute;
+    top: -40px;
+    left: -20px;
+    width: 40px;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.bridge .step) {
+      animation: step-appear 0.8s cubic-bezier(0.25, 1.6, 0.4, 1) backwards;
+      animation-delay: calc(var(--i) * 130ms);
+    }
+  }
+
+  @keyframes step-appear {
+    from {
+      opacity: 0;
+      scale: 0.2;
+    }
+  }
+
   /* Only the middle of an island fits on a phone, and less of its cloud. */
   @media (max-width: 759px) {
     .stop > :global(.island) {

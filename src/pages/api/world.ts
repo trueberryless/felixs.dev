@@ -1,7 +1,6 @@
 import { isVisitorId } from "@/lib/presence";
 import {
-  type StoredWorld,
-  type World,
+  getPublicWorld,
   isTooEager,
   nudgeWorld,
   parseNudge,
@@ -47,8 +46,3 @@ export const POST: APIRoute = async ({ request }) => {
     status: isRefused ? 429 : 200,
   });
 };
-
-/** Leaves out who did what. */
-function getPublicWorld({ pips, things }: StoredWorld): World {
-  return { pips, things };
-}

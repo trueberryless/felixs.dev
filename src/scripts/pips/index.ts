@@ -11,8 +11,10 @@ import { Ground, findIslands } from "./grounds";
 import { CHILDHOOD_MS, type NewPip, Pip, RADIUS } from "./pip";
 import { watchPlay } from "./play";
 import { puff, say, sparkle } from "./puffs";
+import { growRainbow } from "./rainbow";
 import { updateScenery } from "./scenery";
 import { isFreeSpot } from "./spot";
+import { startTravels, updateTogether } from "./together";
 import { fetchWorld, sendNudge } from "./world-client";
 
 import styles from "@/styles/pips.css?inline";
@@ -32,7 +34,7 @@ const BOND_MS = 2000;
 const WINK_AFTER_MS = 620;
 /** How long a Pip looks around before it flies home. */
 const HOMESICK_MS = 2600;
-const REFRESH_MS = 20_000;
+const REFRESH_MS = 12_000;
 const LEAP = 300;
 
 /** Two drops that were one. */
@@ -71,6 +73,7 @@ let world: World | undefined;
 let frame = 0;
 let last = 0;
 let page = 0;
+const seenRainbows = new Set<string>();
 
 const colony: Colony = {
   cheer,
@@ -300,6 +303,15 @@ function show(next: World) {
   const isFirst = world === undefined;
   world = next;
   updateScenery(next);
+  updateTogether(next.together);
+  for (const { island, time } of next.rainbows) {
+    const key = `${island}-${time}`;
+    if (seenRainbows.has(key)) continue;
+    seenRainbows.add(key);
+    // Everyone who is here sees the rainbows of the others.
+    const ground = islands.find((other) => other.island === island);
+    if (!isFirst && ground && growRainbow(ground)) cheer(ground);
+  }
 
   const known = new Set(pips.flatMap(({ worldId }) => worldId ?? []));
   for (const { born, id, island, tint, x } of next.pips) {
@@ -461,7 +473,10 @@ function start() {
 
   watchPlay(colony);
   watchGarden(colony);
-  if (!reducedMotion.matches) startDaydreams(colony);
+  if (!reducedMotion.matches) {
+    startDaydreams(colony);
+    startTravels();
+  }
   openPage();
 }
 

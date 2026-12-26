@@ -5,11 +5,13 @@ const STAY_MS = 16_000;
 const FADE_MS = 1400;
 const WIDTH = 17;
 
-/** A rainbow that grows out of an island and stands behind it for a while. */
-export function growRainbow({ host }: Ground) {
+/**
+ * A rainbow that grows out of an island and stands behind it for a while.
+ * Tells whether it did, since one at a time is more special.
+ */
+export function growRainbow({ host }: Ground): boolean {
   const island = host.closest("[data-island]");
-  // One at a time is more special.
-  if (!island || island.querySelector(".island-rainbow")) return;
+  if (!island || island.querySelector(".island-rainbow")) return false;
   const rainbow = document.createElement("div");
   rainbow.className = "island-rainbow";
   rainbow.innerHTML = `<svg viewBox="0 0 1200 430">${BANDS.map((hue, index) => {
@@ -21,4 +23,5 @@ export function growRainbow({ host }: Ground) {
     rainbow.toggleAttribute("data-old", true);
     setTimeout(() => rainbow.remove(), FADE_MS);
   }, STAY_MS);
+  return true;
 }
