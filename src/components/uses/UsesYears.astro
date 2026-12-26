@@ -40,6 +40,7 @@ const describe = (item: UseItem) =>
                   <li style={`--i: ${index}`}>
                     <span
                       class="uses-year-item"
+                      data-dot
                       data-dropped={item.status === "dropped" || undefined}
                       data-label={describe(item)}
                     >

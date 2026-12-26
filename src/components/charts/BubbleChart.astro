@@ -99,6 +99,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
           class="bubble-group"
           href={circle.href}
           aria-label={circle.title}
+          data-dot
           data-tip={circle.title}
           style={`--i: ${circle.index}`}
         >
@@ -112,6 +113,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
           aria-pressed="false"
           aria-label={circle.title}
           data-key={circle.key}
+          data-dot
           data-tip={circle.title}
           style={`--i: ${circle.index}`}
         >
@@ -120,6 +122,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
       ) : (
         <g
           class="bubble-group"
+          data-dot
           data-tip={circle.title}
           style={`--i: ${circle.index}`}
         >
@@ -299,8 +302,12 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
 
   @media (hover: hover) {
     .bubble-group:is(:hover, :focus-visible) .bubble {
-      scale: 1.02;
       fill: color-mix(in oklch, var(--accent) 88%, transparent);
+    }
+
+    .bubble-group:focus-visible .bubble,
+    :global(:root:not(.has-dot)) .bubble-group:hover .bubble {
+      scale: 1.02;
       stroke: var(--text);
       stroke-width: 2;
     }

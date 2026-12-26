@@ -2,7 +2,7 @@
 const FULL_STRETCH_SPEED = 4200;
 const MAX_STRETCH = 0.62;
 /** Shorter targets are text, which needs air around it. */
-const TEXT_HEIGHT = 28;
+export const TEXT_HEIGHT = 28;
 const TEXT_MARGIN = { x: 9, y: 5 };
 /** Wide bare rows start at the text's edge, so they need air at the sides. */
 const ROW_WIDTH = 200;

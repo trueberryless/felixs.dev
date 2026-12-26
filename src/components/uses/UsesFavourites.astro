@@ -14,7 +14,7 @@ const { items } = Astro.props;
   {items.map((item, index) => (
     <li class="uses-favourite" style={`--i: ${index}`}>
       {item.url ? (
-        <a class="uses-favourite-link" href={item.url} data-reacts>
+        <a class="uses-favourite-link" href={item.url} data-dot>
           <span class="uses-favourite-art">
             <UseIcon class="uses-favourite-icon" item={item} size={76} eager />
           </span>
@@ -24,7 +24,7 @@ const { items } = Astro.props;
           </span>
         </a>
       ) : (
-        <span class="uses-favourite-link">
+        <span class="uses-favourite-link" data-dot>
           <span class="uses-favourite-art">
             <UseIcon class="uses-favourite-icon" item={item} size={76} eager />
           </span>

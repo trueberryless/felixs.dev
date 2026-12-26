@@ -50,17 +50,72 @@ test.describe("dot cursor", () => {
       .toBeLessThan(1);
   });
 
-  test("stays a dot over things that move by themselves", async ({ page }) => {
+  test("fits a book in 3D", async ({ page }) => {
     await page.goto("/404");
-    await page
-      .locator(".back-link")
-      .evaluate((link) => link.setAttribute("data-reacts", ""));
-    await movePointerTo(page, ".back-link");
+    await page.locator(".back-link").evaluate((link) => {
+      link.insertAdjacentHTML(
+        "afterend",
+        `<a id="book" data-dot style="display: block; width: 140px; margin: 40px auto">
+          <div class="book-3d" style="--t: 24px; position: relative; height: 210px; transform-style: preserve-3d; transform: perspective(1000px) rotateY(-35deg) rotateX(15deg)"></div>
+        </a>`
+      );
+    });
+    await movePointerTo(page, "#book");
+    await expect(page.locator("#dot")).toHaveAttribute("data-kind", "solid");
 
-    await expect(page.locator("#dot")).toHaveAttribute("data-kind", "dot");
     await expect
-      .poll(async () => (await page.locator(".dot-body").boundingBox())!.width)
-      .toBeLessThan(20);
+      .poll(() =>
+        page.evaluate(() => {
+          const body = document.querySelector<HTMLElement>(".dot-body")!;
+          const { bottom, left, right, top } = body.getBoundingClientRect();
+          const corners = [...document.querySelectorAll(".book-3d span")].map(
+            (corner) => corner.getBoundingClientRect()
+          );
+          const xs = corners.map(({ x }) => x);
+          const ys = corners.map(({ y }) => y);
+          const margins = [
+            Math.min(...xs) - left,
+            right - Math.max(...xs),
+            Math.min(...ys) - top,
+            bottom - Math.max(...ys),
+          ];
+          return Math.max(...margins.map((margin) => Math.abs(margin - 7)));
+        })
+      )
+      .toBeLessThan(0.5);
+    await expect(page.locator(".dot-body")).toHaveCSS("clip-path", /^polygon/);
+  });
+
+  test("wraps only the name in the header", async ({ page }) => {
+    await page.goto("/books");
+    await movePointerTo(page, ".logo");
+
+    await expect
+      .poll(async () => {
+        const name = (await page.locator(".logo").boundingBox())!;
+        const box = (await page.locator(".dot-body").boundingBox())!;
+        return Math.abs(box.width - name.width - 18);
+      })
+      .toBeLessThan(1);
+    expect((await page.locator(".logo").boundingBox())!.width).toBeLessThan(
+      140
+    );
+  });
+
+  test("keeps its looks when the page's styles are replaced", async ({
+    page,
+  }) => {
+    await page.goto("/books");
+    await movePointerTo(page, LINK);
+    await page.evaluate(() => {
+      for (const style of document.head.querySelectorAll(
+        "style, link[rel='stylesheet']"
+      ))
+        style.remove();
+    });
+
+    await expect(page.locator("#dot")).toHaveCSS("border-top-width", "0px");
+    await expect(page.locator("#dot")).toHaveCSS("width", "0px");
   });
 
   test("stays exactly at the pointer", async ({ page }) => {

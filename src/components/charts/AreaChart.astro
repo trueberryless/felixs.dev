@@ -71,7 +71,7 @@ const labelEvery = Math.max(1, Math.ceil(points.length / MAX_LABELS));
   <path class="area-fill" d={area} fill={`url(#${id})`}></path>
   <path class="area-line" d={line} pathLength="1"></path>
   {coordinates.map((point, index) => (
-    <g class="area-point">
+    <g class="area-point" data-dot>
       <rect
         class="area-hit"
         x={point.x - step / 2}

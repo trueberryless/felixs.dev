@@ -61,7 +61,7 @@ const compact = new Intl.NumberFormat("en-US", {
   })}
   <polygon class="radar-shape" points={polygon}></polygon>
   {points.map(({ activity, label: position, x, y }, index) => (
-    <g class="radar-point" style={`--i: ${index}`}>
+    <g class="radar-point" data-dot style={`--i: ${index}`}>
       <circle class="radar-dot" cx={x} cy={y} r="4.5" />
       <text
         class="radar-label"

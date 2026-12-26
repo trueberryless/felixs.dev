@@ -1,3 +1,10 @@
+import {
+  type Outline,
+  type Point,
+  getBounds,
+  getBoxOutline,
+  mixOutlines,
+} from "@/lib/dot-outline";
 import { getStretchTransform, getStretchVector } from "@/lib/dot-shape";
 import {
   type SpringFeel,
@@ -7,16 +14,17 @@ import {
   stepSpring,
 } from "@/lib/spring";
 
-import styles from "@/styles/dot.css?inline";
-
 import { adoptStyles } from "../adopt-styles";
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
 import {
+  type DotShape,
   type DotTarget,
   RESTING_TARGET,
   findTarget,
   getShape,
 } from "./targets";
+
+import styles from "@/styles/dot.css?inline";
 
 // Only draws the cursor. Hit testing stays native, so clicks are untouched.
 // The dot always sits exactly at the pointer or its target. Springs only carry
@@ -31,6 +39,8 @@ const PRESSED_DOT_SCALE = 0.72;
 const STRETCH_SIZE = 16;
 /** Moving this far during the opening takes the dot out of the name. */
 const TAKEOVER_DISTANCE = 16;
+/** How long to keep watching a target that may still start to move. */
+const LINGER_MS = 600;
 
 const root = document.documentElement;
 const dot = document.createElement("div");
@@ -42,6 +52,7 @@ const width = createSpring();
 const height = createSpring();
 const radius = createSpring();
 const press = createSpring(1);
+const blend = createSpring(1);
 const stretchX = createSpring();
 const stretchY = createSpring();
 const springs = [offsetX, offsetY, width, height, radius, press];
@@ -56,11 +67,11 @@ let isHitStale = false;
 let needsRebase = false;
 let frame = 0;
 let last = 0;
-
-interface Point {
-  x: number;
-  y: number;
-}
+let lingerUntil = 0;
+let lastShape: DotShape | undefined;
+/** What is drawn while the dot is, or was just, the outline of a solid. */
+let outline: Outline | undefined;
+let previousOutline: Outline = [];
 
 function build() {
   dot.id = "dot";
@@ -83,7 +94,7 @@ function setTarget(next: DotTarget) {
 }
 
 function isHeld({ kind }: DotTarget) {
-  return kind === "wrap" || kind === "stop";
+  return kind !== "dot" && kind !== "caret";
 }
 
 function step(now: number) {
@@ -98,8 +109,14 @@ function step(now: number) {
   }
 
   const shape = getShape(target, pointer);
+  if (needsRebase && (shape.outline || outline)) {
+    previousOutline = outline ?? getSpringOutline();
+    jumpTo(blend, 0);
+    blend.target = 1;
+  }
   // Another width means the next line of a link or a control that changed.
-  if (needsRebase || Math.abs(shape.width - width.target) > 1) {
+  const isResized = !shape.outline && Math.abs(shape.width - width.target) > 1;
+  if (needsRebase || isResized) {
     needsRebase = false;
     offsetX.value = position.x - shape.x;
     offsetY.value = position.y - shape.y;
@@ -110,8 +127,17 @@ function step(now: number) {
 
   stepSpring(offsetX, TRAVEL, seconds);
   stepSpring(offsetY, TRAVEL, seconds);
-  for (const spring of [width, height, radius, press])
+  for (const spring of [width, height, radius, press, blend])
     stepSpring(spring, MORPH, seconds);
+  const isBlending = !isResting(blend, 0.002);
+  outline =
+    shape.outline || (outline && isBlending)
+      ? mixOutlines(
+          previousOutline,
+          shape.outline ?? getSpringOutline(),
+          isBlending ? blend.value : 1
+        )
+      : undefined;
 
   const next = { x: shape.x + offsetX.value, y: shape.y + offsetY.value };
   const stretch = getStretchVector(
@@ -124,30 +150,67 @@ function step(now: number) {
   for (const spring of stretches) stepSpring(spring, WOBBLE, seconds);
   paint();
 
+  if (isHeld(target) && hasMoved(shape)) lingerUntil = now + LINGER_MS;
+  lastShape = shape;
   const isSettled =
+    now > lingerUntil &&
+    !isBlending &&
     springs.every((spring) => isResting(spring)) &&
     stretches.every((spring) => isResting(spring, 0.002));
   if (isSettled) last = 0;
   else frame = requestAnimationFrame(step);
 }
 
+function hasMoved(shape: DotShape) {
+  const before = lastShape;
+  if (!before) return true;
+  const change = (["height", "width", "x", "y"] as const).reduce(
+    (sum, side) => sum + Math.abs(shape[side] - before[side]),
+    0
+  );
+  return change > 0.05;
+}
+
+function getSpringOutline() {
+  return getBoxOutline({
+    height: height.value,
+    radius: radius.value,
+    width: width.value,
+  });
+}
+
 function paint() {
-  const w = Math.max(1, width.value);
-  const h = Math.max(1, height.value);
+  const bounds = outline && getBounds(outline);
+  const w = Math.max(1, bounds?.width ?? width.value);
+  const h = Math.max(1, bounds?.height ?? height.value);
+  const x = position.x + (bounds?.x ?? 0);
+  const y = position.y + (bounds?.y ?? 0);
   const share = Math.min(1, STRETCH_SIZE / Math.max(w, h));
   const { angle, long, short } = getStretchTransform(
     stretchX.value * share,
     stretchY.value * share
   );
-  dot.style.transform = `translate3d(${position.x.toFixed(2)}px, ${position.y.toFixed(2)}px, 0)`;
+  dot.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
   body.style.width = `${w.toFixed(2)}px`;
   body.style.height = `${h.toFixed(2)}px`;
-  body.style.borderRadius = `${Math.max(0, radius.value).toFixed(2)}px`;
+  body.style.borderRadius = outline
+    ? "0"
+    : `${Math.max(0, radius.value).toFixed(2)}px`;
+  body.style.clipPath =
+    outline && bounds
+      ? `polygon(${outline
+          .map(
+            (point) =>
+              `${(point.x - bounds.x + w / 2).toFixed(2)}px ${(point.y - bounds.y + h / 2).toFixed(2)}px`
+          )
+          .join(", ")})`
+      : "";
   const turn = angle.toFixed(4);
   body.style.transform = `translate(-50%, -50%) scale(${press.value.toFixed(3)}) rotate(${turn}rad) scale(${long.toFixed(3)}, ${short.toFixed(3)}) rotate(${-turn}rad)`;
 }
 
 function wake() {
+  lingerUntil = performance.now() + LINGER_MS;
   if (pointer) frame ||= requestAnimationFrame(step);
 }
 
@@ -160,6 +223,8 @@ function show(from: Point & { size: number }) {
   jumpTo(width, from.size);
   jumpTo(height, from.size);
   jumpTo(radius, from.size / 2);
+  jumpTo(blend, 1);
+  outline = undefined;
   needsRebase = true;
   if (!dot.matches(":popover-open")) dot.showPopover();
   root.classList.add("has-dot");
