@@ -4,17 +4,15 @@ import { type Glance, getGlance, stepGlance } from "@/lib/glance";
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 /** How far eyes wander, in the units of a pip that is 44 wide. */
 const EYES = 5;
-const LEAN_DEGREES = 9;
 
 interface Onlooker extends Point {
-  body: SVGElement;
   eyes: SVGElement;
   glance: Glance;
   /** Everyone takes a different time to notice, in milliseconds. */
   lag: number;
 }
 
-/** Lets the pips of a chart look at the pointer and lean towards it. */
+/** Lets the pips of a chart look at the pointer. */
 class PipOnlookers extends HTMLElement {
   #cleanup = new AbortController();
   #frame = 0;
@@ -31,7 +29,6 @@ class PipOnlookers extends HTMLElement {
     this.#onlookers = [
       ...this.querySelectorAll<SVGElement>("[data-onlooker]"),
     ].map((body, index) => ({
-      body,
       eyes: body.querySelector<SVGElement>("[data-eyes]")!,
       glance: { x: 0, y: 0 },
       lag: 80 + ((index * 61) % 110),
@@ -104,7 +101,6 @@ class PipOnlookers extends HTMLElement {
       isMoving = true;
       onlooker.glance = glance;
       onlooker.eyes.style.translate = `${(glance.x * EYES).toFixed(2)}px ${(glance.y * EYES).toFixed(2)}px`;
-      onlooker.body.style.rotate = `${(glance.x * LEAN_DEGREES).toFixed(2)}deg`;
     }
     if (isMoving && this.#isVisible) {
       this.#frame = requestAnimationFrame(this.#draw);
