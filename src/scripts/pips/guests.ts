@@ -1,9 +1,11 @@
 import type { Point } from "@/lib/dot-outline";
+import { findPlace, getAir, spaceOut } from "@/lib/places";
 import { HUES } from "@/lib/scenery";
 import { type Guest, MAX_SAMPLES, type Sample } from "@/lib/visits";
 
+import type { Colony } from ".";
 import type { Ground } from "./grounds";
-import { Pip } from "./pip";
+import { Pip, RADIUS } from "./pip";
 import { puff, say } from "./puffs";
 
 // Everyone who is on the same page right now flies over the meadow as a Pip
@@ -20,18 +22,23 @@ const HEIGHT = 165;
 /** Visitors who rest this long sit down in the grass. */
 const REST_MS = 3000;
 const SPEED = 7;
-const SEAT = 58;
-const BLINK_MS = 2600;
+/** They land gently, and never two at the same time. */
+const LANDING_SPEED = 2.2;
+const LANDING_MS = 2600;
+const BETWEEN_LANDINGS_MS = 650;
+/** More would be a crowd, so each needs this much of the meadow. */
+const WIDTH_PER_GUEST = 190;
+const IDLE_MS = 1700;
 const LEAVE_MS = 700;
 const GREETINGS = ["hello!", "hi there", "hey!", "wheee"];
 
 interface Friend {
   height: number;
-  /** Where it stays before its visitor moves. */
-  home: number;
-  /** Keeps two with the same way apart. */
-  aside: number;
+  /** When it comes in for a landing. */
+  arrival: number;
   last: Sample | undefined;
+  /** Where it sits while its visitor rests. */
+  seat: number | undefined;
   /** When the last thing it did was. */
   moved: number;
   pip: Pip;
@@ -49,6 +56,8 @@ let timer = 0;
 let frame = 0;
 let before = 0;
 let pointer: Point | undefined;
+let colony: Colony | undefined;
+let nextLanding = 0;
 
 /** Moves on to the visitors of another page. */
 export function visit(next: Ground | undefined) {
@@ -56,11 +65,13 @@ export function visit(next: Ground | undefined) {
   for (const { pip } of friends.values()) pip.element.remove();
   friends.clear();
   samples = [];
+  nextLanding = 0;
   ground = next;
   void meet();
 }
 
-export function watchGuests() {
+export function watchGuests(home: Colony) {
+  colony = home;
   addEventListener(
     "pointermove",
     (event) => {
@@ -79,10 +90,27 @@ export function watchGuests() {
     else void meet();
   });
   setInterval(() => {
-    for (const { pip } of friends.values())
-      if (Math.random() < 0.6) pip.feel("blink", 110);
-    if (friends.size > 0 && !document.hidden) wake();
-  }, BLINK_MS);
+    if (document.hidden) return;
+    // Everyone in their own time, so they never do the same at once.
+    for (const friend of friends.values())
+      setTimeout(() => idle(friend), Math.random() * IDLE_MS);
+  }, IDLE_MS);
+}
+
+function idle(friend: Friend) {
+  const { pip } = friend;
+  if (!pip.element.isConnected) return;
+  // Someone who can't make room may sit too close, so it moves on.
+  if (friend.seat !== undefined && isCramped(friend)) {
+    friend.seat = findSeat(pip.ground, friend.seat, friend);
+    pip.hop(220);
+  }
+  const chance = Math.random();
+  if (chance < 0.42) pip.feel("blink", 110);
+  else if (chance < 0.46) pip.feel("wink", 450);
+  else if (chance < 0.54) pip.hop(150 + Math.random() * 90);
+  else if (chance < 0.6) pip.wobble(2 + Math.random() * 2);
+  wake();
 }
 
 function note({ clientX, clientY }: PointerEvent, isTap: boolean) {
@@ -139,8 +167,9 @@ async function meet() {
   timer = window.setTimeout(meet, friends.size > 0 ? TOGETHER_MS : ALONE_MS);
 }
 
-function welcome({ guests }: { guests: Guest[] }, here: Ground) {
+function welcome({ guests: all }: { guests: Guest[] }, here: Ground) {
   const now = performance.now();
+  const guests = all.slice(0, Math.floor(here.width / WIDTH_PER_GUEST));
   for (const { name, time, tint, way } of guests) {
     const known = friends.get(name) ?? arrive(name, tint, here);
     if (known.time === time) continue;
@@ -157,37 +186,64 @@ function welcome({ guests }: { guests: Guest[] }, here: Ground) {
 
 function arrive(name: string, tint: number, here: Ground): Friend {
   const now = Date.now();
-  const seed = Number.parseInt(name.slice(4, 8), 16) / 0xff_ff;
+  const arrival = Math.max(performance.now(), nextLanding);
+  nextLanding = arrival + BETWEEN_LANDINGS_MS * (0.6 + Math.random());
+  const wish = here.width * Math.random();
+  const seat = findSeat(here, wish);
   const pip = new Pip({
     born: now,
     ground: here,
     grown: now,
     hue: HUES[tint] ?? 0,
-    x: here.width * (0.15 + seed * 0.7),
+    x: seat + (Math.random() - 0.5) * 90,
     y: 0,
   });
   // Its visitor holds it.
   pip.isGuest = true;
   pip.isHeld = true;
   pip.element.dataset.guest = "";
+  pip.element.hidden = true;
   here.element.append(pip.element);
   const friend: Friend = {
-    aside: (seed - 0.5) * 110,
-    height: reducedMotion.matches ? 0 : HEIGHT * 1.6,
-    home: pip.x,
+    arrival,
+    height: reducedMotion.matches ? 0 : HEIGHT * (1.5 + Math.random()),
     last: undefined,
-    moved: performance.now(),
+    moved: arrival - REST_MS,
     pip,
+    seat,
     time: 0,
     way: [],
   };
   friends.set(name, friend);
-  setTimeout(() => {
-    pip.feel("happy", 1400);
-    say(pip, GREETINGS[Math.floor(seed * GREETINGS.length)] ?? "hi");
-    wake();
-  }, 1300);
+  const words = GREETINGS[Math.floor(Math.random() * GREETINGS.length)] ?? "hi";
+  setTimeout(
+    () => {
+      if (!pip.element.isConnected) return;
+      pip.feel("happy", 1400);
+      say(pip, words);
+      wake();
+    },
+    arrival - performance.now() + 1500 + Math.random() * 1200
+  );
   return friend;
+}
+
+function isCramped({ pip }: Friend): boolean {
+  return [...(colony?.pips ?? []), ...getGuests()].some((other) => {
+    const x = other === pip ? undefined : other.getPlace(pip.ground);
+    return x !== undefined && Math.abs(x - pip.x) < RADIUS * 2 + 4;
+  });
+}
+
+/** Everybody sits somewhere else, however close their pointers are. */
+function findSeat(here: Ground, wish: number, own?: Friend): number {
+  const seats = [...friends.values()].flatMap((friend) =>
+    friend === own ? [] : (friend.seat ?? friend.pip.x)
+  );
+  const residents = (colony?.pips ?? []).flatMap(
+    (pip) => pip.getPlace(here) ?? []
+  );
+  return findPlace(here.edges, wish, [...seats, ...residents]);
 }
 
 function depart(name: string, { pip }: Friend) {
@@ -197,10 +253,15 @@ function depart(name: string, { pip }: Friend) {
   setTimeout(() => pip.element.remove(), LEAVE_MS);
 }
 
+/** Everyone who is visiting, wherever they are right now. */
+export function getGuests(): Pip[] {
+  return [...friends.values()].map(({ pip }) => pip);
+}
+
 /** The visitors who sit in the grass, so the others can make room. */
 export function getSitting(): Pip[] {
   return [...friends.values()]
-    .filter(({ height }) => height < 30)
+    .filter(({ height, pip }) => height < 30 && !pip.element.hidden)
     .map(({ pip }) => pip);
 }
 
@@ -213,35 +274,71 @@ function step(now: number) {
   const seconds = before ? Math.min(now - before, 50) / 1000 : 1 / 60;
   before = now;
   let isAwake = false;
-  for (const friend of friends.values())
-    isAwake = follow(friend, seconds, now) || isAwake;
+  const present: Friend[] = [];
+  for (const friend of friends.values()) {
+    if (now < friend.arrival) isAwake = true;
+    else present.push(friend);
+  }
+  for (const friend of present) replay(friend, now);
+  const targets = getTargets(present);
+  for (const [index, friend] of present.entries())
+    isAwake = follow(friend, targets[index] ?? 0, seconds, now) || isAwake;
+  // The others make room for whoever comes down.
+  colony?.wake();
   if (isAwake) wake();
   else before = 0;
 }
 
-/** Goes where the visitor went, and tells whether there is more to come. */
-function follow(friend: Friend, seconds: number, now: number): boolean {
+/** Catches up with what the visitor did in the meantime. */
+function replay(friend: Friend, now: number) {
   const { pip, way } = friend;
+  pip.element.hidden = false;
   while (way[0] && way[0].time <= now) {
     friend.last = way.shift();
     friend.moved = now;
+    friend.seat = undefined;
     if (friend.last?.isTap) {
       pip.feel("happy", 900);
       pip.hop(280);
       puff(pip, "heart");
     }
   }
+  if (now - friend.moved > REST_MS)
+    friend.seat ??= findSeat(pip.ground, getWish(friend), friend);
+}
 
-  const { last } = friend;
-  const isResting = now - friend.moved > REST_MS;
-  const x = last ? (0.05 + last.x * 0.9) * pip.ground.width : friend.home;
+function getWish({ last, pip }: Friend): number {
+  const { from, to } = pip.ground.edges;
+  return last ? from + last.x * (to - from) : pip.x;
+}
+
+/** Where everyone goes, next to each other even if their pointers are not. */
+function getTargets(present: Friend[]): number[] {
+  const here = present[0]?.pip.ground;
+  if (!here) return [];
+  const size = RADIUS * 2;
+  return spaceOut(
+    present.map((friend) => friend.seat ?? getWish(friend)),
+    size + getAir(here.width, present.length, size) / 2,
+    here.edges
+  );
+}
+
+/** Flies on, and tells whether there is more to come. */
+function follow(
+  friend: Friend,
+  target: number,
+  seconds: number,
+  now: number
+): boolean {
+  const { last, pip, seat, way } = friend;
   const height =
-    isResting || !last || reducedMotion.matches
+    seat !== undefined || !last || reducedMotion.matches
       ? 0
       : Math.max(0, 1 - last.y / 0.9) * HEIGHT;
-  const share = reducedMotion.matches ? 1 : 1 - Math.exp(-SPEED * seconds);
-  const isCrowded = stepAside(friend, seconds);
-  const left = { x: x + friend.aside - pip.x, y: height - friend.height };
+  const left = { x: target - pip.x, y: height - friend.height };
+  const speed = now - friend.arrival < LANDING_MS ? LANDING_SPEED : SPEED;
+  const share = reducedMotion.matches ? 1 : 1 - Math.exp(-speed * seconds);
   pip.x += left.x * share;
   friend.height += left.y * share;
   pip.land();
@@ -250,19 +347,7 @@ function follow(friend: Friend, seconds: number, now: number): boolean {
   pip.lookAt(pointer && pip.ground.toLocal(pointer));
   const isMoving = Math.hypot(left.x, left.y) > 0.4;
   const isBusy = pip.step(seconds, now);
-  return isBusy || isCrowded || isMoving || way.length > 0 || !isResting;
-}
-
-/** Visitors who sit on the same spot move apart. */
-function stepAside(friend: Friend, seconds: number): boolean {
-  for (const other of friends.values()) {
-    if (other === friend) return false;
-    const gap = friend.pip.x - other.pip.x;
-    if (Math.abs(gap) > SEAT || friend.height + other.height > SEAT) continue;
-    friend.aside += (gap < 0 ? -1 : 1) * SEAT * 2 * seconds;
-    return true;
-  }
-  return false;
+  return isBusy || isMoving || way.length > 0 || seat === undefined;
 }
 
 function getId() {

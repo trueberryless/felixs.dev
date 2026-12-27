@@ -48,6 +48,12 @@ export class Ground {
     return this.host.clientWidth;
   }
 
+  /** Between these, Pips are whole on the screen. */
+  get edges() {
+    const room = Math.max(34, this.width * 0.04);
+    return { from: room, to: this.width - room };
+  }
+
   /** How far down the grass is at a spot, if this is an island. */
   getFloor(x: number): number | undefined {
     if (!this.island) return undefined;
@@ -73,6 +79,13 @@ export class Ground {
   toScreen({ x, y }: Point): Point {
     return { x: x + this.origin.x, y: y + this.origin.y };
   }
+}
+
+/** Only Pips around the screen need any work. */
+export function isNear({ ground }: { ground: Ground }): boolean {
+  if (!ground.island) return true;
+  const { y } = ground.origin;
+  return y > -700 && y < innerHeight + 200;
 }
 
 export function findIslands(): Ground[] {

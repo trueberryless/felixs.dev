@@ -1,5 +1,6 @@
 import type { Circle, Point } from "@/lib/dot-outline";
 import { getGooPath } from "@/lib/goo";
+import { findPlace } from "@/lib/places";
 import { HUES } from "@/lib/scenery";
 import type { Nudge, World } from "@/lib/world";
 
@@ -7,8 +8,8 @@ import { adoptStyles } from "../adopt-styles";
 import { keepInside, spread } from "./crowd";
 import { startDaydreams } from "./daydreams";
 import { watchGarden } from "./garden";
-import { Ground, findIslands } from "./grounds";
-import { getSitting, visit, watchGuests } from "./guests";
+import { Ground, findIslands, isNear } from "./grounds";
+import { getGuests, getSitting, visit, watchGuests } from "./guests";
 import { CHILDHOOD_MS, type NewPip, Pip, RADIUS } from "./pip";
 import { watchPlay } from "./play";
 import { puff, say, sparkle } from "./puffs";
@@ -38,8 +39,8 @@ const HOMESICK_MS = 2600;
 const REFRESH_MS = 12_000;
 const LEAP = 300;
 /** How much of a meadow each Pip needs. */
-const WIDTH_PER_PIP = 76;
-const ROOM = 86;
+const WIDTH_PER_PIP = 150;
+const ROOM = 96;
 
 /** Two drops that were one. */
 interface Bond {
@@ -180,19 +181,10 @@ function moveIn({ ground, worldId, x }: Pip) {
 
 /** A place on the grass near a spot, away from everyone who stands there. */
 function getFreePlace(ground: Ground, near: number): number {
-  const others = pips.filter((pip) => pip.ground === ground);
-  const places = Array.from(
-    { length: 17 },
-    (_, index) => ground.width * (0.08 + (index / 16) * 0.84)
+  const taken = [...pips, ...getGuests()].flatMap(
+    (pip) => pip.getPlace(ground) ?? []
   );
-  const getCost = (place: number) => {
-    const nearest = Math.min(
-      110,
-      ...others.map(({ x }) => Math.abs(x - place))
-    );
-    return Math.abs(place - near) * 0.6 - nearest * 3 + Math.random() * 30;
-  };
-  return places.toSorted((a, b) => getCost(a) - getCost(b))[0] ?? near;
+  return findPlace(ground.edges, near, taken);
 }
 
 function findNearestIsland(at: Point): { ground: Ground | undefined } {
@@ -335,7 +327,14 @@ function show(next: World) {
       newcomer.worldId = id;
       continue;
     }
-    arrive({ born, ground, hue: HUES[tint] ?? 0, id, isFirst, place });
+    arrive({
+      born,
+      ground,
+      hue: HUES[tint] ?? 0,
+      id,
+      isFirst,
+      place: isFirst ? place : getFreePlace(ground, place),
+    });
   }
 
   if (isFirst) for (const ground of islands) makeRoom(ground);
@@ -425,13 +424,6 @@ function wake() {
   frame ||= requestAnimationFrame(step);
 }
 
-/** Only islands around the screen need any work. */
-export function isNear({ ground }: Pip) {
-  if (!ground.island) return true;
-  const { y } = ground.origin;
-  return y > -700 && y < innerHeight + 200;
-}
-
 function drawGoo() {
   if (bonds.length === 0) return;
   const paths = new Map<Ground, string>();
@@ -500,7 +492,7 @@ function start() {
 
   watchPlay(colony);
   watchGarden(colony);
-  watchGuests();
+  watchGuests(colony);
   watchScene((at) => sparkle(sky, at, 6));
   if (!reducedMotion.matches) {
     startDaydreams(colony);

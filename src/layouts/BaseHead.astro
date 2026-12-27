@@ -63,13 +63,14 @@ const ogImageAlt = image
 <script>
   import "@/scripts/cover";
   import "@/scripts/dot";
+  import { loadPips } from "@/scripts/pips/load";
 
   // The world wakes up once the page itself is done.
   let isAwake = false;
   document.addEventListener("astro:page-load", () => {
     if (isAwake || !document.querySelector("[data-island]")) return;
     isAwake = true;
-    const wake = () => void import("@/scripts/pips");
+    const wake = () => void loadPips();
     if ("requestIdleCallback" in window)
       requestIdleCallback(wake, { timeout: 1500 });
     else setTimeout(wake, 300);

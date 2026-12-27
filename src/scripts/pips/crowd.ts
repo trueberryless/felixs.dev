@@ -1,9 +1,11 @@
+import { getAir } from "@/lib/places";
+
 import type { Pip } from "./pip";
 
 // How Pips share the sky and the grass: they bump into each other and shuffle
 // apart until everyone has some space.
 
-const PERSONAL_SPACE = { island: 30, sky: 36 };
+const SKY_SPACE = 36;
 const SHUFFLE = { island: 320, sky: 700 };
 /** Sidestepping a little, in radians, breaks up lines in the sky. */
 const SIDESTEP = 0.4;
@@ -13,6 +15,12 @@ const HEADER = 84;
 /** Lets Pips make room, and tells whether some still have to. */
 export function spread(pips: Pip[], seconds: number): boolean {
   let isCrowded = false;
+  const residents = pips.filter(({ ground }) => ground.island);
+  const air = getAir(
+    residents[0]?.ground.width ?? 0,
+    residents.length,
+    (residents[0]?.radius ?? 0) * 2
+  );
   for (const [index, a] of pips.entries()) {
     for (const b of pips.slice(index + 1)) {
       if (a.ground !== b.ground || !canMove(a, b)) continue;
@@ -23,7 +31,7 @@ export function spread(pips: Pip[], seconds: number): boolean {
       if (place === "island" && Math.abs(b.y - a.y) > a.radius * 2) continue;
       const distance = Math.hypot(x, y);
       const gap = distance - a.radius - b.radius;
-      const space = PERSONAL_SPACE[place];
+      const space = place === "island" ? air : SKY_SPACE;
       if (gap >= space) continue;
       isCrowded = true;
       if (gap < 0) collide(a, b, { x: x / distance, y: y / distance });

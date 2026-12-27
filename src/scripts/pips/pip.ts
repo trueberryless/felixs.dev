@@ -131,6 +131,12 @@ export class Pip {
     return this.isHeld || this.#flight !== undefined;
   }
 
+  /** Where it stands on a ground, or is about to land there. */
+  getPlace(ground: Ground): number | undefined {
+    if (this.#flight?.ground === ground) return this.#flight.x;
+    return this.ground === ground ? this.x : undefined;
+  }
+
   /** Where its middle is while it stands on the grass. */
   get #standing(): number | undefined {
     const floor = this.ground.getFloor(this.x);

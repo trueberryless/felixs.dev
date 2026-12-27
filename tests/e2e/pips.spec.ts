@@ -156,6 +156,41 @@ test("neighbouring places with visitors get a bridge", async ({
   await expect(page.locator(".hill .bridge .step")).toHaveCount(6);
 });
 
+test("nobody covers anybody, even with the same wish", async ({
+  page,
+  request,
+}) => {
+  test.slow();
+  for (let visitor = 1; visitor <= 5; visitor++) {
+    const id = `00000000-0000-4000-8000-00000000070${visitor}`;
+    await request.post("/api/world", {
+      data: {
+        nudge: { island: "using", type: "move-in", x: 0.5 },
+        visitor: id,
+      },
+    });
+    await request.post("/api/visit", { data: { id, place: "using", way: [] } });
+  }
+  await page.goto("/uses");
+  await expect(
+    page.locator(".pip[data-guest]:not([hidden])").nth(1)
+  ).toBeAttached({ timeout: 15_000 });
+
+  const getNearest = () =>
+    page.locator(".pip:not([hidden]) .pip-body").evaluateAll((bodies) => {
+      const spots = bodies.map((body) => {
+        const { height, width, x, y } = body.getBoundingClientRect();
+        return { x: x + width / 2, y: y + height / 2 };
+      });
+      return Math.min(
+        ...spots.flatMap((a, index) =>
+          spots.slice(index + 1).map((b) => Math.hypot(a.x - b.x, a.y - b.y))
+        )
+      );
+    });
+  await expect.poll(getNearest, { timeout: 15_000 }).toBeGreaterThan(44);
+});
+
 test("visitors on the same page see each other move", async ({ browser }) => {
   const [first, second] = await Promise.all([
     browser.newPage(),

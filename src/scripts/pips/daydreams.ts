@@ -1,4 +1,6 @@
-import { type Colony, isNear } from ".";
+import type { Colony } from ".";
+import { isNear } from "./grounds";
+import { getGuests } from "./guests";
 import type { Pip } from "./pip";
 import { puff, say } from "./puffs";
 import { getCampfire } from "./together";
@@ -11,6 +13,8 @@ const TIRED_MS = 45_000;
 /** This close to a campfire, Pips stay and hum. */
 const COSY = 105;
 const CHAT_DISTANCE = 130;
+/** Nobody goes for a walk where someone else is standing. */
+const STROLL_ROOM = 125;
 const GREETINGS = ["hi", "psst", "hehe", "la la", "!"];
 
 export function startDaydreams(colony: Colony) {
@@ -44,7 +48,8 @@ function dream(colony: Colony, pip: Pip, ticks: number) {
     if (chance < 0.3) pip.feel("blink", 110);
     else if (chance < 0.33) pip.feel("wink", 450);
     else if (chance < 0.36) pip.hop(200);
-    else if (chance < 0.46 && pip.ground.island && !pip.isBusy) stroll(pip);
+    else if (chance < 0.46 && pip.ground.island && !pip.isBusy)
+      stroll(colony, pip);
     else if (chance < 0.52) {
       pip.lookAt({
         x: pip.x + (Math.random() - 0.5) * 400,
@@ -60,7 +65,7 @@ function dream(colony: Colony, pip: Pip, ticks: number) {
 }
 
 /** A little walk, and rather towards a campfire than away from it. */
-function stroll(pip: Pip) {
+function stroll({ pips }: Colony, pip: Pip) {
   const fire = getCampfire(pip.ground);
   const way =
     fire !== undefined && Math.random() < 0.7
@@ -72,6 +77,12 @@ function stroll(pip: Pip) {
     puff(pip, "note");
     return;
   }
+  const isInTheWay = [...pips, ...getGuests()].some((other) => {
+    const x = other === pip ? undefined : other.getPlace(pip.ground);
+    const ahead = x === undefined ? -1 : (x - pip.x) * way;
+    return ahead > 0 && ahead < STROLL_ROOM;
+  });
+  if (isInTheWay) return;
   pip.velocity = { x: way * (50 + Math.random() * 90), y: -210 };
 }
 

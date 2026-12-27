@@ -14,6 +14,7 @@ import {
 } from "@/lib/spring";
 
 import { adoptStyles } from "../adopt-styles";
+import { loadPips } from "../pips/load";
 import { isDotEnabled, onDotPreferenceChange } from "./preference";
 import { getTailOutline, resetTail, stepTail } from "./tail";
 import {
@@ -242,7 +243,7 @@ function stir() {
 async function rest() {
   if (!canRest()) return;
   const at = pointer;
-  pips ??= await import("../pips");
+  pips ??= await loadPips();
   if (!at || at !== pointer || !canRest() || !pips.rise(at)) return;
   restingAt = at;
   dot.toggleAttribute("data-resting", true);

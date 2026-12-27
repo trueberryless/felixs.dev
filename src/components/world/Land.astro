@@ -138,7 +138,7 @@ const tufts = Array.from({ length: 34 }, (_, index) => {
 <style is:global>
   .land {
     --unit: clamp(7.4px, 4px + 0.6vw, 14px);
-    --scene: clamp(480px, min(60vw, 92svh), 1180px);
+    --scene: clamp(440px, min(60vw, 84svh), 1180px);
 
     display: contents;
   }
@@ -384,11 +384,13 @@ const tufts = Array.from({ length: 34 }, (_, index) => {
 
   @media (prefers-reduced-motion: no-preference) {
     .is-bob {
-      animation: part-bob 1.1s ease-in-out infinite alternate;
+      animation: part-bob calc(1.1s * var(--pace, 1)) ease-in-out infinite
+        alternate;
     }
 
     .is-float {
-      animation: part-float 5s ease-in-out infinite alternate;
+      animation: part-float calc(5s * var(--pace, 1)) ease-in-out infinite
+        alternate;
     }
 
     .is-pump {
@@ -397,7 +399,9 @@ const tufts = Array.from({ length: 34 }, (_, index) => {
     }
 
     .is-hop {
-      animation: part-hop 2.6s ease-in-out infinite;
+      transform-origin: 50% 100%;
+      animation: calc(8s * var(--pace, 1)) ease-in-out infinite;
+      animation-name: var(--hop, part-hop-1);
     }
 
     .is-type {
@@ -406,12 +410,14 @@ const tufts = Array.from({ length: 34 }, (_, index) => {
 
     .is-sway {
       transform-origin: 50% 100%;
-      animation: part-sway 4s ease-in-out infinite alternate;
+      animation: part-sway calc(4s * var(--pace, 1)) ease-in-out infinite
+        alternate;
     }
 
     .is-swing {
       transform-origin: 50% 0;
-      animation: part-swing 2.4s ease-in-out infinite alternate;
+      animation: part-swing calc(2.4s * var(--pace, 1)) ease-in-out infinite
+        alternate;
     }
 
     .is-spin {
@@ -494,20 +500,83 @@ const tufts = Array.from({ length: 34 }, (_, index) => {
     }
   }
 
-  @keyframes part-hop {
+  /* One hop, and later a small one. */
+  @keyframes part-hop-1 {
     0%,
-    62%,
+    11%,
+    58%,
+    67%,
     100% {
       transform: none;
     }
-    68% {
-      transform: scale(1.06, 0.92);
+    2% {
+      transform: scale(1.05, 0.92);
     }
-    80% {
+    5.5% {
       transform: translateY(-20%) scale(0.97, 1.04);
     }
-    92% {
+    9% {
       transform: scale(1.05, 0.94);
+    }
+    62.5% {
+      transform: translateY(-8%);
+    }
+  }
+
+  /* Leans to both sides, then two hops in a row. */
+  @keyframes part-hop-2 {
+    0%,
+    8%,
+    34%,
+    52%,
+    74%,
+    100% {
+      transform: none;
+    }
+    16% {
+      transform: rotate(-5deg);
+    }
+    26% {
+      transform: rotate(5deg);
+    }
+    54% {
+      transform: scale(1.05, 0.93);
+    }
+    57.5% {
+      transform: translateY(-16%);
+    }
+    61% {
+      transform: scale(1.06, 0.92);
+    }
+    66% {
+      transform: translateY(-23%) scale(0.96, 1.05);
+    }
+    70% {
+      transform: scale(1.05, 0.94);
+    }
+  }
+
+  /* Takes a deep breath and stretches before it hops. */
+  @keyframes part-hop-3 {
+    0%,
+    30%,
+    50%,
+    72%,
+    86%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: scale(0.96, 1.06);
+    }
+    74.5% {
+      transform: scale(1.07, 0.9);
+    }
+    79% {
+      transform: translateY(-26%) scale(0.95, 1.06);
+    }
+    83% {
+      transform: scale(1.06, 0.93);
     }
   }
 
