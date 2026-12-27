@@ -21,7 +21,6 @@ export const KIND_LABELS: Record<UseKind, { one: string; other: string }> = {
 export interface UseItem {
   area: string | undefined;
   category: string | undefined;
-  downside: string | undefined;
   endedAt: string | undefined;
   icon: UseIcon | undefined;
   includes: { name: string; url: string | undefined }[];
@@ -104,7 +103,6 @@ export function parseUseItem(record: unknown): UseItem | undefined {
   return {
     area: parseToken(value.area),
     category: getText(value.category),
-    downside: getText(value.downside),
     endedAt: parseMonth(value.endedAt),
     icon: parseIcon(value.images),
     includes: Array.isArray(value.includes)

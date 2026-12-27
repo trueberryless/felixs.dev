@@ -324,38 +324,9 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
   .books-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-    gap: 3.4rem 2.5rem;
+    gap: 4rem 2.5rem;
     padding-top: 1rem;
     padding-bottom: 2rem;
-  }
-
-  /* The board of a shelf, with the titles written below it. */
-  .shelf-book {
-    --board: 212px;
-
-    position: relative;
-  }
-
-  .shelf-book::after {
-    content: "";
-    position: absolute;
-    top: var(--board);
-    right: -1.25rem;
-    left: -1.25rem;
-    height: 20px;
-    background: oklch(0.83 0.075 62);
-    box-shadow: inset 0 -8px 0 oklch(0.74 0.08 52);
-    pointer-events: none;
-  }
-
-  .shelf-book :global(.book-item) {
-    gap: 2.4rem;
-  }
-
-  @media (max-width: 200px) {
-    .shelf-book {
-      --board: 149px;
-    }
   }
 
   .shelf-book[hidden] {

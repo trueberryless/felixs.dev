@@ -23,7 +23,6 @@ const { isFavourite, item, roles } = Astro.props;
 const since = formatMonth(item.startedAt);
 const meta = [item.category, since && `since ${since}`].filter(Boolean);
 const reason = item.reason ? splitTextLink(item.reason) : undefined;
-const downside = item.downside ? splitTextLink(item.downside) : undefined;
 const host = item.url ? getHost(item.url) : "";
 const statusLabel =
   item.status === "trying"
@@ -88,28 +87,9 @@ const statusLabel =
     </p>
   )}
 
-  {downside && (
-    <p class="use-card-downside">
-      <span class="use-card-downside-label">The catch</span>
-      <span>
-        {downside.before}
-        {downside.link && (
-          <>
-            {downside.after ? " (" : " "}
-            <a href={downside.link.url}>
-              {downside.link.host}
-              <ExternalIcon size={11} />
-            </a>
-            {downside.after}
-          </>
-        )}
-      </span>
-    </p>
-  )}
-
   {item.includes.length > 0 && (
     <p class="use-card-includes">
-      <span class="use-card-downside-label">Comes with</span>
+      <span class="use-card-label">Comes with</span>
       <span>
         {item.includes.map((part, index) => (
           <>
@@ -249,7 +229,6 @@ const statusLabel =
     line-height: 1.55;
   }
 
-  .use-card-downside,
   .use-card-includes {
     display: flex;
     flex-direction: column;
@@ -263,7 +242,6 @@ const statusLabel =
   }
 
   .use-card-reason a,
-  .use-card-downside a,
   .use-card-includes a {
     color: var(--text);
     text-decoration: underline;
@@ -273,12 +251,11 @@ const statusLabel =
     overflow-wrap: anywhere;
   }
 
-  .use-card-reason a :global(.external-icon),
-  .use-card-downside a :global(.external-icon) {
+  .use-card-reason a :global(.external-icon) {
     margin-left: 0.2em;
   }
 
-  .use-card-downside-label {
+  .use-card-label {
     color: oklch(0.5 0.12 var(--hue));
     font-size: 0.8rem;
     font-weight: 800;
