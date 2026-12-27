@@ -1,0 +1,66 @@
+---
+import Story from "@/components/story/Story.astro";
+
+type Part = string | { bone: string };
+
+interface Props {
+  href: string;
+  kicker: string;
+  linkText: string;
+  /** The text under the title, one paragraph per entry. */
+  text: Part[][];
+  /** The title, with bones for the parts that come from data. */
+  title: Part[];
+  /**
+   * The size of the story's chart, unless it brings its own bones. `100cqw` is
+   * the width it can take.
+   */
+  visual?: { height: string; maxWidth?: string };
+}
+
+// A story as it will look, with the same copy and bones where its data goes.
+const { href, kicker, linkText, text, title, visual } = Astro.props;
+---
+
+<Story kicker={kicker} href={href} linkText={linkText}>
+  <Fragment slot="title">
+    {title.map((part) =>
+      typeof part === "string" ? part : <em class="bone">{part.bone}</em>
+    )}
+  </Fragment>
+  <Fragment slot="text">
+    {text.map((paragraph) => (
+      <p>
+        {paragraph.map((part) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <span class="bone is-text">{part.bone}</span>
+          )
+        )}
+      </p>
+    ))}
+  </Fragment>
+  <div slot="visual" class="skeleton story-skeleton-visual" aria-hidden="true">
+    {visual ? (
+      <div
+        class="bone"
+        style={{ height: visual.height, "max-width": visual.maxWidth }}
+      />
+    ) : (
+      <slot name="visual" />
+    )}
+  </div>
+</Story>
+
+<style>
+  .story-skeleton-visual {
+    container-type: inline-size;
+  }
+
+  .story-skeleton-visual > .bone {
+    display: block;
+    margin-inline: auto;
+    border-radius: var(--radius-card);
+  }
+</style>

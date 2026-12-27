@@ -1,0 +1,42 @@
+---
+import type { Props as HeadProps } from "@/layouts/BaseHead.astro";
+
+import Layout from "./Layout.astro";
+
+type Props = HeadProps;
+---
+
+<Layout {...Astro.props}>
+  <slot name="header" />
+  <div class:list={["page", { "is-alone": !Astro.slots.has("header") }]}>
+    <div class="cloud-sheet page-sheet">
+      <slot />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .page {
+    padding-inline: clamp(6px, 2vw, 28px);
+  }
+
+  .page.is-alone {
+    padding-top: 110px;
+  }
+
+  .page-sheet {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-block: 14px 10px;
+  }
+
+  @media (max-width: 280px) {
+    .page {
+      padding-inline: 2px;
+    }
+
+    .page-sheet {
+      --puffs: 8px;
+    }
+  }
+</style>

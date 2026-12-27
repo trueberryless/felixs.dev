@@ -1,0 +1,122 @@
+---
+import { getCloudLetter } from "@/lib/cloud-letters";
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const words = name.split(" ").map((word, wordIndex) =>
+  Array.from(word).flatMap((letter, index) => {
+    const cloud = getCloudLetter(letter, wordIndex * 20 + index);
+    return cloud ? [cloud] : [];
+  })
+);
+---
+
+<h1 class="cloud-name">
+  <span class="sr-only">{name}</span>
+  {words.map((letters, wordIndex) => (
+    <span class="cloud-word" aria-hidden="true">
+      {letters.map(({ height, puffs, width }, index) => (
+        <span
+          class="cloud-letter"
+          style={`--i: ${wordIndex * 5 + index}; --width: ${width}`}
+          data-cloud-letter
+        >
+          <svg viewBox={`0 0 ${width} ${height}`}>
+            <g class="cloud-shade">
+              {puffs.map(({ radius, x, y }) => (
+                <circle
+                  cx={x.toFixed(1)}
+                  cy={(y + 5.5).toFixed(1)}
+                  r={(radius + 0.6).toFixed(1)}
+                />
+              ))}
+            </g>
+            <g class="cloud-puffs">
+              {puffs.map(({ radius, x, y }) => (
+                <circle
+                  cx={x.toFixed(1)}
+                  cy={y.toFixed(1)}
+                  r={radius.toFixed(1)}
+                />
+              ))}
+            </g>
+          </svg>
+        </span>
+      ))}
+    </span>
+  ))}
+</h1>
+
+<style>
+  .cloud-name {
+    --unit: var(--letter-unit, min(0.088vw, 1.5px));
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 calc(var(--unit) * 34);
+  }
+
+  .cloud-word {
+    display: flex;
+  }
+
+  .cloud-letter {
+    --shade: oklch(0.83 0.075 calc(20 + var(--i) * 27));
+
+    width: calc(var(--unit) * var(--width));
+    margin-inline: calc(var(--unit) * -10);
+  }
+
+  .cloud-letter svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .cloud-shade {
+    fill: var(--shade);
+  }
+
+  .cloud-puffs {
+    fill: white;
+  }
+
+  @media (max-width: 760px) {
+    .cloud-name {
+      --unit: var(--letter-unit, min(0.152vw, 1.15px));
+
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cloud-letter {
+      animation:
+        cloud-gather 1.1s cubic-bezier(0.2, 1.3, 0.4, 1) backwards,
+        cloud-bob 5s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * 55ms), calc(var(--i) * -0.73s);
+    }
+  }
+
+  @keyframes cloud-gather {
+    from {
+      opacity: 0;
+      scale: 0.5;
+    }
+  }
+
+  @keyframes cloud-bob {
+    from {
+      translate: 0 -4%;
+    }
+    to {
+      translate: 0 5%;
+    }
+  }
+</style>

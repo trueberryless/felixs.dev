@@ -1,0 +1,77 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<section class="section-container">
+  <div class="section-header">
+    <div class="section-title">
+      <slot name="leading" />
+      <h2>{title}</h2>
+    </div>
+    <div class="header-actions">
+      <slot name="header-actions" />
+    </div>
+  </div>
+  <div class="block-content">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section-container {
+    width: 100%;
+    margin-bottom: 56px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    display: inline-flex;
+    flex: 1 1 10ch;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  h2 {
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 280px) {
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    .section-title > :global(svg) {
+      display: none;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .block-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+</style>

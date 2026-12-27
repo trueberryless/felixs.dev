@@ -1,0 +1,84 @@
+---
+import MeetingCard from "@/components/landing/stories/MeetingCard.astro";
+import Story from "@/components/story/Story.astro";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { fetchEvents } from "@felixs.dev/shared/data";
+
+const MAX_AVATARS = 8;
+
+const events = await loadCached("events", fetchEvents, Astro.locals);
+applyCache(Astro.response, events ? liveCache : degradedCache);
+
+const nowMs = Date.now();
+const upcoming = (events ?? [])
+  .filter((event) => Date.parse(event.endDate || event.startDate) >= nowMs)
+  .toSorted((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
+const next = upcoming[0];
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "long",
+  weekday: "long",
+});
+const others = next ? Math.max(next.totalAttendees - MAX_AVATARS, 0) : 0;
+// Asks by how soon the event is: "See you Tuesday?", "See you on
+// November 23?" or "See you in January?".
+const daysAway = next
+  ? (Date.parse(next.startDate) - nowMs) / 86_400_000
+  : Number.POSITIVE_INFINITY;
+const startDate = next ? new Date(next.startDate) : undefined;
+const when = startDate
+  ? daysAway < 6
+    ? {
+        prefix: "",
+        text: startDate.toLocaleDateString("en-US", {
+          timeZone: "Europe/Vienna",
+          weekday: "long",
+        }),
+      }
+    : daysAway < 32
+      ? {
+          prefix: "on ",
+          text: startDate.toLocaleDateString("en-US", {
+            day: "numeric",
+            month: "long",
+            timeZone: "Europe/Vienna",
+          }),
+        }
+      : {
+          prefix: "in ",
+          text: startDate.toLocaleDateString("en-US", {
+            month: "long",
+            timeZone: "Europe/Vienna",
+          }),
+        }
+  : undefined;
+---
+
+{next && (
+  <Story kicker="Meeting" href="/events" linkText="See all events">
+    <Fragment slot="title">
+      {upcoming.length === 1 ? (
+        <>
+          See you {when?.prefix}
+          <em>{when?.text}</em>?
+        </>
+      ) : (
+        <>
+          <em>{upcoming.length}</em> events coming up
+        </>
+      )}
+    </Fragment>
+    <p slot="text">Sometimes I go outside and meet people. Come say hi.</p>
+    <MeetingCard
+      slot="visual"
+      avatars={next.attendees.slice(0, MAX_AVATARS)}
+      going={others > 0 ? `+${others} going` : `${next.totalAttendees} going`}
+      href={next.atmoUrl}
+      imageUrl={next.imageUrl}
+      name={next.data?.name ?? "Event"}
+      when={dateFormat.format(new Date(next.startDate))}
+      where={next.locationText}
+    />
+  </Story>
+)}

@@ -1,0 +1,75 @@
+.has-dot,
+.has-dot * {
+  cursor: none !important;
+}
+
+#dot {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.has-dot #dot {
+  opacity: 1;
+}
+
+.dot-body {
+  --ink: var(--text);
+
+  position: absolute;
+  contain: layout style;
+  will-change: transform;
+}
+
+#dot[data-inverted]:not([data-bonded]) .dot-body {
+  --ink: var(--card-bg);
+}
+
+/* The fill fades on its own, so the shape is never see-through by accident. */
+.dot-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ink);
+  transition: opacity 0.2s ease;
+}
+
+/* It is drawn as the pip it turned into. */
+#dot[data-resting] .dot-body {
+  visibility: hidden;
+}
+
+/* Keeps the dot visible on pictures of any colour. */
+#dot[data-kind="dot"]:not([data-bonded], [data-inverted]) .dot-body::before {
+  box-shadow: 0 0 0 1.5px var(--card-bg);
+}
+
+#dot:is([data-kind="solid"], [data-kind="wrap"]) .dot-body::before {
+  background: var(--accent);
+  opacity: 0.2;
+}
+
+#dot[data-away][data-kind="dot"] .dot-body::before {
+  scale: 2.6;
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+/* Without the dot, controls answer to a mouse by themselves. */
+@media (hover: hover) {
+  :root:not(.has-dot)
+    :is(a[href], button:not(:disabled), summary, [role="button"]):not(
+      [data-dot]
+    ):hover {
+    opacity: 0.8;
+  }
+}

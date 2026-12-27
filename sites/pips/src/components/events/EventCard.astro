@@ -1,0 +1,439 @@
+---
+import { Image } from "astro:assets";
+
+interface Props {
+  event?: any;
+  /** Draws the card as a skeleton, with the same shape as a real one. */
+  skeleton?: boolean;
+}
+
+const { skeleton = false } = Astro.props;
+const event = Astro.props.event ?? {
+  atmoUrl: "",
+  attendees: Array.from({ length: 5 }, () => ""),
+  data: { name: "An event name" },
+  endDate: new Date(Date.UTC(2026, 0, 5, 21)),
+  imageUrl: "",
+  isGoing: true,
+  locationText: "Somewhere",
+  startDate: new Date(Date.UTC(2026, 0, 5, 18)),
+  totalAttendees: 5,
+};
+const { name } = event.data;
+const Card = skeleton ? "div" : "a";
+const {
+  startDate,
+  endDate,
+  atmoUrl,
+  locationText,
+  attendees,
+  totalAttendees,
+  imageUrl,
+  isGoing,
+} = event;
+
+const timeFormatter = new Intl.DateTimeFormat("en-US", {
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: false,
+});
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+});
+
+const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
+  weekday: "long",
+});
+
+const formattedTime = timeFormatter.format(startDate);
+let timeDisplay = formattedTime;
+
+if (endDate && endDate.getTime() !== startDate.getTime()) {
+  timeDisplay += ` - ${timeFormatter.format(endDate)}`;
+}
+
+const formattedDay = dayFormatter.format(startDate);
+const formattedWeekday = weekdayFormatter.format(startDate);
+
+const words = name.split(" ");
+const initials =
+  words.length > 1
+    ? (words[0][0] + words[1][0]).toUpperCase()
+    : name.substring(0, 2).toUpperCase();
+
+const extraCount =
+  totalAttendees > attendees.length ? totalAttendees - attendees.length : 0;
+---
+
+<div class="timeline-row" data-place={locationText.trim() || undefined}>
+  <div class="timeline-date">
+    <span class="day-month">
+      {skeleton ? <span class="bone">{formattedDay}</span> : formattedDay}
+    </span>
+    <span class="day-name">
+      {skeleton ? (
+        <span class="bone">{formattedWeekday}</span>
+      ) : (
+        formattedWeekday
+      )}
+    </span>
+  </div>
+
+  <div class="timeline-marker">
+    <div class="dot"></div>
+  </div>
+
+  <Card href={skeleton ? undefined : atmoUrl} class="card-container tile">
+    <div class="card-content">
+      <span class="event-time">
+        {skeleton ? <span class="bone">{timeDisplay}</span> : timeDisplay}
+        {!isGoing && <span class="event-status">Interested</span>}
+      </span>
+      <h2 class="event-name">
+        {skeleton ? <span class="bone">{name}</span> : name}
+      </h2>
+
+      {locationText && (
+        <div class="event-location">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span class:list={{ bone: skeleton }}>{locationText}</span>
+        </div>
+      )}
+
+      <div class="card-footer">
+        {attendees && attendees.length > 0 && (
+          <div class="avatar-stack">
+            {attendees.map((avatar: string) =>
+              skeleton ? (
+                <span class="avatar bone" />
+              ) : (
+                <Image src={avatar} class="avatar" alt="Attendee" inferSize />
+              )
+            )}
+            {extraCount > 0 && <span class="more-count">+{extraCount}</span>}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class:list={["card-image-wrapper", { bone: skeleton }]}>
+      {skeleton ? null : imageUrl ? (
+        <Image
+          src={imageUrl}
+          alt={name}
+          class="event-cover-image"
+          inferSize
+          priority
+        />
+      ) : (
+        <div class="image-placeholder">{initials}</div>
+      )}
+    </div>
+  </Card>
+</div>
+
+<style>
+  .timeline-row {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    margin-bottom: 40px;
+    position: relative;
+    box-sizing: border-box;
+  }
+
+  .timeline-date {
+    width: 104px;
+    height: 78px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 14px;
+    border-radius: 22px;
+    background: oklch(0.93 0.055 var(--hue));
+    box-shadow: inset 0 -5px 0 oklch(0.86 0.09 var(--hue));
+  }
+
+  .day-month {
+    font-family: var(--font-family-heading);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .day-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .timeline-marker {
+    width: 40px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    justify-content: center;
+  }
+
+  .timeline-marker::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-left: 5px dotted oklch(0.89 0.05 var(--accent-hue));
+  }
+
+  .timeline-row:last-child .timeline-marker::before {
+    bottom: 0;
+  }
+
+  .dot {
+    position: absolute;
+    top: 42px;
+    width: 20px;
+    height: 20px;
+    border: 4px solid white;
+    border-radius: 50%;
+    background-color: oklch(0.77 0.13 var(--hue));
+    z-index: 2;
+  }
+
+  .card-container {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    padding: 0;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    padding: clamp(14px, 6vw, 24px);
+  }
+
+  .event-time {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .event-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 12px 0;
+    letter-spacing: 0.02em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .event-location {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--card-bg);
+    object-fit: cover;
+    margin-left: -8px;
+    background: var(--card-bg);
+  }
+
+  .avatar.bone {
+    display: block;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .card-image-wrapper.bone {
+    border-radius: 0;
+    background: var(--border);
+  }
+
+  .avatar:first-child {
+    margin-left: 0;
+  }
+
+  .more-count {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-left: 8px;
+  }
+
+  .card-image-wrapper {
+    width: 200px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: oklch(0.88 0.085 var(--hue));
+    position: relative;
+  }
+
+  .event-cover-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .image-placeholder {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text);
+    opacity: 0.5;
+    letter-spacing: 0.05em;
+    z-index: 1;
+  }
+
+  /* Every event is a ticket, with a tear line before its picture. */
+  @media (min-width: 769px) {
+    .card-container {
+      mask:
+        radial-gradient(
+          circle 11px at calc(100% - 200px) 0,
+          transparent 97%,
+          black
+        ),
+        radial-gradient(
+          circle 11px at calc(100% - 200px) 100%,
+          transparent 97%,
+          black
+        );
+      mask-composite: intersect;
+    }
+
+    .card-image-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 16px auto 16px -2px;
+      z-index: 1;
+      border-left: 4px dotted white;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .timeline-row {
+      flex-direction: column;
+      margin-bottom: 32px;
+    }
+    .timeline-date {
+      width: fit-content;
+      height: auto;
+      flex-direction: row;
+      gap: 12px;
+      padding: 5px 16px 9px;
+      margin: 0 0 10px;
+      align-items: baseline;
+    }
+    .timeline-marker {
+      display: none;
+    }
+    .card-container {
+      flex-direction: column;
+    }
+    .card-content {
+      padding: 20px;
+    }
+    .card-image-wrapper {
+      width: 100%;
+      height: 180px;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 280px) {
+    .timeline-date {
+      flex-wrap: wrap;
+      column-gap: 8px;
+    }
+
+    .event-name {
+      font-size: 1.2rem;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+
+    .event-location {
+      align-items: flex-start;
+      white-space: normal;
+    }
+
+    .event-location span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .card-footer,
+    .avatar-stack {
+      flex-wrap: wrap;
+      row-gap: 4px;
+    }
+  }
+  .event-status {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: white;
+    font-size: 0.8em;
+    font-weight: 700;
+  }
+</style>

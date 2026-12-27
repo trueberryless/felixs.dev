@@ -1,0 +1,22 @@
+---
+import LayoutPage from "@/layouts/LayoutPage.astro";
+import ProjectsContent from "@/components/projects/ProjectsContent.astro";
+import PageHeader from "@/components/utils/PageHeader.astro";
+
+export const prerender = true;
+---
+
+<LayoutPage title="Projects | Felix Schneider">
+  <PageHeader slot="header" title="Open Source">
+    <Fragment slot="description">
+      Here are some projects I have fun contributing to on{" "}
+      <a href="https://github.com/trueberryless">GitHub</a>.
+    </Fragment>
+  </PageHeader>
+
+  <ProjectsContent />
+</LayoutPage>
+
+<script>
+  import "@/scripts/projects-explorer";
+</script>

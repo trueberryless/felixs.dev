@@ -1,0 +1,41 @@
+---
+import IntroBadge from "@/components/utils/IntroBadge.astro";
+---
+
+<section class="intro-block">
+  <p>Hey there.</p>
+  <p>
+    I'm a developer who builds open source in my free time. These days I help
+    maintain
+    <IntroBadge name="npmx" />
+    alongside
+    <IntroBadge name="forges" />
+    and
+    <IntroBadge name="bombshell" />
+    while contributing to
+    <IntroBadge name="starlight" />
+    and
+    <IntroBadge name="changesets" />
+    plus lots of other cool stuff.
+  </p>
+  <p>
+    Outside of coding, I'm usually hanging out on the
+    <IntroBadge name="bluesky" />
+    platform. You can find my professional history over on my
+    <IntroBadge name="sifa" />
+    profile page.
+  </p>
+</section>
+
+<style>
+  .intro-block {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    color: var(--text);
+    font-size: clamp(1.12rem, 2.3vw, 1.38rem);
+    font-weight: 600;
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+</style>

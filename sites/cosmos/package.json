@@ -1,0 +1,27 @@
+{
+  "name": "cosmos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "astro": "astro",
+    "build": "lex build --override && astro build",
+    "check": "lex build --override && astro check",
+    "dev": "lex build --override && astro dev"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.2.14",
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/sitemap": "^3.7.6",
+    "@atproto/lex": "^0.7.0",
+    "@felixs.dev/shared": "workspace:*",
+    "@lucide/astro": "^1.80.0",
+    "@netlify/blobs": "^11.1.11",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.5",
+    "simple-icons-astro": "^16.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

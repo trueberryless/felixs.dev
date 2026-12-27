@@ -1,0 +1,172 @@
+---
+interface Props {
+  items: { date: string; href: string; title: string }[];
+  label: string;
+  nowMs: number;
+}
+
+const { items, label, nowMs } = Astro.props;
+
+const ROW = 30;
+const DOT = 9.5;
+const GAP = 4;
+const LABEL_WIDTH = 64;
+const WIDTH = 320;
+
+const HUES = [18, 58, 128, 172, 222, 292, 345];
+const BODY =
+  "M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z";
+
+// One row per quarter, newest first. Busy quarters grow to the right.
+const quarterOf = (ms: number) => {
+  const date = new Date(ms);
+  return date.getUTCFullYear() * 4 + Math.floor(date.getUTCMonth() / 3);
+};
+const dated = items
+  .map(({ date, href, title }) => ({ href, ms: Date.parse(date), title }))
+  .filter((item) => !Number.isNaN(item.ms))
+  .toSorted((a, b) => a.ms - b.ms);
+
+const newest = quarterOf(nowMs);
+const oldest = dated[0] ? quarterOf(dated[0].ms) : newest;
+const rows = Array.from(
+  { length: newest - oldest + 1 },
+  (_, index) => newest - index
+);
+const perQuarter = new Map<number, typeof dated>();
+for (const item of dated) {
+  const quarter = quarterOf(item.ms);
+  perQuarter.set(quarter, [...(perQuarter.get(quarter) ?? []), item]);
+}
+const height = rows.length * ROW;
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+  year: "numeric",
+});
+---
+
+<pip-onlookers>
+  <svg
+    class="posts"
+    viewBox={`0 0 ${WIDTH} ${height}`}
+    role="group"
+    aria-label={label}
+  >
+    <line
+      class="posts-axis"
+      x1={LABEL_WIDTH - 12}
+      x2={LABEL_WIDTH - 12}
+      y1="4"
+      y2={height - 4}
+    ></line>
+    {rows.map((quarter, rowIndex) => {
+      const y = rowIndex * ROW + ROW / 2;
+      const year = Math.floor(quarter / 4);
+      const isYearStart = quarter % 4 === 3 || rowIndex === 0;
+      return (
+        <g class="posts-row">
+          {isYearStart && (
+            <text class="posts-year" x={LABEL_WIDTH - 22} y={y + 4}>
+              {year}
+            </text>
+          )}
+          <circle
+            class="posts-tick"
+            cx={LABEL_WIDTH - 12}
+            cy={y}
+            r={isYearStart ? 3 : 1.5}
+          />
+          {(perQuarter.get(quarter) ?? []).map((item, index) => {
+            const x = LABEL_WIDTH + DOT + index * (DOT * 2 + GAP);
+            return (
+              <a
+                class="posts-link"
+                href={item.href}
+                style={`--row: ${rowIndex}; --i: ${index}; --hue: ${HUES[(rowIndex + index * 3) % HUES.length]}`}
+              >
+                <g transform={`translate(${x} ${y}) scale(${DOT / 22})`}>
+                  <g class="posts-pip" data-onlooker data-x={x} data-y={y}>
+                    <path d={BODY} />
+                    <path class="posts-eyes" data-eyes d="M-7.6-8V3M7.6-8V3" />
+                  </g>
+                </g>
+                <title>{`${item.title} · ${dateFormat.format(item.ms)}`}</title>
+              </a>
+            );
+          })}
+        </g>
+      );
+    })}
+  </svg>
+</pip-onlookers>
+
+<script>
+  import "@/scripts/onlookers";
+</script>
+
+<style>
+  pip-onlookers {
+    display: contents;
+  }
+
+  .posts {
+    display: block;
+    width: min(100%, 420px);
+    height: auto;
+    max-height: 70svh;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .posts-axis {
+    stroke: oklch(0.93 0.045 var(--accent-hue));
+    stroke-linecap: round;
+    stroke-width: 7;
+  }
+
+  .posts-tick {
+    fill: var(--text-muted);
+  }
+
+  .posts-year {
+    font-size: 12px;
+    font-weight: 700;
+    fill: var(--text-muted);
+    text-anchor: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .posts-pip {
+    fill: oklch(0.77 0.13 var(--hue));
+    transform-origin: 0 21px;
+    transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .posts-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 6.4;
+  }
+
+  @media (hover: hover) {
+    .posts-link:is(:hover, :focus-visible) .posts-pip {
+      scale: 1.14 1.24;
+    }
+  }
+
+  /* Pips fade in one by one and leave with the chart. */
+  @media (prefers-reduced-motion: no-preference) {
+    .posts-link {
+      transition: opacity 0.5s ease;
+      transition-delay: calc(0.3s + var(--row) * 22ms + var(--i) * 30ms);
+    }
+
+    :global(.story-frame:not([data-active="true"])) .posts-link {
+      opacity: 0;
+      transition-delay: 0s;
+    }
+  }
+</style>

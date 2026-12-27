@@ -1,14 +1,15 @@
 {
-  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] }
+    "allowImportingTsExtensions": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "noEmit": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ES2024",
+    "types": ["node"],
+    "verbatimModuleSyntax": true
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": [
-    "dist",
-    "coverage",
-    "playwright-report",
-    "test-results",
-    ".output"
-  ]
+  "include": ["*.ts", "router"]
 }

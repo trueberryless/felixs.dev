@@ -1,0 +1,79 @@
+---
+import { actorDid } from "@felixs.dev/shared/const";
+import Badge from "@/components/utils/Badge.astro";
+
+import blueskyLight from "@/assets/logos/light/bluesky.png";
+import bombshellLight from "@/assets/logos/light/bombshell.png";
+import changesetsLight from "@/assets/logos/light/changesets.png";
+import forgesLight from "@/assets/logos/light/forges.png";
+import npmxLight from "@/assets/logos/light/npmx.png";
+import sifaLight from "@/assets/logos/light/sifa.png";
+import starlightLight from "@/assets/logos/light/starlight.png";
+
+import blueskyDark from "@/assets/logos/dark/bluesky.png";
+import bombshellDark from "@/assets/logos/dark/bombshell.png";
+import changesetsDark from "@/assets/logos/dark/changesets.png";
+import forgesDark from "@/assets/logos/dark/forges.png";
+import npmxDark from "@/assets/logos/dark/npmx.png";
+import sifaDark from "@/assets/logos/dark/sifa.png";
+import starlightDark from "@/assets/logos/dark/starlight.png";
+
+const badges = {
+  bluesky: {
+    href: `https://bsky.app/profile/${actorDid}`,
+    text: "Bluesky",
+    light: blueskyLight,
+    dark: blueskyDark,
+  },
+  bombshell: {
+    href: "https://bomb.sh",
+    text: "bombshell",
+    light: bombshellLight,
+    dark: bombshellDark,
+  },
+  changesets: {
+    href: "https://changesets.dev",
+    text: "Changesets",
+    light: changesetsLight,
+    dark: changesetsDark,
+  },
+  forges: {
+    href: "https://forges.link",
+    text: "forges",
+    light: forgesLight,
+    dark: forgesDark,
+  },
+  npmx: {
+    href: "https://npmx.dev",
+    text: "npmx.dev",
+    light: npmxLight,
+    dark: npmxDark,
+  },
+  sifa: {
+    href: "https://sifa.id/p/felixs.dev",
+    text: "Sifa",
+    light: sifaLight,
+    dark: sifaDark,
+  },
+  starlight: {
+    href: "https://starlight.astro.build",
+    text: "Starlight",
+    light: starlightLight,
+    dark: starlightDark,
+  },
+};
+
+interface Props {
+  name: keyof typeof badges;
+}
+
+const { name } = Astro.props;
+const badge = badges[name];
+---
+
+<span class="light-only">
+  <Badge href={badge.href} icon={badge.light} text={badge.text} name={name} />
+</span>
+<span class="dark-only">
+  <Badge href={badge.href} icon={badge.dark} text={badge.text} name={name} />
+</span>

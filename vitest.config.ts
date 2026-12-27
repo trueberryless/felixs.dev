@@ -1,14 +1,35 @@
-/// <reference types="vitest/config" />
-import { getViteConfig } from "astro/config";
+import { defineConfig } from "vitest/config";
 
-export default getViteConfig({
+import { SITE_NAMES } from "./router/sites.ts";
+
+export default defineConfig({
   test: {
     coverage: {
-      include: ["src/lib/cache.ts", "src/lib/posts.ts"],
+      include: [
+        "packages/shared/src/cache.ts",
+        "packages/shared/src/posts.ts",
+        "router/pick.ts",
+      ],
       provider: "v8",
       reporter: ["text", "json-summary", "lcov"],
       thresholds: { branches: 90, functions: 90, lines: 90, statements: 90 },
     },
-    include: ["tests/unit/**/*.test.ts", "tests/integration/**/*.test.ts"],
+    projects: [
+      { test: { include: ["router/tests/*.test.ts"], name: "router" } },
+      {
+        test: {
+          include: ["packages/shared/tests/*.test.ts"],
+          name: "shared",
+        },
+      },
+      ...SITE_NAMES.map((name) => ({
+        resolve: {
+          alias: {
+            "@": new URL(`sites/${name}/src`, import.meta.url).pathname,
+          },
+        },
+        test: { include: [`sites/${name}/tests/unit/*.test.ts`], name },
+      })),
+    ],
   },
 });

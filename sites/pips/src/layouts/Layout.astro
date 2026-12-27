@@ -1,0 +1,119 @@
+---
+import { withoutBase } from "@felixs.dev/shared/paths";
+import "../styles/global.css";
+import Land from "@/components/world/Land.astro";
+import Sky from "@/components/world/Sky.astro";
+import Sprites from "@/components/world/Sprites.astro";
+import BaseHead, { type Props as HeadProps } from "@/layouts/BaseHead.astro";
+import Footer from "@/layouts/Footer.astro";
+import Header from "@/layouts/Header.astro";
+import type { Island } from "@/lib/world";
+
+interface Props extends HeadProps {
+  isLost?: boolean;
+}
+
+const { description, image, isLost, title } = Astro.props;
+
+// Every page is a place of its own in the Pips' world.
+const PLACES: Record<string, Island> = {
+  blog: "writing",
+  books: "reading",
+  events: "meeting",
+  music: "listening",
+  projects: "building",
+  resume: "working",
+  uses: "using",
+};
+/** The hue of what is shown there. */
+const HUES: Record<Island, number> = {
+  arrival: 350,
+  building: 200,
+  listening: 300,
+  meeting: 235,
+  reading: 40,
+  using: 60,
+  working: 155,
+  writing: 350,
+};
+const [section = "", page] = withoutBase(Astro.url.pathname)
+  .split("/")
+  .slice(1);
+const island = PLACES[section] ?? "arrival";
+---
+
+<html lang="en" style={`--accent-hue: ${HUES[island]}`}>
+  <head>
+    <BaseHead description={description} image={image} title={title} />
+  </head>
+  <body>
+    <a class="skip-link button" href="#main">
+      Skip to content
+    </a>
+    <Sprites />
+    <Sky island={island} />
+    <Header />
+    <main
+      id="main"
+      class:list={["world", { "is-calm": Boolean(page) }]}
+      tabindex="-1"
+    >
+      <div class="world-content">
+        <slot />
+      </div>
+      <Land island={island} isLost={isLost} />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  .world {
+    --sink: 0px;
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-top: 0;
+  }
+
+  .world-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    /* At the end, everything to read has floated away and the whole place is
+       there to see. */
+    padding-bottom: max(calc(100svh - 70px), 480px);
+    pointer-events: none;
+  }
+
+  /* Only what there is to read is in the way of the world behind it. */
+  .world-content :global(:is(.cloud-sheet, .banner, .cloud-letter, a, button)) {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 760px) {
+    .world {
+      --sink: -44px;
+    }
+  }
+
+  /* Long texts and low screens keep all of their room for reading. */
+  .is-calm :global(:is(.hill, .meadow)) {
+    position: absolute;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+  }
+
+  @media (max-height: 520px) {
+    .world :global(:is(.hill, .meadow)) {
+      position: absolute;
+      top: auto;
+      bottom: 0;
+      width: 100%;
+    }
+  }
+</style>

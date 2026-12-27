@@ -1,0 +1,150 @@
+---
+import ExternalIcon from "@/components/utils/ExternalIcon.astro";
+import { splitTrailingLink } from "@felixs.dev/shared/stories";
+
+interface Props {
+  honor: {
+    awardedAt: string | null;
+    description: string | null;
+    issuer: string | null;
+    title: string;
+  };
+  index: number;
+  /** Draws the award as a skeleton: the same shape, bones for the text. */
+  skeleton?: boolean;
+}
+
+const { honor, index, skeleton = false } = Astro.props;
+const { link, text } = splitTrailingLink(honor.description);
+---
+
+<li class="honor" style={`--i: ${index}`}>
+  <span class="honor-date">
+    <svg class="honor-medal" viewBox="0 0 40 48" aria-hidden="true">
+      <path
+        d="M8 2H18L24 22H14ZM32 2H22L16 22H26Z"
+        fill="oklch(0.8 0.115 var(--hue))"
+      />
+      <circle cx="20" cy="31" r="15" fill="oklch(0.85 0.13 88)" />
+      <path
+        d="M20 21.5L22.9 27.6L29.5 28.4L24.6 32.9L25.9 39.5L20 36.2L14.1 39.5L15.4 32.9L10.5 28.4L17.1 27.6Z"
+        fill="white"
+      />
+    </svg>
+    <span class:list={{ bone: skeleton }}>{honor.awardedAt}</span>
+  </span>
+  <div class="honor-body tile">
+    {honor.issuer && (
+      <span class="honor-issuer">
+        <span class:list={{ bone: skeleton }}>{honor.issuer}</span>
+      </span>
+    )}
+    <h3 class="honor-title">
+      <span class:list={{ bone: skeleton }}>{honor.title}</span>
+    </h3>
+    {text && (
+      <p class="honor-text">
+        <span class:list={{ bone: skeleton, "is-text": skeleton }}>{text}</span>
+      </p>
+    )}
+    {link &&
+      (skeleton ? (
+        <span class="button is-small honor-link bone">
+          {link.host}
+          <ExternalIcon />
+        </span>
+      ) : (
+        <a class="button is-small honor-link" href={link.url}>
+          {link.host}
+          <ExternalIcon />
+        </a>
+      ))}
+  </div>
+</li>
+
+<style>
+  .honor {
+    display: grid;
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+    gap: 8px 14px;
+    padding-bottom: 14px;
+  }
+
+  .honor-date {
+    display: flex;
+    align-items: center;
+    align-self: start;
+    gap: 12px;
+    padding-top: 12px;
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .honor-medal {
+    flex-shrink: 0;
+    width: 34px;
+  }
+
+  .honor-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    padding: 16px clamp(14px, 4vw, 24px) 24px;
+  }
+
+  .honor-issuer {
+    color: oklch(0.5 0.12 var(--hue));
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  .honor-title {
+    font-family: var(--font-family-heading);
+    font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .honor-text {
+    max-width: 62ch;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  /* Long hosts wrap inside the button on the narrowest screens. */
+  .honor-link {
+    align-self: flex-start;
+    max-width: 100%;
+    margin-top: 6px;
+    background: white;
+    box-shadow: inset 0 -3px 0 oklch(0.9 0.062 var(--hue));
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 640px) {
+    .honor {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .honor {
+      animation: honor-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(var(--i) * 80ms);
+    }
+  }
+
+  @keyframes honor-rise {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+      filter: blur(6px);
+    }
+  }
+</style>

@@ -1,0 +1,722 @@
+---
+import {
+  getBand,
+  getHillLevel,
+  getMeadowLevel,
+  HILL,
+  MEADOW,
+} from "@/lib/land";
+import { drawRow } from "@/lib/scenery";
+import {
+  type Island,
+  createRandom,
+  createWorld,
+  getScenery,
+} from "@/lib/world";
+
+import Arrival from "./scenes/Arrival.astro";
+import Building from "./scenes/Building.astro";
+import Listening from "./scenes/Listening.astro";
+import Lost from "./scenes/Lost.astro";
+import Meeting from "./scenes/Meeting.astro";
+import Reading from "./scenes/Reading.astro";
+import Using from "./scenes/Using.astro";
+import Working from "./scenes/Working.astro";
+import Writing from "./scenes/Writing.astro";
+
+interface Props {
+  island: Island;
+  isLost?: boolean;
+}
+
+const { island, isLost } = Astro.props;
+const SCENES = {
+  arrival: Arrival,
+  building: Building,
+  listening: Listening,
+  meeting: Meeting,
+  reading: Reading,
+  using: Using,
+  working: Working,
+  writing: Writing,
+};
+const Scene = isLost ? Lost : SCENES[island];
+const GRASS: Record<Island, number> = {
+  arrival: 155,
+  building: 180,
+  listening: 300,
+  meeting: 150,
+  reading: 130,
+  using: 70,
+  working: 165,
+  writing: 10,
+};
+// Everyone sees the same few things at once, then the shared world joins them.
+const scenery = getScenery(createWorld(), island);
+const hill = getBand((x) => getHillLevel(island, x), HILL.height);
+const slope = getBand((x) => getHillLevel(island, x) + 24, HILL.height);
+const meadow = getBand((x) => getMeadowLevel(island, x), MEADOW.height);
+const lawn = getBand((x) => getMeadowLevel(island, x) + 13, MEADOW.height);
+const random = createRandom(GRASS[island]);
+const tufts = Array.from({ length: 34 }, (_, index) => {
+  const x = (index + random() * 0.8) / 34;
+  return {
+    hue: 20 + Math.floor(random() * 7) * 48,
+    isFlower: index % 3 === 0,
+    x,
+    y: getMeadowLevel(island, x) + 30 + random() * 62,
+  };
+});
+---
+
+{/* The world around the page: a hill behind what there is to read and a
+    meadow in front of it. Both stay at the bottom of the screen until the
+    page ends. */}
+<div
+  class="land"
+  data-island={island}
+  style={`--grass: ${GRASS[island]}`}
+  aria-hidden="true"
+>
+  <div class="land-track is-behind">
+    <div class="hill">
+      <svg
+        class="land-band"
+        viewBox={`0 0 1000 ${HILL.height}`}
+        preserveAspectRatio="none"
+      >
+        <path d={hill} class="hill-light"></path>
+        <path d={slope} class="hill-grass"></path>
+      </svg>
+      <div
+        class="land-things"
+        data-things="back"
+        set:html={drawRow(scenery, "back")}
+      />
+      <div class="scene">
+        <Scene />
+      </div>
+    </div>
+  </div>
+  <div class="land-track is-in-front">
+    <div class="meadow">
+      <svg
+        class="land-band"
+        viewBox={`0 0 1000 ${MEADOW.height}`}
+        preserveAspectRatio="none"
+      >
+        <path d={meadow} class="meadow-light"></path>
+        <path d={lawn} class="meadow-grass"></path>
+      </svg>
+      {tufts.map(({ hue, isFlower, x, y }) => (
+        <svg
+          class="tuft"
+          viewBox="-10 -14 20 16"
+          style={`left:${(x * 100).toFixed(1)}%;top:${y.toFixed(0)}px`}
+        >
+          {isFlower ? (
+            <>
+              <path d="M0 0V-8" />
+              <circle cy="-9" r="4" fill={`oklch(0.93 0.07 ${hue})`} />
+              <circle cy="-9" r="1.6" fill="white" />
+            </>
+          ) : (
+            <path d="M-6 0Q-6-6-8-9M0 0V-11M6 0Q6-6 8-9" />
+          )}
+        </svg>
+      ))}
+      <div
+        class="land-things"
+        data-things="front"
+        set:html={drawRow(scenery, "front")}
+      />
+      <div class="land-pips" data-pips></div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .land {
+    --unit: clamp(7.4px, 4px + 0.6vw, 14px);
+    --scene: clamp(440px, min(60vw, 84svh), 1180px);
+
+    display: contents;
+  }
+
+  /* The layers hang from the top of the page, so nothing that loads later
+     moves them. */
+  .land-track {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .land-track.is-behind {
+    z-index: 0;
+  }
+
+  .land-track.is-in-front {
+    z-index: 3;
+  }
+
+  .hill,
+  .meadow {
+    --layer: 470px;
+
+    position: sticky;
+    top: calc(100dvh - var(--layer) - var(--sink));
+    height: var(--layer);
+    isolation: isolate;
+  }
+
+  .meadow {
+    --layer: 150px;
+  }
+
+  /* More grass, for browsers whose bars come and go at the bottom. */
+  .meadow::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    width: 100%;
+    height: 120px;
+    background: oklch(0.85 0.112 var(--grass));
+  }
+
+  .land-band {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hill-light {
+    fill: oklch(0.945 0.075 calc(var(--grass) - 12));
+  }
+
+  .hill-grass {
+    fill: oklch(0.905 0.088 var(--grass));
+  }
+
+  .meadow-light {
+    fill: oklch(0.93 0.095 calc(var(--grass) - 12));
+  }
+
+  .meadow-grass {
+    fill: oklch(0.85 0.112 var(--grass));
+    pointer-events: auto;
+  }
+
+  .tuft {
+    position: absolute;
+    width: 20px;
+    overflow: visible;
+    translate: -50% -100%;
+    fill: none;
+    stroke: oklch(0.74 0.115 var(--grass));
+    stroke-linecap: round;
+    stroke-width: 2.4;
+  }
+
+  .tuft circle {
+    stroke: none;
+  }
+
+  .land-things,
+  .land-pips {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* The place where something happens, different on every page. */
+  .scene {
+    position: absolute;
+    right: 1.5%;
+    bottom: 118px;
+    width: var(--scene);
+    aspect-ratio: 1000 / 600;
+  }
+
+  .part {
+    position: absolute;
+    overflow: visible;
+  }
+
+  .scene .part {
+    pointer-events: none;
+  }
+
+  .part [data-poke] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .mound {
+    fill: oklch(0.905 0.088 var(--grass));
+  }
+
+  @media (min-width: 761px) and (orientation: portrait) {
+    .land {
+      --scene: 92vw;
+    }
+
+    .hill .thing {
+      display: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .land {
+      --scene: 108vw;
+    }
+
+    .scene {
+      right: -4vw;
+      bottom: 112px;
+    }
+
+    /* There is only room for every other thing on a phone. */
+    .hill .thing,
+    .meadow .thing[data-slot="1"]:not([data-kind="campfire"]),
+    .tuft:nth-of-type(even) {
+      display: none;
+    }
+  }
+
+  .thing {
+    position: absolute;
+    width: calc(var(--size) * var(--unit));
+    translate: -50% -97%;
+    transform-origin: 50% 97%;
+    pointer-events: none;
+  }
+
+  .thing[data-old] {
+    opacity: 0;
+    scale: 0.4;
+    transition:
+      opacity 0.4s ease,
+      scale 0.45s ease;
+  }
+
+  .thing svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .thing-turn {
+    position: absolute;
+    inset: 4% 10% auto;
+  }
+
+  .thing-flame {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 80%;
+  }
+
+  /* Stands behind the hill, so it never covers what someone reads. */
+  .land-rainbow {
+    position: absolute;
+    bottom: 118px;
+    left: 50%;
+    width: clamp(420px, 78vw, 1300px);
+    translate: -50% 0;
+    transition: opacity 1.3s ease;
+  }
+
+  .land-rainbow[data-old] {
+    opacity: 0;
+  }
+
+  .land-rainbow svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .land-rainbow path {
+    fill: none;
+    stroke-dasharray: 1;
+  }
+
+  /* Sails between hill and meadow, from one side of the world to the other. */
+  .boat {
+    position: absolute;
+    bottom: 84px;
+    left: 0;
+    width: calc(var(--unit) * 10);
+    transform: translateX(24vw);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .boat svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  /* Steps from the place before this one. */
+  .step {
+    position: absolute;
+    bottom: calc(104px + (5 - var(--i)) * 4.9vh);
+    left: calc(var(--i) * var(--unit) * 3.2 - 50px);
+    width: calc(var(--unit) * 7);
+  }
+
+  .step svg,
+  .traveller svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .traveller {
+    position: absolute;
+    top: -40px;
+    left: -20px;
+    width: 40px;
+    transform-origin: 50% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-bob {
+      animation: part-bob calc(1.1s * var(--pace, 1)) ease-in-out infinite
+        alternate;
+    }
+
+    .is-float {
+      animation: part-float calc(5s * var(--pace, 1)) ease-in-out infinite
+        alternate;
+    }
+
+    .is-pump {
+      transform-origin: 50% 100%;
+      animation: part-pump 0.5s ease-in-out infinite alternate;
+    }
+
+    .is-hop {
+      transform-origin: 50% 100%;
+      animation: calc(8s * var(--pace, 1)) ease-in-out infinite;
+      animation-name: var(--hop, part-hop-1);
+    }
+
+    .is-type {
+      animation: part-type 0.34s steps(2, jump-none) infinite alternate;
+    }
+
+    .is-sway {
+      transform-origin: 50% 100%;
+      animation: part-sway calc(4s * var(--pace, 1)) ease-in-out infinite
+        alternate;
+    }
+
+    .is-swing {
+      transform-origin: 50% 0;
+      animation: part-swing calc(2.4s * var(--pace, 1)) ease-in-out infinite
+        alternate;
+    }
+
+    .is-spin {
+      animation: part-spin 24s linear infinite;
+    }
+
+    .is-flap {
+      animation: part-flap 0.42s ease-in-out infinite alternate;
+    }
+
+    .is-steam {
+      animation: part-steam 3.4s ease-out infinite;
+    }
+
+    .is-drift {
+      animation: part-drift 38s linear infinite;
+    }
+
+    .is-climb {
+      animation: part-climb 26s ease-in-out infinite alternate;
+    }
+
+    .land-rainbow path {
+      animation: rainbow-grow 1.5s cubic-bezier(0.4, 0, 0.1, 1) backwards;
+      animation-delay: calc(var(--i) * 80ms);
+    }
+
+    .thing-turn {
+      animation: part-spin 14s linear infinite;
+    }
+
+    .thing-flame {
+      animation: thing-flicker 0.7s ease-in-out infinite alternate;
+    }
+
+    .boat {
+      animation:
+        boat-sail 130s linear infinite,
+        thing-appear 1.6s ease backwards;
+    }
+
+    .boat svg {
+      animation: boat-rock 3.4s ease-in-out infinite alternate;
+    }
+
+    .step {
+      animation: step-appear 0.8s cubic-bezier(0.25, 1.6, 0.4, 1) backwards;
+      animation-delay: calc(var(--i) * 130ms);
+    }
+
+    .thing[data-new] {
+      animation: thing-grow 1.1s cubic-bezier(0.25, 1.6, 0.4, 1) backwards;
+    }
+
+    .thing[data-sways] svg {
+      transform-origin: 50% 97%;
+      animation: thing-sway 5s ease-in-out infinite alternate;
+      animation-delay: var(--delay);
+    }
+  }
+
+  @keyframes part-bob {
+    to {
+      transform: translateY(-5%);
+    }
+  }
+
+  @keyframes part-float {
+    from {
+      transform: translate(-3%, 3%);
+    }
+    to {
+      transform: translate(4%, -5%);
+    }
+  }
+
+  @keyframes part-pump {
+    to {
+      transform: scale(1.035, 0.955);
+    }
+  }
+
+  /* One hop, and later a small one. */
+  @keyframes part-hop-1 {
+    0%,
+    11%,
+    58%,
+    67%,
+    100% {
+      transform: none;
+    }
+    2% {
+      transform: scale(1.05, 0.92);
+    }
+    5.5% {
+      transform: translateY(-20%) scale(0.97, 1.04);
+    }
+    9% {
+      transform: scale(1.05, 0.94);
+    }
+    62.5% {
+      transform: translateY(-8%);
+    }
+  }
+
+  /* Leans to both sides, then two hops in a row. */
+  @keyframes part-hop-2 {
+    0%,
+    8%,
+    34%,
+    52%,
+    74%,
+    100% {
+      transform: none;
+    }
+    16% {
+      transform: rotate(-5deg);
+    }
+    26% {
+      transform: rotate(5deg);
+    }
+    54% {
+      transform: scale(1.05, 0.93);
+    }
+    57.5% {
+      transform: translateY(-16%);
+    }
+    61% {
+      transform: scale(1.06, 0.92);
+    }
+    66% {
+      transform: translateY(-23%) scale(0.96, 1.05);
+    }
+    70% {
+      transform: scale(1.05, 0.94);
+    }
+  }
+
+  /* Takes a deep breath and stretches before it hops. */
+  @keyframes part-hop-3 {
+    0%,
+    30%,
+    50%,
+    72%,
+    86%,
+    100% {
+      transform: none;
+    }
+    40% {
+      transform: scale(0.96, 1.06);
+    }
+    74.5% {
+      transform: scale(1.07, 0.9);
+    }
+    79% {
+      transform: translateY(-26%) scale(0.95, 1.06);
+    }
+    83% {
+      transform: scale(1.06, 0.93);
+    }
+  }
+
+  @keyframes part-type {
+    to {
+      transform: translateY(2.5%);
+    }
+  }
+
+  @keyframes part-sway {
+    from {
+      transform: rotate(-2.2deg);
+    }
+    to {
+      transform: rotate(2.2deg);
+    }
+  }
+
+  @keyframes part-swing {
+    from {
+      transform: rotate(-9deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+
+  @keyframes part-spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes part-flap {
+    to {
+      transform: scaleY(0.55);
+    }
+  }
+
+  @keyframes part-steam {
+    from {
+      opacity: 0;
+      transform: translateY(35%) scale(0.6);
+    }
+    35% {
+      opacity: 0.9;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-75%) scale(1.2);
+    }
+  }
+
+  @keyframes part-drift {
+    from {
+      transform: translate(70vw, -8vh) rotate(-4deg);
+    }
+    50% {
+      transform: translate(0, 5vh) rotate(5deg);
+    }
+    to {
+      transform: translate(-95vw, -12vh) rotate(-4deg);
+    }
+  }
+
+  @keyframes part-climb {
+    to {
+      transform: translate(var(--to-x), var(--to-y));
+    }
+  }
+
+  @keyframes rainbow-grow {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes thing-flicker {
+    from {
+      transform: scale(0.96, 0.93) skewX(-3deg);
+    }
+    to {
+      transform: scale(1.04, 1.1) skewX(4deg);
+    }
+  }
+
+  @keyframes thing-appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes boat-rock {
+    from {
+      transform: translateY(-4%) rotate(-2.5deg);
+    }
+    to {
+      transform: translateY(5%) rotate(2.5deg);
+    }
+  }
+
+  /* It turns around where nobody can see it. */
+  @keyframes boat-sail {
+    0%,
+    100% {
+      transform: translateX(24vw);
+    }
+    34% {
+      transform: translateX(108vw);
+    }
+    34.1% {
+      transform: translateX(108vw) scaleX(-1);
+    }
+    86% {
+      transform: translateX(-20vw) scaleX(-1);
+    }
+    86.1% {
+      transform: translateX(-20vw);
+    }
+  }
+
+  @keyframes step-appear {
+    from {
+      opacity: 0;
+      scale: 0.2;
+    }
+  }
+
+  @keyframes thing-grow {
+    from {
+      scale: 0;
+    }
+  }
+
+  @keyframes thing-sway {
+    from {
+      rotate: -1.4deg;
+    }
+    to {
+      rotate: 1.4deg;
+    }
+  }
+</style>

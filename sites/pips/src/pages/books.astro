@@ -1,0 +1,21 @@
+---
+import LayoutPage from "@/layouts/LayoutPage.astro";
+import BooksContent from "@/components/books/BooksContent.astro";
+import BooksSkeleton from "@/components/books/BooksSkeleton.astro";
+import PageHeader from "@/components/utils/PageHeader.astro";
+
+export const prerender = true;
+---
+
+<LayoutPage title="Bookshelf | Felix Schneider">
+  <PageHeader slot="header" title="Bookshelf">
+    <Fragment slot="description">
+      I read fantasy and fiction. My reading list is tracked on{" "}
+      <a href="https://bookhive.buzz/profile/felixs.dev">Bookhive</a>.
+    </Fragment>
+  </PageHeader>
+
+  <BooksContent server:defer>
+    <BooksSkeleton slot="fallback" />
+  </BooksContent>
+</LayoutPage>

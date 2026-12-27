@@ -1,0 +1,53 @@
+---
+import { createRandom } from "@/lib/world";
+
+interface Props {
+  /** Left, top, width and height in the scene, which is 1000 by 600. */
+  box: [number, number, number, number];
+  class?: string;
+  /** Seconds to start into the movement. */
+  delay?: number;
+  moves?:
+    | "bob"
+    | "climb"
+    | "drift"
+    | "flap"
+    | "float"
+    | "hop"
+    | "pump"
+    | "spin"
+    | "steam"
+    | "sway"
+    | "swing"
+    | "type";
+  style?: string;
+}
+
+const {
+  box: [x, y, width, height],
+  class: className,
+  delay = 0,
+  moves,
+  style = "",
+} = Astro.props;
+
+// Everyone moves at their own pace, always the same one for the same part, so
+// the page looks alike for everybody. What belongs together keeps its beat.
+const TOGETHER = new Set(["drift", "pump", "steam", "type"]);
+const random = createRandom(
+  Math.abs(Math.round(x * 13 + y * 7 + width * 3 + height)) + 1
+);
+const isFree = moves !== undefined && !TOGETHER.has(moves);
+const pace = isFree ? 0.78 + random() * 0.6 : 1;
+const start = isFree ? delay + random() * 20 : delay;
+const hop = Math.floor(random() * 3) + 1;
+---
+
+{/* A layer of a scene that moves as a whole, so only the compositor works. */}
+<svg
+  class:list={["part", moves && `is-${moves}`, className]}
+  viewBox={`${x} ${y} ${width} ${height}`}
+  style={`left:${x / 10}%;top:${y / 6}%;width:${width / 10}%;animation-delay:${(-start).toFixed(2)}s;--pace:${pace.toFixed(2)};--hop:part-hop-${hop};${style}`}
+>
+  <slot />
+</svg>

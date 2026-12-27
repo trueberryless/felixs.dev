@@ -1,0 +1,406 @@
+---
+// Everything that can stand on an island, drawn once per page. Each drawing
+// stands on 0 0 and takes its colour from `--tint`.
+---
+
+<svg class="sprites" width="0" height="0" aria-hidden="true">
+  <defs>
+    <g id="thing-house">
+      <ellipse cx="0" cy="0" rx="52" ry="5" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M24-100V-122Q24-126 28-126H36Q40-126 40-122V-88Z"
+        fill="oklch(0.82 0.05 30)"
+      />
+      <path
+        d="M-40-66H40V-8Q40 0 32 0H-32Q-40 0-40-8Z"
+        fill="oklch(0.98 0.018 85)"
+      />
+      <path d="M14-66H40V-8Q40 0 32 0H14Z" fill="oklch(0.94 0.03 75)" />
+      <path
+        d="M-54-62Q-60-68-53-74L-8-112Q0-118 8-112L53-74Q60-68 54-62Q50-58 42-60H-42Q-50-58-54-62Z"
+        fill="var(--tint)"
+      />
+      <path
+        d="M-46-70L-6-104"
+        fill="none"
+        stroke="white"
+        stroke-linecap="round"
+        stroke-opacity="0.45"
+        stroke-width="5"
+      />
+      <path d="M-11 0V-24A11 11 0 0 1 11-24V0Z" fill="oklch(0.62 0.09 50)" />
+      <circle cx="6" cy="-14" r="1.8" fill="oklch(0.92 0.08 90)" />
+      <g class="thing-window" fill="oklch(0.92 0.11 92)">
+        <rect x="-32" y="-48" width="15" height="17" rx="6" />
+        <rect x="18" y="-48" width="15" height="17" rx="6" />
+        <circle cx="0" cy="-80" r="7" />
+      </g>
+    </g>
+
+    <g id="thing-tree">
+      <ellipse cx="0" cy="0" rx="32" ry="4" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M-7 0Q-4-26-7-52H7Q4-26 8 0Q0 3-7 0Z"
+        fill="oklch(0.64 0.07 50)"
+      />
+      <g fill="oklch(0.74 0.12 158)">
+        <circle cx="-22" cy="-60" r="23" />
+        <circle cx="22" cy="-60" r="23" />
+        <circle cx="0" cy="-86" r="32" />
+      </g>
+      <g fill="oklch(0.82 0.11 155)">
+        <circle cx="-24" cy="-66" r="17" />
+        <circle cx="16" cy="-68" r="16" />
+        <circle cx="-5" cy="-93" r="23" />
+      </g>
+      <g fill="var(--tint)">
+        <circle cx="-18" cy="-60" r="4.5" />
+        <circle cx="12" cy="-94" r="4.5" />
+        <circle cx="25" cy="-62" r="4.5" />
+      </g>
+    </g>
+
+    <g id="thing-blossom">
+      <ellipse cx="0" cy="0" rx="32" ry="4" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M-6 0Q-10-30-2-50L-22-66L0-56L20-74L6-48Q3-24 9 0Q0 3-6 0Z"
+        fill="oklch(0.6 0.06 40)"
+      />
+      <g fill="oklch(0.8 0.11 355)">
+        <circle cx="-30" cy="-70" r="21" />
+        <circle cx="28" cy="-74" r="22" />
+        <circle cx="-2" cy="-92" r="30" />
+      </g>
+      <g fill="oklch(0.89 0.07 355)">
+        <circle cx="-32" cy="-75" r="15" />
+        <circle cx="24" cy="-80" r="16" />
+        <circle cx="-7" cy="-98" r="21" />
+      </g>
+    </g>
+
+    <g id="thing-windmill">
+      <ellipse cx="0" cy="0" rx="36" ry="5" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path d="M-28 0L-18-86H18L28 0Q0 5-28 0Z" fill="oklch(0.98 0.018 85)" />
+      <path d="M6 2L4-86H18L28 0Q18 2 6 2Z" fill="oklch(0.94 0.03 75)" />
+      <path
+        d="M-24-84Q-22-112 0-114Q22-112 24-84Q0-78-24-84Z"
+        fill="var(--tint)"
+      />
+      <path d="M-9 1V-18A9 9 0 0 1 9-18V1Z" fill="oklch(0.62 0.09 50)" />
+      <circle cx="0" cy="-52" r="6" fill="oklch(0.92 0.11 92)" />
+    </g>
+
+    <g id="thing-sails">
+      {[0, 90, 180, 270].map((turn) => (
+        <g transform={`rotate(${turn})`}>
+          <path d="M-2 0H2V-50H-2Z" fill="oklch(0.62 0.07 50)" />
+          <rect x="2" y="-50" width="15" height="36" rx="5" fill="white" />
+          <path
+            d="M4-38H15M4-26H15"
+            stroke="oklch(0.86 0.04 290)"
+            stroke-width="2"
+          />
+        </g>
+      ))}
+      <circle r="5" fill="oklch(0.62 0.07 50)" />
+    </g>
+
+    <g id="thing-bush">
+      <ellipse cx="0" cy="0" rx="34" ry="4" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M-34 0Q-40-18-22-22Q-18-40 2-36Q22-40 24-22Q40-18 34 0Z"
+        fill="oklch(0.75 0.12 156)"
+      />
+      <path
+        d="M-28-8Q-30-18-17-19Q-12-32 2-29"
+        fill="none"
+        stroke="oklch(0.86 0.1 150)"
+        stroke-linecap="round"
+        stroke-width="7"
+      />
+      <g fill="var(--tint)">
+        <circle cx="-14" cy="-10" r="3.6" />
+        <circle cx="8" cy="-20" r="3.6" />
+        <circle cx="20" cy="-8" r="3.6" />
+      </g>
+    </g>
+
+    <g id="thing-flowers">
+      <path
+        d="M-22 0Q-24-14-20-24M0 0Q3-20 0-36M22 0Q20-12 24-22M-11 0Q-12-7-14-11M11 0Q12-8 13-12"
+        fill="none"
+        stroke="oklch(0.68 0.12 152)"
+        stroke-linecap="round"
+        stroke-width="3"
+      />
+      {[
+        { size: 0.9, tint: "var(--tint)", x: -20, y: -27 },
+        { size: 1.15, tint: "white", x: 0, y: -37 },
+        { size: 0.85, tint: "var(--tint)", x: 24, y: -25 },
+      ].map(({ size, tint, x, y }) => (
+        <g transform={`translate(${x} ${y}) scale(${size})`}>
+          {[0, 72, 144, 216, 288].map((turn) => (
+            <circle
+              cx="0"
+              cy="-5.4"
+              r="4.4"
+              fill={tint}
+              transform={`rotate(${turn})`}
+            />
+          ))}
+          <circle r="3.4" fill="oklch(0.88 0.13 90)" />
+        </g>
+      ))}
+    </g>
+
+    <g id="thing-mushroom">
+      <ellipse cx="0" cy="0" rx="20" ry="3" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M-9 0Q-6-14-9-26H9Q6-14 10 0Q0 3-9 0Z"
+        fill="oklch(0.97 0.02 85)"
+      />
+      <path
+        d="M-28-22Q-28-48 0-48Q28-48 28-22Q0-14-28-22Z"
+        fill="var(--tint)"
+      />
+      <g fill="white" fill-opacity="0.92">
+        <circle cx="-14" cy="-31" r="4.6" />
+        <circle cx="5" cy="-39" r="4" />
+        <circle cx="16" cy="-27" r="4.2" />
+      </g>
+    </g>
+
+    <g id="thing-lantern">
+      <ellipse cx="0" cy="0" rx="13" ry="3" fill="oklch(0.5 0.08 160 / 0.22)" />
+      <path
+        d="M0 0V-62Q0-76 12-74"
+        fill="none"
+        stroke="oklch(0.55 0.07 295)"
+        stroke-linecap="round"
+        stroke-width="4.4"
+      />
+      <circle
+        class="thing-glow"
+        cx="12"
+        cy="-58"
+        r="17"
+        fill="oklch(0.94 0.1 92 / 0.45)"
+      />
+      <rect
+        x="4"
+        y="-70"
+        width="16"
+        height="22"
+        rx="7"
+        fill="oklch(0.94 0.11 92)"
+      />
+      <path
+        d="M5-70H19"
+        stroke="var(--tint)"
+        stroke-linecap="round"
+        stroke-width="5"
+      />
+    </g>
+
+    <g id="thing-pond">
+      <ellipse cx="0" cy="-6" rx="56" ry="13" fill="oklch(0.93 0.035 95)" />
+      <ellipse cx="0" cy="-7" rx="50" ry="10" fill="oklch(0.84 0.075 225)" />
+      <path
+        d="M-26-9H-6M8-5H26"
+        stroke="white"
+        stroke-linecap="round"
+        stroke-opacity="0.75"
+        stroke-width="2.6"
+      />
+      <ellipse cx="-30" cy="-4" rx="8" ry="3" fill="oklch(0.78 0.12 155)" />
+      <circle cx="-30" cy="-7" r="3.6" fill="var(--tint)" />
+    </g>
+
+    <g id="thing-bench">
+      <ellipse
+        cx="0"
+        cy="0"
+        rx="34"
+        ry="3.5"
+        fill="oklch(0.5 0.08 160 / 0.22)"
+      />
+      <path
+        d="M-26 0V-18M26 0V-18"
+        stroke="oklch(0.55 0.07 295)"
+        stroke-linecap="round"
+        stroke-width="5"
+      />
+      <rect x="-36" y="-22" width="72" height="8" rx="4" fill="var(--tint)" />
+      <rect x="-34" y="-40" width="68" height="8" rx="4" fill="var(--tint)" />
+      <path
+        d="M-24-32V-22M24-32V-22"
+        stroke="oklch(0.55 0.07 295)"
+        stroke-width="4"
+      />
+    </g>
+    <g id="thing-campfire">
+      <ellipse
+        cx="0"
+        cy="0"
+        rx="36"
+        ry="7"
+        fill="oklch(0.92 0.09 92 / 0.55)"
+      ></ellipse>
+      <path
+        d="M-24-1L20-11M24-1L-20-11"
+        stroke="oklch(0.58 0.08 45)"
+        stroke-linecap="round"
+        stroke-width="8.5"
+      ></path>
+      <g fill="oklch(0.86 0.025 290)">
+        <circle cx="-29" cy="0" r="5.5"></circle>
+        <circle cx="-13" cy="4" r="5"></circle>
+        <circle cx="5" cy="5" r="5.5"></circle>
+        <circle cx="23" cy="2" r="5"></circle>
+      </g>
+    </g>
+
+    <g id="thing-flame">
+      <path
+        d="M0 0C-17 0-19-17-9-28C-8-20-4-21-3-26C-2-36 2-41 6-46C6-34 18-27 17-13C16-4 9 0 0 0Z"
+        fill="oklch(0.78 0.16 48)"
+      ></path>
+      <path
+        d="M1-1C-9-1-10-12-3-19C-2-14 1-15 2-20C9-14 11-10 9-6C8-3 5-1 1-1Z"
+        fill="oklch(0.92 0.13 92)"
+      ></path>
+    </g>
+
+    <g id="thing-picnic">
+      <path
+        d="M-50-2L-34-22H36L52-2Q0 8-50-2Z"
+        fill="oklch(0.985 0.01 60)"
+      ></path>
+      <path
+        d="M-42-12H44M-30-21L-37-1M-8-22L-10 2M14-22L18 2M32-21L42-1"
+        stroke="var(--tint)"
+        stroke-opacity="0.85"
+        stroke-width="5"
+      ></path>
+      <path d="M-30-14H-6L-9-30H-27Z" fill="oklch(0.72 0.08 62)"></path>
+      <path
+        d="M-27-29Q-18-46-9-29"
+        fill="none"
+        stroke="oklch(0.62 0.08 55)"
+        stroke-width="4"
+      ></path>
+      <path d="M8-12H30V-20Q19-27 8-20Z" fill="oklch(0.95 0.05 350)"></path>
+      <path
+        d="M8-20Q19-27 30-20"
+        fill="none"
+        stroke="oklch(0.8 0.12 350)"
+        stroke-linecap="round"
+        stroke-width="4.5"
+      ></path>
+      <circle cx="19" cy="-28" r="4" fill="oklch(0.66 0.2 20)"></circle>
+    </g>
+
+    <g id="thing-hammock">
+      <ellipse
+        cx="0"
+        cy="0"
+        rx="62"
+        ry="5"
+        fill="oklch(0.5 0.08 160 / 0.2)"
+      ></ellipse>
+      <path
+        d="M-56 0Q-50-40-58-76M56 0Q50-40 58-76"
+        fill="none"
+        stroke="oklch(0.64 0.07 50)"
+        stroke-linecap="round"
+        stroke-width="9"
+      ></path>
+      <g fill="oklch(0.78 0.12 158)">
+        <path d="M-58-74Q-86-84-80-62Q-68-74-58-74Q-46-94-34-78Q-48-78-58-74Z"></path>
+        <path d="M58-74Q86-84 80-62Q68-74 58-74Q46-94 34-78Q48-78 58-74Z"></path>
+      </g>
+      <g transform="translate(-4 -35)">
+        <path
+          d="M0-20C11.5-20 20-11.5 20 0C20 13 13 19 0 19C-13 19-20 13-20 0C-20-11.5-11.5-20 0-20Z"
+          fill="oklch(0.78 0.12 292)"
+        ></path>
+        <path
+          d="M-11-3Q-7 1-3-3M4-3Q8 1 12-3"
+          fill="none"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-width="2.8"
+        ></path>
+      </g>
+      <path
+        d="M-53-54Q-30-22 0-20Q30-22 53-54Q34-6 0-6Q-34-6-53-54Z"
+        fill="var(--tint)"
+      ></path>
+      <path
+        d="M-45-41Q-24-14 0-13Q24-14 45-41"
+        fill="none"
+        stroke="white"
+        stroke-opacity="0.6"
+        stroke-width="3.5"
+      ></path>
+    </g>
+
+    <g id="world-boat">
+      <path
+        d="M-2-14V-92"
+        stroke="oklch(0.62 0.07 50)"
+        stroke-linecap="round"
+        stroke-width="5"
+      ></path>
+      <path d="M4-88Q48-62 44-24H4Z" fill="oklch(0.995 0.005 90)"></path>
+      <path
+        d="M4-88Q20-79 30-66H4ZM4-45H42Q45-34 44-24H4Z"
+        fill="oklch(0.86 0.09 350)"
+      ></path>
+      <path d="M-8-80Q-34-56-38-26H-8Z" fill="oklch(0.9 0.08 222)"></path>
+      <path d="M-2-92L18-99L-2-106Z" fill="oklch(0.8 0.13 20)"></path>
+      <g transform="translate(-24 -20) scale(0.62)">
+        <path
+          d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"
+          fill="oklch(0.76 0.13 52)"
+        ></path>
+        <path
+          d="M-7.6-8V3M7.6-8V3"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-width="5.6"
+        ></path>
+      </g>
+      <g transform="translate(24 -20) scale(0.62)">
+        <path
+          d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"
+          fill="oklch(0.74 0.13 185)"
+        ></path>
+        <path
+          d="M-12-1Q-7.6-10-3.2-1M3.2-1Q7.6-10 12-1"
+          fill="none"
+          stroke="white"
+          stroke-linecap="round"
+          stroke-width="4"
+        ></path>
+      </g>
+      <path
+        d="M-52-20H52Q46 8 20 8H-20Q-46 8-52-20Z"
+        fill="oklch(0.72 0.085 48)"
+      ></path>
+      <path d="M-52-20H52L50-12H-50Z" fill="oklch(0.82 0.09 62)"></path>
+      <g fill="white">
+        <circle cx="-34" cy="10" r="12"></circle>
+        <circle cx="-13" cy="13" r="14"></circle>
+        <circle cx="11" cy="12" r="13"></circle>
+        <circle cx="33" cy="10" r="12"></circle>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<style>
+  .sprites {
+    position: absolute;
+  }
+</style>

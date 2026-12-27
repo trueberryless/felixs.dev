@@ -1,0 +1,185 @@
+/* Lies in the sky or on an island, and moves along with it. */
+.pips-ground {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* The sky is in front of the page, but under the header. */
+html > .pips-ground {
+  z-index: 45;
+}
+
+:is(.pips-ground, .pip)[hidden] {
+  display: none;
+}
+
+.pips-ground svg {
+  position: absolute;
+  overflow: visible;
+}
+
+.pip-goo {
+  fill: currentColor;
+}
+
+.pip,
+.pip-puff,
+.pip-words {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.pip {
+  will-change: transform;
+  transition: color 0.9s ease;
+}
+
+/* Fresh out of the cursor, it still has its colour. */
+.pip[data-ink] {
+  color: var(--text) !important;
+}
+
+.pip-wings {
+  fill: white;
+  stroke: oklch(0.86 0.05 285);
+  stroke-width: 1.6;
+}
+
+.pip-wings,
+.pip-halo {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.pip-halo {
+  fill: none;
+  stroke: oklch(0.9 0.12 92);
+  stroke-width: 3.2;
+}
+
+.pip[data-flying] :is(.pip-wings, .pip-halo) {
+  opacity: 1;
+}
+
+.pip[data-flying] .pip-outfit {
+  opacity: 0;
+}
+
+.pip[data-guest] .pip-halo {
+  opacity: 1;
+}
+
+.pip[data-guest] .pip-outfit {
+  display: none;
+}
+
+.pip[data-gone] {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.pip-wings path {
+  transform-origin: 0 2px;
+  animation: pip-flap 0.17s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.pip[data-flying] .pip-wings path {
+  animation-play-state: running;
+}
+
+.petal {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 70% 30% 70% 30%;
+}
+
+/* Pips from before fade in where they are, already dressed. */
+.pip[data-back] {
+  animation: pip-return 0.5s ease backwards;
+}
+
+.pip[data-back] .pip-outfit > * {
+  animation: none;
+}
+
+.pip-breath {
+  transform-origin: 0 20px;
+  animation: pip-breathe 2.8s ease-in-out infinite alternate;
+}
+
+.pip-body {
+  fill: currentColor;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.pip-eyes {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pip-cheeks {
+  fill: oklch(0.72 0.17 10);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pip[data-blushing] .pip-cheeks {
+  opacity: 0.75;
+}
+
+.pip-outfit > * {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pip-dress 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.pip-puff {
+  fill: currentColor;
+}
+
+.pip-words {
+  color: var(--text);
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--header-bg-solid);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes pip-flap {
+  to {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes pip-return {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pip-breathe {
+  to {
+    transform: scale(1.03, 0.965);
+  }
+}
+
+@keyframes pip-dress {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}

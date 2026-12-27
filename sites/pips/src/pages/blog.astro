@@ -1,0 +1,25 @@
+---
+import LayoutPage from "@/layouts/LayoutPage.astro";
+import BlogContent from "@/components/blog/BlogContent.astro";
+import BlogSkeleton from "@/components/blog/BlogSkeleton.astro";
+import PageHeader from "@/components/utils/PageHeader.astro";
+
+export const prerender = true;
+---
+
+<LayoutPage title="Blog | Felix Schneider">
+  <PageHeader slot="header" title="Blog">
+    <Fragment slot="description">
+      I write recipes, notes and longer thoughts on{" "}
+      <a href="https://leaflet.pub/p/felixs.dev">Leaflet</a>.
+    </Fragment>
+  </PageHeader>
+
+  <BlogContent server:defer>
+    <BlogSkeleton slot="fallback" />
+  </BlogContent>
+</LayoutPage>
+
+<script>
+  import "@/scripts/blog-explorer";
+</script>
