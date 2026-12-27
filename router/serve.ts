@@ -17,6 +17,8 @@ type Handler = (request: IncomingMessage, response: ServerResponse) => void;
 
 const HOST = process.env.HOST ?? "localhost";
 const PORT = Number(process.env.PORT ?? 4321);
+/** How many ports to try, unless a certain one is asked for. */
+const PORTS = process.env.PORT ? 1 : 10;
 
 process.env.ASTRO_NODE_AUTOSTART = "disabled";
 if (!process.env.GITHUB_TOKEN) {
@@ -41,7 +43,7 @@ const handlers = Object.fromEntries(
 ) as Record<SiteName, Handler>;
 
 /** Does what the edge function and the paths of the functions do online. */
-createServer((request, response) => {
+const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", `http://${request.headers.host}`);
   if (!isPage(url.pathname)) {
     const owner = SITE_NAMES.find(
@@ -75,4 +77,23 @@ createServer((request, response) => {
   }
   request.url = getAddress(site, url.pathname) + url.search;
   handlers[site](request, response);
-}).listen(PORT, HOST, () => console.log(`http://${HOST}:${PORT}`));
+});
+
+listen(PORT);
+
+function listen(port: number) {
+  const onListening = () => console.log(`http://${HOST}:${port}`);
+  server
+    .once("error", (error: NodeJS.ErrnoException) => {
+      if (error.code !== "EADDRINUSE") throw error;
+      server.off("listening", onListening);
+      if (port + 1 < PORT + PORTS) {
+        console.log(`Port ${port} is in use, trying the next one.`);
+        listen(port + 1);
+      } else {
+        console.error(`Port ${port} is in use.`);
+        process.exitCode = 1;
+      }
+    })
+    .listen(port, HOST, onListening);
+}
