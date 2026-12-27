@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": ["router/{build,serve}.ts", "router/edge/*.ts"]
+    },
+    "packages/shared": {},
+    "sites/*": {
+      "entry": ["scripts/*.ts", "tests/**/*.{test,spec}.ts"],
+      "ignoreDependencies": ["@astrojs/netlify", "@astrojs/node"]
+    }
+  }
+}
