@@ -47,59 +47,70 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 });
 ---
 
-<svg
-  class="posts"
-  viewBox={`0 0 ${WIDTH} ${height}`}
-  role="group"
-  aria-label={label}
->
-  <line
-    class="posts-axis"
-    x1={LABEL_WIDTH - 12}
-    x2={LABEL_WIDTH - 12}
-    y1="4"
-    y2={height - 4}
-  ></line>
-  {rows.map((quarter, rowIndex) => {
-    const y = rowIndex * ROW + ROW / 2;
-    const year = Math.floor(quarter / 4);
-    const isYearStart = quarter % 4 === 3 || rowIndex === 0;
-    return (
-      <g class="posts-row">
-        {isYearStart && (
-          <text class="posts-year" x={LABEL_WIDTH - 22} y={y + 4}>
-            {year}
-          </text>
-        )}
-        <circle
-          class="posts-tick"
-          cx={LABEL_WIDTH - 12}
-          cy={y}
-          r={isYearStart ? 3 : 1.5}
-        />
-        {(perQuarter.get(quarter) ?? []).map((item, index) => (
-          <a
-            class="posts-link"
-            href={item.href}
-            style={`--row: ${rowIndex}; --i: ${index}; --hue: ${HUES[(rowIndex + index * 3) % HUES.length]}`}
-          >
-            <g
-              transform={`translate(${LABEL_WIDTH + DOT + index * (DOT * 2 + GAP)} ${y}) scale(${DOT / 22})`}
-            >
-              <g class="posts-pip">
-                <path d={BODY} />
-                <path class="posts-eyes" d="M-7.6-8V3M7.6-8V3" />
-              </g>
-            </g>
-            <title>{`${item.title} · ${dateFormat.format(item.ms)}`}</title>
-          </a>
-        ))}
-      </g>
-    );
-  })}
-</svg>
+<pip-onlookers>
+  <svg
+    class="posts"
+    viewBox={`0 0 ${WIDTH} ${height}`}
+    role="group"
+    aria-label={label}
+  >
+    <line
+      class="posts-axis"
+      x1={LABEL_WIDTH - 12}
+      x2={LABEL_WIDTH - 12}
+      y1="4"
+      y2={height - 4}
+    ></line>
+    {rows.map((quarter, rowIndex) => {
+      const y = rowIndex * ROW + ROW / 2;
+      const year = Math.floor(quarter / 4);
+      const isYearStart = quarter % 4 === 3 || rowIndex === 0;
+      return (
+        <g class="posts-row">
+          {isYearStart && (
+            <text class="posts-year" x={LABEL_WIDTH - 22} y={y + 4}>
+              {year}
+            </text>
+          )}
+          <circle
+            class="posts-tick"
+            cx={LABEL_WIDTH - 12}
+            cy={y}
+            r={isYearStart ? 3 : 1.5}
+          />
+          {(perQuarter.get(quarter) ?? []).map((item, index) => {
+            const x = LABEL_WIDTH + DOT + index * (DOT * 2 + GAP);
+            return (
+              <a
+                class="posts-link"
+                href={item.href}
+                style={`--row: ${rowIndex}; --i: ${index}; --hue: ${HUES[(rowIndex + index * 3) % HUES.length]}`}
+              >
+                <g transform={`translate(${x} ${y}) scale(${DOT / 22})`}>
+                  <g class="posts-pip" data-onlooker data-x={x} data-y={y}>
+                    <path d={BODY} />
+                    <path class="posts-eyes" data-eyes d="M-7.6-8V3M7.6-8V3" />
+                  </g>
+                </g>
+                <title>{`${item.title} · ${dateFormat.format(item.ms)}`}</title>
+              </a>
+            );
+          })}
+        </g>
+      );
+    })}
+  </svg>
+</pip-onlookers>
+
+<script>
+  import "@/scripts/onlookers";
+</script>
 
 <style>
+  pip-onlookers {
+    display: contents;
+  }
+
   .posts {
     display: block;
     width: min(100%, 420px);

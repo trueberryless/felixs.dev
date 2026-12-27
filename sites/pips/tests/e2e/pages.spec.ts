@@ -59,6 +59,30 @@ for (const { heading, path, title } of pages) {
   });
 }
 
+test("the pips of the posts look at the pointer", async ({
+  isMobile,
+  page,
+}) => {
+  test.skip(isMobile, "Phones have no pointer to look at.");
+  await page.goto("/");
+  const chart = page.locator("pip-onlookers svg");
+  // Streams in with the posts.
+  await expect(chart).toBeAttached({ timeout: 30_000 });
+  await chart.evaluate((element) =>
+    element.scrollIntoView({ block: "center" })
+  );
+  const eyes = chart.locator("[data-eyes]").first();
+  const getLook = () =>
+    eyes.evaluate((element) => Number.parseFloat(element.style.translate));
+
+  const box = (await chart.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(10, y);
+  await expect.poll(getLook).toBeLessThan(-1);
+  await page.mouse.move(box.x + box.width + 150, y, { steps: 5 });
+  await expect.poll(getLook).toBeGreaterThan(1);
+});
+
 test.describe("using story", () => {
   test("searches what I use", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
