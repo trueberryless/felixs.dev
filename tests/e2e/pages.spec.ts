@@ -125,6 +125,19 @@ test.describe("blog post", () => {
   });
 });
 
+test("shows how far a post is read", async ({ page }) => {
+  await page.goto("/blog/3mpvwzmluok2z");
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+
+  await expect
+    .poll(() =>
+      page
+        .locator(".post-progress")
+        .evaluate((bar) => bar.getBoundingClientRect().width / innerWidth)
+    )
+    .toBeGreaterThan(0.95);
+});
+
 test.describe("accessibility", () => {
   for (const path of [
     "/",
@@ -193,6 +206,14 @@ for (const width of [320, 200, 136]) {
         await page.waitForLoadState("networkidle");
 
         const offscreen = await page.evaluate(() => {
+          // What still flies in is not there yet.
+          for (const animation of document.getAnimations())
+            if (
+              Number.isFinite(
+                Number(animation.effect?.getComputedTiming().endTime)
+              )
+            )
+              animation.finish();
           const viewportWidth = document.documentElement.clientWidth;
           return (
             [...document.querySelectorAll("header *, main *, footer *")]

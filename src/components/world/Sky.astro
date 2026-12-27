@@ -237,12 +237,12 @@ const SHEETS = [
     @supports (animation-timeline: scroll()) {
       .sky-paper {
         animation: sky-paper linear both;
-        animation-timeline: scroll();
+        animation-timeline: var(--page-scroll);
       }
 
       .sky-far {
         animation: sky-far linear both;
-        animation-timeline: scroll();
+        animation-timeline: var(--page-scroll);
       }
     }
   }

@@ -19,7 +19,7 @@ const date = new Date(post.createdAt).toLocaleDateString("en-US", {
 });
 ---
 
-<a class="bsky-embed" href={post.url}>
+<a class="bsky-embed tile" href={post.url}>
   <span class="bsky-author">
     {post.author.avatar && (
       <img
@@ -49,22 +49,11 @@ const date = new Date(post.createdAt).toLocaleDateString("en-US", {
     flex-direction: column;
     gap: 12px;
     margin-block: 8px;
-    padding: 18px 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--card-bg);
+    --hue: 235;
+
+    padding: 18px 20px 24px;
     color: var(--text);
     text-decoration: none;
-    transition:
-      translate 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-
-  @media (hover: hover) {
-    .bsky-embed:hover {
-      box-shadow: var(--lift-shadow);
-      border-color: var(--text-muted);
-    }
   }
 
   .bsky-author {
@@ -85,7 +74,7 @@ const date = new Date(post.createdAt).toLocaleDateString("en-US", {
   }
 
   .bsky-name {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .bsky-handle,

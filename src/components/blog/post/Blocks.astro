@@ -86,7 +86,11 @@ const slug = (text: unknown) =>
     }
 
     case "pub.leaflet.blocks.blockquote":
-      return <blockquote set:html={html(block)} />;
+      return (
+        <blockquote class="post-quote">
+          <p set:html={html(block)} />
+        </blockquote>
+      );
 
     case "pub.leaflet.blocks.horizontalRule":
       return <hr />;
@@ -129,7 +133,10 @@ const slug = (text: unknown) =>
       return (
         <figure class="post-code">
           <figcaption class="post-code-bar">
-            <span class="post-code-language">{name}</span>
+            <span class="post-code-language">
+              <i class="post-code-dots" aria-hidden="true" />
+              {name}
+            </span>
             <button
               class="post-copy button is-small"
               type="button"

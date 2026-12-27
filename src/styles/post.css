@@ -7,21 +7,45 @@
   margin-inline: auto;
 }
 
-/* Reading progress, driven by the page's scroll. */
+/* A rainbow grows along the top while reading, with a Pip at its end. */
 .post-progress {
   position: fixed;
   inset: 0 0 auto;
   z-index: 1100;
-  height: 3px;
-  background: var(--text-gradient);
+  height: 7px;
+  background: linear-gradient(to right, var(--rainbow));
   transform-origin: left;
   transform: scaleX(0);
+}
+
+.post-reader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1100;
+  display: none;
+  width: 22px;
+  fill: oklch(0.76 0.13 58);
+  pointer-events: none;
+}
+
+.post-eyes {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-width: 5.6;
 }
 
 @supports (animation-timeline: scroll()) {
   .post-progress {
     animation: post-progress linear both;
-    animation-timeline: scroll(root);
+    animation-timeline: var(--page-scroll);
+  }
+
+  .post-reader {
+    display: block;
+    animation: post-reader linear both;
+    animation-timeline: var(--page-scroll);
   }
 }
 
@@ -31,17 +55,56 @@
   }
 }
 
+@keyframes post-reader {
+  from {
+    transform: translateX(-24px);
+  }
+  to {
+    transform: translateX(calc(100vw - 24px));
+  }
+}
+
 .post-header {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin-bottom: 40px;
+  gap: 16px;
+  margin-bottom: 44px;
+}
+
+.post-opening {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(12px, 3vw, 22px);
+}
+
+.post-date {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 92px;
+  padding-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.post-date strong {
+  color: var(--text);
+  font-family: var(--font-family-heading);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 .post-title {
-  font-size: clamp(2rem, 6vw, 3.2rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  min-width: 0;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  line-height: 1.12;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
@@ -50,8 +113,6 @@
   color: var(--text-muted);
 }
 
-/* Date and reading time pair up, as do the tags, with smaller gaps inside
-   each group. */
 .post-meta[hidden] {
   display: none;
 }
@@ -60,15 +121,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 28px;
+  gap: 8px 14px;
   color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.post-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
 }
 
 .post-tags {
@@ -80,12 +136,11 @@
 }
 
 .post-tag {
-  padding: 2px 10px;
-  border: 1px solid var(--border);
+  padding: 3px 13px 5px;
   border-radius: var(--radius-pill);
-  background: var(--badge-bg);
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.78rem;
+  background: oklch(0.94 0.048 var(--hue));
+  color: var(--text);
+  font-size: 0.85rem;
 }
 
 .post-body {
@@ -100,37 +155,75 @@
 .post-footnotes a {
   color: var(--text);
   text-decoration: underline;
-  text-decoration-color: color-mix(in oklch, var(--accent) 70%, transparent);
-  text-decoration-thickness: 2px;
+  text-decoration-color: oklch(0.82 0.11 var(--accent-hue));
+  text-decoration-thickness: 3px;
   text-underline-offset: 3px;
 }
 
 .post-body :is(p, li) code {
-  padding: 0.1em 0.35em;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--badge-bg);
+  padding: 0.12em 0.45em;
+  border-radius: 8px;
+  background: oklch(0.95 0.038 var(--accent-hue));
+  font-family: var(--font-family-mono);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   font-size: 0.88em;
   overflow-wrap: anywhere;
 }
 
 .post-heading {
-  position: relative;
   margin-top: 0.8em;
-  line-height: 1.25;
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  line-height: 1.3;
   scroll-margin-top: 100px;
 }
 
+/* Marked with a thick pastel pen, in another colour every time. */
+h2.post-heading > span {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.3em;
+  background: linear-gradient(oklch(0.9 0.08 var(--hue)) 0 0) 0 92% / 100%
+    0.42em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.post-body > h2 {
+  --hue: 18;
+
+  &:nth-of-type(6n + 2) {
+    --hue: 58;
+  }
+
+  &:nth-of-type(6n + 3) {
+    --hue: 128;
+  }
+
+  &:nth-of-type(6n + 4) {
+    --hue: 172;
+  }
+
+  &:nth-of-type(6n + 5) {
+    --hue: 222;
+  }
+
+  &:nth-of-type(6n + 6) {
+    --hue: 292;
+  }
+}
+
 h2.post-heading {
-  font-size: 1.6rem;
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
 }
 
 h3.post-heading {
-  font-size: 1.3rem;
+  font-size: 1.4rem;
 }
 
 h4.post-heading {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 .post-anchor {
@@ -146,20 +239,53 @@ h4.post-heading {
   opacity: 1;
 }
 
-.post-body blockquote {
-  padding: 14px 20px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  background: var(--card-bg);
-  color: var(--text-muted);
-  font-style: italic;
+/* A Pip looks over every quote. */
+.post-quote {
+  position: relative;
+  isolation: isolate;
+  margin-top: 22px;
+  padding: 18px clamp(16px, 4vw, 26px) 25px;
 }
 
+.post-quote::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  right: 24px;
+  z-index: -2;
+  width: 38px;
+  height: 38px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -24 48 48'%3E%3Cpath d='M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z' fill='%23a78bfa'/%3E%3Cpath d='M-7.6-9V2M7.6-9V2' stroke='white' stroke-linecap='round' stroke-width='5.6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.post-quote::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-card);
+  background: oklch(0.96 0.03 292);
+  box-shadow: inset 0 -6px 0 oklch(0.89 0.068 292);
+}
+
+/* A handful of candy between two parts. */
 .post-body hr {
+  width: 150px;
+  height: 14px;
+  margin: 1.4em auto;
   border: 0;
-  height: 1px;
-  margin-block: 1em;
-  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  background:
+    radial-gradient(circle closest-side, oklch(0.8 0.115 18) 94%, transparent) 0
+      0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.84 0.115 58) 94%, transparent)
+      25% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.84 0.1 172) 94%, transparent)
+      50% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.82 0.105 222) 94%, transparent)
+      75% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.8 0.105 292) 94%, transparent)
+      100% 0 / 20% 100% no-repeat;
 }
 
 .post-body :is(ul, ol) {
@@ -169,8 +295,15 @@ h4.post-heading {
   padding-left: 1.4em;
 }
 
-.post-body li::marker {
-  color: var(--text-muted);
+.post-body ul > li::marker {
+  color: oklch(0.74 0.15 var(--accent-hue));
+  font-size: 1.25em;
+}
+
+.post-body ol > li::marker {
+  color: oklch(0.56 0.16 var(--accent-hue));
+  font-family: var(--font-family-heading);
+  font-weight: 600;
 }
 
 /* Images get room, and each leans its own way on hover. */
@@ -180,6 +313,10 @@ h4.post-heading {
 
 .post-gallery .post-image {
   margin: 0;
+}
+
+.post-body .post-image {
+  --radius-card: 14px;
 }
 
 .post-zoom {
@@ -241,11 +378,34 @@ h4.post-heading {
   width: 100%;
   height: auto;
   border-radius: var(--radius-card);
-  box-shadow: 0 10px 30px -18px var(--header-shadow);
+}
+
+.post-cover-frame {
+  position: relative;
+  isolation: isolate;
+  margin: 58px 0 48px;
 }
 
 .post-cover {
-  margin: 0 0 48px;
+  margin: 0;
+  padding: 9px 9px 16px;
+  border-radius: calc(var(--radius-card) + 9px);
+  background: oklch(0.93 0.055 var(--accent-hue));
+  box-shadow: inset 0 -7px 0 oklch(0.86 0.09 var(--accent-hue));
+}
+
+.post-peek {
+  position: absolute;
+  top: -37px;
+  right: 40px;
+  z-index: -1;
+  width: 58px;
+  fill: oklch(0.77 0.13 222);
+  transition: translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.post-cover-frame:hover .post-peek {
+  translate: 0 -11px;
 }
 
 .post-gallery {
@@ -262,15 +422,10 @@ h4.post-heading {
   gap: 10px;
   width: 100%;
   min-height: 220px;
-  border: 1px dashed var(--border);
+  border: 0;
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(
-      circle at 30% 20%,
-      color-mix(in oklch, var(--accent) 18%, transparent),
-      transparent 60%
-    ),
-    var(--card-bg);
+  background: oklch(0.94 0.05 var(--accent-hue));
+  box-shadow: inset 0 -7px 0 oklch(0.87 0.085 var(--accent-hue));
   color: var(--text);
   font: inherit;
   cursor: pointer;
@@ -327,30 +482,6 @@ h4.post-heading {
   align-self: flex-start;
 }
 
-/* The back button sits next to the title like the breadcrumbs on other
-   pages, and moves above it once there's no room left beside it. */
-.post-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px 32px;
-}
-
-.post-heading .post-back {
-  flex-shrink: 0;
-  margin-top: 0.4rem;
-}
-
-@media (max-width: 640px) {
-  .post-heading {
-    flex-direction: column-reverse;
-  }
-
-  .post-heading .post-back {
-    margin-top: 0;
-  }
-}
-
 .post-lightbox-close {
   position: fixed;
   top: 16px;
@@ -377,11 +508,7 @@ h4.post-heading {
 }
 
 .post-lightbox::backdrop {
-  background: color-mix(
-    in oklch,
-    var(--bg-subtle, var(--card-bg)) 92%,
-    transparent
-  );
+  background: oklch(0.94 0.045 var(--accent-hue, 350) / 0.93);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   animation: post-fade 0.3s ease both;
@@ -449,21 +576,17 @@ h4.post-heading {
   height: 1.6em;
   margin-block: -0.4em;
   padding: 0 0.55em 0 0.2em;
-  border: 1px solid color-mix(in oklch, var(--accent) 55%, transparent);
   border-radius: var(--radius-pill);
-  background: color-mix(in oklch, var(--accent) 14%, transparent);
+  background: oklch(0.93 0.055 222);
   color: inherit;
   font-size: 0.92em;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1;
   text-decoration: none;
   vertical-align: middle;
   /* `middle` sits on the x-height, a little below the text's centre. */
   translate: 0 -0.12em;
   white-space: nowrap;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
 }
 
 .post-badge:not(:has(img)) {
@@ -479,10 +602,10 @@ h4.post-heading {
 
 /* Code */
 .post-code {
-  margin: 0;
-  border: 1px solid var(--border);
+  margin: 0.4em 0;
   border-radius: var(--radius-card);
-  background: var(--card-bg);
+  background: oklch(0.98 0.012 292);
+  box-shadow: inset 0 -6px 0 oklch(0.93 0.045 292);
   overflow: hidden;
 }
 
@@ -490,19 +613,37 @@ h4.post-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 8px 6px 16px;
-  border-bottom: 1px solid var(--border);
-  color: var(--text-muted);
-  font-family: ui-monospace, SFMono-Regular, monospace;
-  font-size: 0.75rem;
+  padding: 8px 10px 8px 18px;
+  background: oklch(0.935 0.045 292);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
 }
 
-/* The copy button uses the heading font and says "Copied" without changing
+.post-code-language {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-code-dots {
+  width: 13px;
+  height: 13px;
+  margin-right: 38px;
+  border-radius: 50%;
+  background: oklch(0.78 0.135 18);
+  box-shadow:
+    19px 0 oklch(0.83 0.125 75),
+    38px 0 oklch(0.8 0.12 160);
+}
+
+/* The copy button says "Copied" without changing
    width. */
 .post-copy {
   display: grid;
   place-items: center;
-  font-family: var(--font-family-heading);
+  background: white;
+  box-shadow: inset 0 -3px 0 oklch(0.9 0.06 292);
 }
 
 .post-copy > span {
@@ -539,11 +680,16 @@ h4.post-heading {
 
 .post-code .astro-code {
   margin: 0;
-  padding: 16px;
+  padding: 16px 18px 24px;
   overflow-x: auto;
+  font-family: var(--font-family-mono);
   font-size: 0.88rem;
   line-height: 1.6;
   background-color: transparent !important;
+}
+
+.post-code code {
+  font: inherit;
 }
 
 .post-code .astro-code,
@@ -562,17 +708,22 @@ h4.post-heading {
 }
 
 .post-footnotes {
+  --hue: 128;
+
   margin-top: 56px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
+  padding: 20px clamp(16px, 4vw, 26px) 28px;
   color: var(--text-muted);
-  font-size: 0.92rem;
+  font-size: 0.95rem;
 }
 
 .post-footnotes h2 {
-  margin-bottom: 12px;
-  font-size: 1.1rem;
+  margin-bottom: 10px;
+  font-size: 1.3rem;
   color: var(--text);
+}
+
+.post-footnotes ol {
+  padding-left: 1.4em;
 }
 
 .post-footnotes li {
@@ -588,11 +739,11 @@ h4.post-heading {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
-  margin-block: 64px 24px;
+  margin-block: 48px 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-progress {
+  :is(.post-progress, .post-reader) {
     animation: none;
     display: none;
   }
@@ -605,5 +756,23 @@ h4.post-heading {
 @media (prefers-reduced-transparency: reduce) {
   .post-lightbox::backdrop {
     background: var(--bg-subtle, var(--card-bg));
+  }
+}
+
+@media (max-width: 480px) {
+  .post-date {
+    width: 62px;
+    height: 78px;
+    font-size: 0.78rem;
+  }
+
+  .post-date strong {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 280px) {
+  .post-opening {
+    flex-direction: column;
   }
 }

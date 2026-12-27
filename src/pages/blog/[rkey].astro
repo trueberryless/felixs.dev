@@ -90,14 +90,11 @@ const description =
 const tags = Array.isArray(record?.tags) ? (record.tags as string[]) : [];
 const publishedAt =
   typeof record?.publishedAt === "string" ? record.publishedAt : undefined;
-const date = publishedAt
-  ? new Date(publishedAt).toLocaleDateString("en-US", {
-      day: "numeric",
-      month: "long",
-      timeZone: "UTC",
-      year: "numeric",
-    })
-  : undefined;
+const published = publishedAt ? new Date(publishedAt) : undefined;
+const month = published?.toLocaleDateString("en-US", {
+  month: "short",
+  timeZone: "UTC",
+});
 
 async function getRecord(
   collection: string,
@@ -213,14 +210,24 @@ async function getEmbeds(documentBlocks: unknown[]) {
   image={shareImage}
 >
   <div class="post-progress" aria-hidden="true"></div>
+  <svg class="post-reader" viewBox="-24 -24 48 48" aria-hidden="true">
+    <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"></path>
+    <path class="post-eyes" d="M-3-8V3M12-8V3"></path>
+  </svg>
 
   <article class="post">
     <header class="post-header">
-      <div class="post-heading">
+      <a class="post-back button" href="/blog">
+        <span aria-hidden="true">←</span> All posts
+      </a>
+      <div class="post-opening">
+        {published && (
+          <time class="post-date tile" datetime={publishedAt}>
+            <span>{month}</span> <strong>{published.getUTCDate()}</strong>{" "}
+            <span>{published.getUTCFullYear()}</span>
+          </time>
+        )}
         <h1 class="post-title">{title}</h1>
-        <a class="post-back button" href="/blog">
-          <span aria-hidden="true">←</span> All posts
-        </a>
       </div>
       {description && <p class="post-lede">{description}</p>}
       {!record && (
@@ -230,12 +237,9 @@ async function getEmbeds(documentBlocks: unknown[]) {
         </p>
       )}
       <div class="post-meta" hidden={!record}>
-        <p class="post-facts">
-          {date && <time datetime={publishedAt}>{date}</time>}
-          <span>{minutes} min read</span>
-        </p>
+        <span>{minutes} min read</span>
         {tags.length > 0 && (
-          <ul class="post-tags" aria-label="Tags">
+          <ul class="post-tags hues" aria-label="Tags">
             {tags.map((tag) => (
               <li class="post-tag">{tag}</li>
             ))}
@@ -244,14 +248,20 @@ async function getEmbeds(documentBlocks: unknown[]) {
       </div>
     </header>
 
-    {record?.coverImage && (
-      <PostImage
-        alt={coverAlt}
-        blob={record.coverImage}
-        height={coverRatio?.height}
-        isCover
-        width={coverRatio?.width}
-      />
+    {coverImage && (
+      <div class="post-cover-frame">
+        <svg class="post-peek" viewBox="-24 -24 48 48" aria-hidden="true">
+          <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z" />
+          <path class="post-eyes" d="M-7.6-9V2M7.6-9V2" />
+        </svg>
+        <PostImage
+          alt={coverAlt}
+          blob={record?.coverImage}
+          height={coverRatio?.height}
+          isCover
+          width={coverRatio?.width}
+        />
+      </div>
     )}
 
     <div class="post-body">
@@ -264,7 +274,7 @@ async function getEmbeds(documentBlocks: unknown[]) {
     </div>
 
     {footnotes.length > 0 && (
-      <section class="post-footnotes" aria-labelledby="footnotes-title">
+      <section class="post-footnotes tile" aria-labelledby="footnotes-title">
         <h2 id="footnotes-title">Footnotes</h2>
         <ol>
           {footnotes.map((footnote) => (
