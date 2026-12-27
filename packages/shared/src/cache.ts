@@ -43,6 +43,15 @@ export const dataCache: CacheProfile = {
   cdn: cdn(ONE_DAY, 2 * ONE_WEEK, 8 * ONE_WEEK),
 };
 
+/**
+ * For whole pages. Browsers always ask again, since the same address can show
+ * another site after a switch.
+ */
+export const pageCache: CacheProfile = {
+  browser: "public, max-age=0, must-revalidate",
+  cdn: dataCache.cdn,
+};
+
 /** For responses that never change, like the plays of a past day. */
 export const immutableCache: CacheProfile = {
   browser: `public, max-age=${ONE_WEEK}, immutable`,

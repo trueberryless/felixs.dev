@@ -4,7 +4,7 @@ import ExternalIcon from "@/components/utils/ExternalIcon.astro";
 import PostImage from "@/components/blog/post/PostImage.astro";
 import type { EmbeddedPost } from "@/components/blog/post/BskyEmbed.astro";
 import LayoutPage from "@/layouts/LayoutPage.astro";
-import { applyCache, dataCache, degradedCache } from "@felixs.dev/shared/cache";
+import { applyCache, degradedCache, pageCache } from "@felixs.dev/shared/cache";
 import { loadCached } from "@felixs.dev/shared/data-cache";
 import { actorDid, bskyPublicApi, pdsEndpoint } from "@felixs.dev/shared/const";
 import {
@@ -84,7 +84,7 @@ const [embeds, avatars] = await Promise.all([
   getEmbeds(blocks),
   getAvatars(collectProfiles(getAllSegments(allBlocks))),
 ]);
-if (record) applyCache(Astro.response, dataCache);
+if (record) applyCache(Astro.response, pageCache);
 
 const title = record
   ? String(record.title ?? "Untitled post")
