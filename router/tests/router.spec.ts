@@ -90,7 +90,7 @@ for (const path of ["/blog", "/blog/3mpvwzmluok2z"]) {
     page,
   }) => {
     const icon = page.locator('link[rel="icon"]');
-    const link = page.getByRole("link", { name: "Show another version" });
+    const link = page.getByRole("link", { name: "Switch design" });
     await page.goto(`${path}?site=${DEFAULT_SITE}`);
 
     let site = DEFAULT_SITE;
