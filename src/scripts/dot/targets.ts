@@ -16,8 +16,6 @@ const INTERACTIVE = [
 ].join(", ");
 const TEXT_FIELD =
   "textarea, input:not([type='button'], [type='checkbox'], [type='radio'], [type='range'], [type='submit'])";
-const READING_TEXT =
-  ".post-body :is(p, li, h2, h3, h4, blockquote, pre), .post-footnotes p";
 const PLAIN = "[data-dot='rest']";
 /** Pips are as dark as the dot, which turns light and small on them. */
 const FRIEND = ".pip-body";
@@ -67,10 +65,7 @@ export const RESTING_TARGET: DotTarget = {
 /** Finds what the pointer is over and what the dot becomes there. */
 export function findTarget(hit: Element | null): DotTarget {
   const element = getInteractive(hit);
-  if (!element) {
-    const text = hit?.closest(READING_TEXT);
-    return text ? getCaret(text) : RESTING_TARGET;
-  }
+  if (!element) return RESTING_TARGET;
   if (element.matches(":disabled, [aria-disabled='true']"))
     return RESTING_TARGET;
   if (element.matches(FRIEND))

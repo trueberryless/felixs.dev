@@ -75,6 +75,7 @@ let previousOutline: Outline = [];
 
 function build() {
   dot.id = "dot";
+  dot.dataset.kind = target.kind;
   dot.setAttribute("aria-hidden", "true");
   // The top layer keeps it above an open image dialog.
   dot.popover = "manual";

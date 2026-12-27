@@ -184,6 +184,17 @@ test.describe("dot cursor", () => {
       .toBeLessThan(1);
   });
 
+  test("stays a dot on the text of a post", async ({ page }) => {
+    await page.goto("/blog/3mpvwzmluok2z");
+    await page.locator(".post-body p").first().hover();
+
+    await expect(page.locator("html")).toHaveClass(/has-dot/);
+    await expect(page.locator("#dot")).toHaveAttribute("data-kind", "dot");
+    await expect
+      .poll(async () => (await page.locator(".dot-body").boundingBox())!.width)
+      .toBeGreaterThan(12);
+  });
+
   test("survives a page change", async ({ page }) => {
     await page.goto("/books");
     await movePointerTo(page, '.nav-links a[href="/uses"]');
