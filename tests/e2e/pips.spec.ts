@@ -32,9 +32,9 @@ async function draw(page: Page, points: { x: number; y: number }[]) {
 }
 
 function getCircle({ x, y }: { x: number; y: number }) {
-  return Array.from({ length: 41 }, (_, index) => ({
-    x: x + Math.cos((index / 40) * 2 * Math.PI) * 60,
-    y: y + Math.sin((index / 40) * 2 * Math.PI) * 60,
+  return Array.from({ length: 25 }, (_, index) => ({
+    x: x + Math.cos((index / 24) * 2 * Math.PI) * 60,
+    y: y + Math.sin((index / 24) * 2 * Math.PI) * 60,
   }));
 }
 

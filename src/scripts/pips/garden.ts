@@ -114,7 +114,7 @@ export function watchGarden(colony: Colony) {
         path = [];
         // Circling around while reading is not meant for the island.
         const isOnSky = [loop, ...drawn.filter((_, index) => index % 4 === 0)];
-        if (isOnSky.every(isFreeSpot)) shine(loop);
+        if (isOnSky.every((spot) => isFreeSpot(spot, true))) shine(loop);
         return;
       }
     },
