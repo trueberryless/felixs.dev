@@ -7,7 +7,7 @@
   margin-inline: auto;
 }
 
-/* A rainbow grows along the top while reading, with a Pip at its end. */
+/* A rainbow grows along the top while reading. */
 .post-progress {
   position: fixed;
   inset: 0 0 auto;
@@ -16,17 +16,6 @@
   background: linear-gradient(to right, var(--rainbow));
   transform-origin: left;
   transform: scaleX(0);
-}
-
-.post-reader {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1100;
-  display: none;
-  width: 22px;
-  fill: oklch(0.76 0.13 58);
-  pointer-events: none;
 }
 
 .post-eyes {
@@ -41,12 +30,6 @@
     animation: post-progress linear both;
     animation-timeline: var(--page-scroll);
   }
-
-  .post-reader {
-    display: block;
-    animation: post-reader linear both;
-    animation-timeline: var(--page-scroll);
-  }
 }
 
 @keyframes post-progress {
@@ -55,30 +38,37 @@
   }
 }
 
-@keyframes post-reader {
-  from {
-    transform: translateX(-24px);
-  }
-  to {
-    transform: translateX(calc(100vw - 24px));
-  }
-}
-
+/* The date hangs beside everything else, which shares one left edge. */
 .post-header {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template:
+    "back back" auto
+    "date intro" auto / auto minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 22px;
   margin-bottom: 44px;
 }
 
-.post-opening {
+.post-header .post-back {
+  grid-area: back;
+  justify-self: start;
+}
+
+.post-intro {
   display: flex;
-  align-items: flex-start;
-  gap: clamp(12px, 3vw, 22px);
+  grid-area: intro;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.post-header:not(:has(.post-date)) .post-intro {
+  grid-column: 1 / -1;
 }
 
 .post-date {
   display: flex;
+  grid-area: date;
   flex-shrink: 0;
   flex-direction: column;
   align-items: center;
@@ -101,7 +91,8 @@
 }
 
 .post-title {
-  min-width: 0;
+  /* Level with the top of the date, without the air above its capitals. */
+  margin-top: -0.2em;
   font-size: clamp(1.8rem, 6vw, 3rem);
   line-height: 1.12;
   text-wrap: balance;
@@ -743,7 +734,7 @@ h4.post-heading {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.post-progress, .post-reader) {
+  .post-progress {
     animation: none;
     display: none;
   }
@@ -759,20 +750,39 @@ h4.post-heading {
   }
 }
 
-@media (max-width: 480px) {
+/* Phones need the width for the title, so the date moves up beside the
+   button. */
+@media (max-width: 640px) {
+  .post-header {
+    grid-template:
+      "back date" auto
+      "intro intro" auto / 1fr auto;
+    align-items: center;
+    gap: 22px 12px;
+  }
+
   .post-date {
-    width: 62px;
-    height: 78px;
-    font-size: 0.78rem;
+    flex-direction: row;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    padding: 6px 16px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
   }
 
   .post-date strong {
-    font-size: 1.5rem;
+    font-size: 1.05rem;
+  }
+
+  .post-title {
+    margin-top: 0;
   }
 }
 
 @media (max-width: 280px) {
-  .post-opening {
-    flex-direction: column;
+  .post-header {
+    grid-template: "back" auto "date" auto "intro" auto / minmax(0, 1fr);
+    justify-items: start;
   }
 }

@@ -210,41 +210,37 @@ async function getEmbeds(documentBlocks: unknown[]) {
   image={shareImage}
 >
   <div class="post-progress" aria-hidden="true"></div>
-  <svg class="post-reader" viewBox="-24 -24 48 48" aria-hidden="true">
-    <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"></path>
-    <path class="post-eyes" d="M-3-8V3M12-8V3"></path>
-  </svg>
 
   <article class="post">
     <header class="post-header">
       <a class="post-back button" href="/blog">
         <span aria-hidden="true">←</span> All posts
       </a>
-      <div class="post-opening">
-        {published && (
-          <time class="post-date tile" datetime={publishedAt}>
-            <span>{month}</span> <strong>{published.getUTCDate()}</strong>{" "}
-            <span>{published.getUTCFullYear()}</span>
-          </time>
-        )}
-        <h1 class="post-title">{title}</h1>
-      </div>
-      {description && <p class="post-lede">{description}</p>}
-      {!record && (
-        <p class="post-lede">
-          This post doesn't exist, or it moved. All my posts are on the blog
-          page.
-        </p>
+      {published && (
+        <time class="post-date tile" datetime={publishedAt}>
+          <span>{month}</span> <strong>{published.getUTCDate()}</strong>{" "}
+          <span>{published.getUTCFullYear()}</span>
+        </time>
       )}
-      <div class="post-meta" hidden={!record}>
-        <span>{minutes} min read</span>
-        {tags.length > 0 && (
-          <ul class="post-tags hues" aria-label="Tags">
-            {tags.map((tag) => (
-              <li class="post-tag">{tag}</li>
-            ))}
-          </ul>
+      <div class="post-intro">
+        <h1 class="post-title">{title}</h1>
+        {description && <p class="post-lede">{description}</p>}
+        {!record && (
+          <p class="post-lede">
+            This post doesn't exist, or it moved. All my posts are on the blog
+            page.
+          </p>
         )}
+        <div class="post-meta" hidden={!record}>
+          <span>{minutes} min read</span>
+          {tags.length > 0 && (
+            <ul class="post-tags hues" aria-label="Tags">
+              {tags.map((tag) => (
+                <li class="post-tag">{tag}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </header>
 
