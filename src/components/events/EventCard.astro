@@ -85,7 +85,7 @@ const extraCount =
     <div class="dot"></div>
   </div>
 
-  <Card href={skeleton ? undefined : atmoUrl} class="card-container">
+  <Card href={skeleton ? undefined : atmoUrl} class="card-container tile">
     <div class="card-content">
       <span class="event-time">
         {skeleton ? <span class="bone">{timeDisplay}</span> : timeDisplay}
@@ -158,23 +158,31 @@ const extraCount =
   }
 
   .timeline-date {
-    width: 120px;
+    width: 104px;
+    height: 78px;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    padding-top: 24px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 14px;
+    border-radius: 22px;
+    background: oklch(0.93 0.055 var(--hue));
+    box-shadow: inset 0 -5px 0 oklch(0.86 0.09 var(--hue));
   }
 
   .day-month {
-    font-size: 1.15rem;
+    font-family: var(--font-family-heading);
+    font-size: 1.3rem;
     font-weight: 600;
+    line-height: 1.2;
     color: var(--text);
   }
 
   .day-name {
-    font-size: 0.95rem;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--text-muted);
-    margin-top: 4px;
   }
 
   .timeline-marker {
@@ -192,8 +200,7 @@ const extraCount =
     bottom: -40px;
     left: 50%;
     transform: translateX(-50%);
-    width: 1px;
-    border-left: 1px dashed var(--border);
+    border-left: 5px dotted oklch(0.89 0.05 var(--accent-hue));
   }
 
   .timeline-row:last-child .timeline-marker::before {
@@ -202,11 +209,12 @@ const extraCount =
 
   .dot {
     position: absolute;
-    top: 32px;
-    width: 8px;
-    height: 8px;
+    top: 42px;
+    width: 20px;
+    height: 20px;
+    border: 4px solid white;
     border-radius: 50%;
-    background-color: var(--text-muted);
+    background-color: oklch(0.77 0.13 var(--hue));
     z-index: 2;
   }
 
@@ -216,9 +224,6 @@ const extraCount =
     flex-direction: row;
     justify-content: space-between;
     align-items: stretch;
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 12px;
     padding: 0;
     min-width: 0;
     text-decoration: none;
@@ -317,8 +322,7 @@ const extraCount =
     display: flex;
     align-items: center;
     justify-content: center;
-    border-left: 1px solid var(--border);
-    background: linear-gradient(135deg, var(--bg-subtle), var(--border));
+    background: oklch(0.88 0.085 var(--hue));
     position: relative;
   }
 
@@ -340,17 +344,44 @@ const extraCount =
     z-index: 1;
   }
 
+  /* Every event is a ticket, with a tear line before its picture. */
+  @media (min-width: 769px) {
+    .card-container {
+      mask:
+        radial-gradient(
+          circle 11px at calc(100% - 200px) 0,
+          transparent 97%,
+          black
+        ),
+        radial-gradient(
+          circle 11px at calc(100% - 200px) 100%,
+          transparent 97%,
+          black
+        );
+      mask-composite: intersect;
+    }
+
+    .card-image-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 16px auto 16px -2px;
+      z-index: 1;
+      border-left: 4px dotted white;
+    }
+  }
+
   @media (max-width: 768px) {
     .timeline-row {
       flex-direction: column;
       margin-bottom: 32px;
     }
     .timeline-date {
-      width: 100%;
+      width: fit-content;
+      height: auto;
       flex-direction: row;
       gap: 12px;
-      padding-top: 0;
-      margin-bottom: 12px;
+      padding: 5px 16px 9px;
+      margin: 0 0 10px;
       align-items: baseline;
     }
     .timeline-marker {
@@ -365,8 +396,6 @@ const extraCount =
     .card-image-wrapper {
       width: 100%;
       height: 180px;
-      border-left: none;
-      border-bottom: 1px solid var(--border);
       order: -1;
     }
   }
@@ -402,8 +431,9 @@ const extraCount =
   .event-status {
     margin-left: 8px;
     padding: 1px 8px;
-    border: 1px dashed var(--border);
     border-radius: var(--radius-pill);
+    background: white;
     font-size: 0.8em;
+    font-weight: 700;
   }
 </style>

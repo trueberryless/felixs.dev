@@ -16,8 +16,7 @@ const { years, postsByYear } =
     : { years: [] as string[], postsByYear: {} };
 const hasData = years.length > 0;
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  day: "numeric",
+const monthFormat = new Intl.DateTimeFormat("en-US", {
   month: "short",
   timeZone: "UTC",
 });
@@ -32,8 +31,9 @@ const describe = (post: (typeof postsByYear)[string][number]) => {
     typeof record.description === "string" ? record.description : "";
   return {
     cover: getPostImage(record.coverImage)?.thumbnail,
-    date: dateFormat.format(Date.parse(record.publishedAt)),
+    day: new Date(record.publishedAt).getUTCDate(),
     description,
+    month: monthFormat.format(Date.parse(record.publishedAt)),
     minutes: getReadingMinutes(getDocumentBlocks(record.content)),
     search: [record.title, description, ...tags].join(" ").toLowerCase(),
     tags,
@@ -81,7 +81,7 @@ const total = posts?.length ?? 0;
         />
       </label>
       {topics.length > 0 && (
-        <div class="blog-topics" role="group" aria-label="Topics">
+        <div class="blog-topics hues" role="group" aria-label="Topics">
           {topics.map((topic, index) => (
             <FilterChip
               class="blog-topic"
@@ -108,23 +108,19 @@ const total = posts?.length ?? 0;
       <p class="sr-only" aria-live="polite" data-status />
     </div>
 
-    <div class="blog-years">
+    <div class="blog-years hues">
       {years.map((year) => (
         <section class="year-group" aria-labelledby={`year-${year}`} data-year>
           <h2 id={`year-${year}`} class="sr-only">
             {year}
           </h2>
-          <div class="year-track" aria-hidden="true">
-            <div class="year-depth">
-              <div class="year-watermark" data-label={year} />
-            </div>
-          </div>
-          <ol class="post-list">
+          <div class="year-watermark" data-label={year} aria-hidden="true" />
+          <ol class="post-list hues">
             {postsByYear[year]!.map((post, index) => {
               const item = describe(post);
               return (
                 <li
-                  class="post"
+                  class="post tile"
                   data-search={item.search}
                   data-topics={item.tags.join("\u001f")}
                   style={`--i: ${index}`}
@@ -135,20 +131,24 @@ const total = posts?.length ?? 0;
                     data-cover={item.cover}
                     data-dot="rest"
                   >
-                    <span class="post-title">{item.title}</span>
-                    {item.description && (
-                      <span class="post-description">{item.description}</span>
-                    )}
-                    <span class="post-meta">
-                      <time datetime={post.data.publishedAt}>{item.date}</time>
-                      <span>{item.minutes} min read</span>
-                      {item.tags.length > 0 && (
-                        <span class="post-tags">
-                          {item.tags.map((tag) => (
-                            <span class="post-tag">{tag}</span>
-                          ))}
-                        </span>
+                    <time class="post-date" datetime={post.data.publishedAt}>
+                      <span class="post-month">{item.month}</span> {item.day}
+                    </time>
+                    <span class="post-text">
+                      <span class="post-title">{item.title}</span>
+                      {item.description && (
+                        <span class="post-description">{item.description}</span>
                       )}
+                      <span class="post-meta">
+                        <span>{item.minutes} min read</span>
+                        {item.tags.length > 0 && (
+                          <span class="post-tags">
+                            {item.tags.map((tag) => (
+                              <span class="post-tag">{tag}</span>
+                            ))}
+                          </span>
+                        )}
+                      </span>
                     </span>
                   </a>
                   {item.cover && (
@@ -188,14 +188,14 @@ const total = posts?.length ?? 0;
 <style>
   .blog {
     display: block;
-    margin-block: 32px 80px;
+    margin-block: 8px 24px;
   }
 
   .blog-tools {
     display: flex;
     flex-direction: column;
     gap: 18px;
-    margin-bottom: 72px;
+    margin-bottom: 52px;
   }
 
   .blog-search {
@@ -204,15 +204,15 @@ const total = posts?.length ?? 0;
     gap: 10px;
     max-width: 420px;
     padding: 10px 18px;
-    border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    background: var(--card-bg);
+    background: oklch(0.965 0.028 var(--accent-hue));
+    box-shadow: inset 0 4px 0 oklch(0.92 0.05 var(--accent-hue));
     color: var(--text-muted);
-    transition: border-color 0.25s ease;
   }
 
   .blog-search:focus-within {
-    border-color: var(--text);
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
   }
 
   .blog-search input {
@@ -233,7 +233,9 @@ const total = posts?.length ?? 0;
   }
 
   .blog-more {
-    align-self: center;
+    padding: 5px 14px 8px;
+    font-size: 0.88rem;
+    line-height: inherit;
   }
 
   .blog-empty {
@@ -244,7 +246,7 @@ const total = posts?.length ?? 0;
   .blog-years {
     display: flex;
     flex-direction: column;
-    gap: 80px;
+    gap: 64px;
   }
 
   .year-group {
@@ -258,34 +260,25 @@ const total = posts?.length ?? 0;
     display: none;
   }
 
-  /* Spans the section so the space parallax keeps the year inside it. Absolute
-     positioning lets it be a size container. */
-  .year-track {
-    position: absolute;
-    inset: -60px 0 0 -8px;
-    z-index: -1;
-    container-type: size;
-    pointer-events: none;
-  }
-
   /* Drawn in CSS: the year is decorative and the heading already names it. */
   .year-watermark::before {
     content: attr(data-label);
   }
 
   .year-watermark {
-    font-family: var(--font-family-mono);
-    font-size: 14rem;
-    font-weight: 900;
+    padding: 0 2px 6px;
+    font-family: var(--font-family-heading);
+    font-size: clamp(3.2rem, 13vw, 6rem);
+    font-weight: 600;
     line-height: 1;
-    color: var(--text);
-    opacity: 0.07;
+    color: oklch(0.85 0.1 var(--hue));
     user-select: none;
   }
 
   .post-list {
     display: flex;
     flex-direction: column;
+    gap: 12px;
     padding: 0;
     list-style: none;
   }
@@ -294,11 +287,7 @@ const total = posts?.length ?? 0;
     display: flex;
     align-items: center;
     gap: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  .post:first-child {
-    border-top: 0;
+    padding-right: 18px;
   }
 
   .post[hidden] {
@@ -308,18 +297,52 @@ const total = posts?.length ?? 0;
   .post-link {
     display: flex;
     flex: 1;
-    flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    gap: 18px;
     min-width: 0;
-    padding: 22px 0;
+    padding: 16px 0 21px 16px;
     color: inherit;
     text-decoration: none;
   }
 
+  .post-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .post-date {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 62px;
+    border-radius: 18px;
+    background: white;
+    box-shadow: inset 0 -4px 0 oklch(0.92 0.045 var(--hue));
+    color: var(--text);
+    font-family: var(--font-family-heading);
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .post-month {
+    color: var(--text-muted);
+    font-family: var(--font-family);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
   .post-title {
     font-family: var(--font-family-heading);
-    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    font-weight: 500;
     line-height: 1.25;
     color: var(--text);
     overflow-wrap: anywhere;
@@ -352,17 +375,17 @@ const total = posts?.length ?? 0;
   }
 
   .post-tag {
-    padding: 0 8px;
-    border: 1px solid var(--border);
+    padding: 1px 10px;
     border-radius: var(--radius-pill);
-    font-family: var(--font-family-mono);
-    font-size: 0.75rem;
+    background: white;
+    font-size: 0.78rem;
+    font-weight: 600;
   }
 
   .post-link:focus-visible {
     outline: 2px solid var(--text);
     outline-offset: 4px;
-    border-radius: 8px;
+    border-radius: 20px;
   }
 
   /* Phones show the cover beside each post, mice get it floating.
@@ -371,7 +394,7 @@ const total = posts?.length ?? 0;
     flex-shrink: 0;
     width: 96px;
     height: 64px;
-    border-radius: 10px;
+    border-radius: 16px;
     object-fit: cover;
   }
 
@@ -395,7 +418,8 @@ const total = posts?.length ?? 0;
     width: 240px;
     aspect-ratio: 3 / 2;
     overflow: hidden;
-    border-radius: 14px;
+    border: 5px solid white;
+    border-radius: 26px;
     box-shadow: var(--lift-shadow);
     opacity: 0;
     pointer-events: none;
@@ -460,20 +484,28 @@ const total = posts?.length ?? 0;
 
   /* The hovered post steps forward, a line after the other. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .post-link > * {
+    .post-text > * {
       transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .post-link > :nth-child(2) {
+    .post-text > :nth-child(2) {
       transition-delay: 30ms;
     }
 
-    .post-link > :nth-child(3) {
+    .post-text > :nth-child(3) {
       transition-delay: 60ms;
     }
 
-    .post-link:hover > * {
-      translate: 14px 0;
+    .post-date {
+      transition: rotate 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+    }
+
+    .post-link:hover .post-date {
+      rotate: -5deg;
+    }
+
+    .post-link:hover .post-text > * {
+      translate: 8px 0;
     }
   }
 
@@ -497,19 +529,23 @@ const total = posts?.length ?? 0;
     }
   }
 
-  @media (max-width: 767px) {
-    .year-watermark {
-      font-size: 8rem;
+  @media (max-width: 420px) {
+    .post-link {
+      gap: 12px;
+      padding-left: 12px;
     }
 
-    .year-track {
-      inset-inline-start: -16px;
+    .post-date {
+      width: 48px;
+      height: 52px;
+      border-radius: 15px;
+      font-size: 1.15rem;
     }
   }
 
   @media (max-width: 280px) {
-    .year-watermark {
-      font-size: 5rem;
+    .post-link {
+      flex-direction: column;
     }
   }
 </style>

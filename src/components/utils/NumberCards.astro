@@ -10,9 +10,13 @@ const { numbers } = Astro.props;
 const numberFormat = new Intl.NumberFormat("en-US");
 ---
 
-<ul class="number-cards">
+<ul class="number-cards hues">
   {numbers.map((number, index) => (
     <li class="number-card" style={`--i: ${index}`}>
+      <svg class="number-card-pip" viewBox="-24 -24 48 48" aria-hidden="true">
+        <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z" />
+        <path class="number-card-eyes" d="M-7.6-9V2M7.6-9V2" />
+      </svg>
       {number.value === undefined ? (
         <span class="number-card-value">
           <span class="bone">00</span>
@@ -44,8 +48,8 @@ const numberFormat = new Intl.NumberFormat("en-US");
   .number-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-    gap: 16px;
-    margin-bottom: 48px;
+    gap: 26px 16px;
+    margin: 22px 0 48px;
     padding: 0;
     list-style: none;
   }
@@ -54,10 +58,42 @@ const numberFormat = new Intl.NumberFormat("en-US");
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 20px clamp(14px, 4vw, 22px);
-    border: 1px solid var(--border);
+    position: relative;
+    isolation: isolate;
+    padding: 20px clamp(14px, 4vw, 22px) 24px;
+  }
+
+  /* In front of the Pip, which peeks over the edge. */
+  .number-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     border-radius: var(--radius-card);
-    background: var(--card-bg);
+    background: oklch(0.955 0.038 var(--hue));
+    box-shadow: inset 0 -6px 0 oklch(0.885 0.075 var(--hue));
+  }
+
+  .number-card-pip {
+    position: absolute;
+    top: -21px;
+    z-index: -2;
+    right: 20px;
+    width: 40px;
+    fill: oklch(0.76 0.13 var(--hue));
+    transition: translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .number-card-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 5.6;
+    transform-origin: 0 -3px;
+  }
+
+  .number-card:hover .number-card-pip {
+    translate: 0 -9px;
   }
 
   .number-card-value {
@@ -79,6 +115,24 @@ const numberFormat = new Intl.NumberFormat("en-US");
     .number-card:not(:has(.bone)) {
       animation: number-card-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
       animation-delay: calc(var(--i) * 70ms);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .number-card-eyes {
+      animation: number-card-blink 4.8s infinite;
+      animation-delay: calc(var(--i) * -1.3s);
+    }
+  }
+
+  @keyframes number-card-blink {
+    0%,
+    94%,
+    100% {
+      scale: 1;
+    }
+    97% {
+      scale: 1 0.1;
     }
   }
 

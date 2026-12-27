@@ -185,7 +185,7 @@ const bubbles = orgs
 
     {orgs.length > 0 && (
       <Section title="Contributions">
-        <div class="projects-grid">
+        <div class="projects-grid hues">
           {orgs.map((org) => (
             <Card
               avatar={org.avatar}
@@ -203,7 +203,7 @@ const bubbles = orgs
 
     {data.ownProjects.length > 0 && (
       <Section title="Personal creations">
-        <div class="projects-grid">
+        <div class="projects-grid hues">
           {data.ownProjects.map((project) => (
             <Card {...project} />
           ))}
@@ -228,6 +228,7 @@ const bubbles = orgs
   .pe-list {
     display: flex;
     flex-direction: column;
+    gap: 7px;
     padding: 0;
     list-style: none;
   }
@@ -237,12 +238,9 @@ const bubbles = orgs
     grid-template-columns: 20px minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 6px 14px;
-    padding: 14px 4px;
-    border-top: 1px solid var(--border);
-  }
-
-  .projects :global(.pe-item:first-child) {
-    border-top: 0;
+    padding: 12px 16px;
+    border-radius: 18px;
+    background: oklch(0.975 0.016 var(--accent-hue));
   }
 
   .projects :global(.pe-avatar) {
@@ -255,6 +253,7 @@ const bubbles = orgs
     justify-self: start;
     min-width: 0;
     color: var(--text);
+    font-weight: 600;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
@@ -265,13 +264,12 @@ const bubbles = orgs
   }
 
   .projects :global(.pe-repo) {
-    padding: 1px 10px;
-    border: 1px solid var(--border);
+    padding: 2px 11px;
     border-radius: var(--radius-pill);
-    background: var(--badge-bg);
-    color: var(--text-muted);
-    font-family: var(--font-family-mono);
-    font-size: 0.75rem;
+    background: oklch(0.93 0.05 var(--accent-hue));
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -294,9 +292,14 @@ const bubbles = orgs
     }
 
     .projects :global(:is(.pe-repo, .pe-date)) {
+      grid-row: 2;
       grid-column: 2;
       justify-self: start;
-      max-width: 100%;
+      max-width: calc(100% - 7.5rem);
+    }
+
+    .projects :global(.pe-date) {
+      justify-self: end;
     }
 
     .projects :global(.pe-repo) {
@@ -340,9 +343,6 @@ const bubbles = orgs
     .projects-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
   }
 
   @keyframes projects-rise {

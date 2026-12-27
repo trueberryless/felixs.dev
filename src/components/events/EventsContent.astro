@@ -58,7 +58,7 @@ const afterPeople =
           Everyone who went to the same events as me. The more often we met, the
           bigger they are.
         </p>
-        <ul class="people">
+        <ul class="people hues">
           {people.map((person, index) => (
             <li
               style={`--size: ${32 + Math.round((person.count / mostMet) * 32)}px; --i: ${index}`}
@@ -92,7 +92,7 @@ const afterPeople =
       <Section title="Every event">
         <events-timeline>
           {places.length > 1 && (
-            <div class="places" role="group" aria-label="Show events at">
+            <div class="places hues" role="group" aria-label="Show events at">
               {places.map((place) => (
                 <FilterChip
                   class="place"
@@ -105,7 +105,7 @@ const afterPeople =
             </div>
           )}
           <p class="sr-only" aria-live="polite" data-status />
-          <div class="timeline-container">
+          <div class="timeline-container hues">
             {upcoming.map((event) => (
               <EventCard event={event} />
             ))}
@@ -142,8 +142,8 @@ const afterPeople =
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 0;
+    gap: 16px;
+    padding: 4px;
     list-style: none;
   }
 
@@ -153,12 +153,13 @@ const afterPeople =
     width: var(--size);
     height: var(--size);
     overflow: hidden;
-    border: 2px solid var(--card-bg);
+    border: 3px solid white;
     border-radius: 50%;
-    background: var(--badge-bg);
+    background: oklch(0.9 0.075 var(--hue));
     color: var(--text);
     text-decoration: none;
-    box-shadow: 0 0 0 1px var(--border);
+    font-weight: 700;
+    box-shadow: 0 0 0 3.5px oklch(0.84 0.1 var(--hue));
     transition: box-shadow 0.25s ease;
   }
 
@@ -236,14 +237,17 @@ const afterPeople =
   .today-divider::after {
     content: "";
     flex: 1;
-    border-top: 2px dotted var(--border);
+    border-top: 5px dotted oklch(0.89 0.05 var(--accent-hue));
   }
 
   .today-text {
-    padding: 0 24px;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    letter-spacing: 0.1em;
+    margin: 0 14px;
+    padding: 4px 20px 8px;
+    border-radius: var(--radius-pill);
+    background: oklch(0.93 0.055 var(--accent-hue));
+    box-shadow: inset 0 -4px 0 oklch(0.86 0.085 var(--accent-hue));
+    font-family: var(--font-family-heading);
+    font-weight: 600;
   }
 </style>
 

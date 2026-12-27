@@ -13,6 +13,7 @@ const busiest = months.reduce(
   (best, month) => (month.count > best.count ? month : best),
   months[0] ?? { count: 0, month: "" }
 );
+const HUES = [18, 58, 128, 172, 222, 292, 345];
 const format = new Intl.DateTimeFormat("en-US", {
   month: "long",
   timeZone: "UTC",
@@ -32,7 +33,7 @@ const plural = (count: number) => `${count} ${count === 1 ? unit : `${unit}s`}`;
       <button
         type="button"
         class:list={["bar", { "is-busiest": month === busiest }]}
-        style={`--value: ${month.count / max}; --i: ${index}`}
+        style={`--value: ${month.count / max}; --i: ${index}; --hue: ${HUES[(Number(month.month.slice(0, 4)) + 4) % HUES.length]}`}
         data-month={month.month}
         aria-pressed="false"
         aria-label={`${name(month.month)}: ${plural(month.count)}`}
@@ -105,7 +106,7 @@ const plural = (count: number) => `${count} ${count === 1 ? unit : `${unit}s`}`;
     flex: 1;
     align-items: flex-end;
     min-width: 1px;
-    padding: 0 1px;
+    padding: 0 1.5px;
     border: 0;
     background: none;
     cursor: pointer;
@@ -115,8 +116,9 @@ const plural = (count: number) => `${count} ${count === 1 ? unit : `${unit}s`}`;
   .bar-fill {
     width: 100%;
     height: calc(var(--value) * 100% + 2px);
-    border-radius: 3px 3px 1px 1px;
-    background: color-mix(in oklch, var(--accent) 45%, transparent);
+    min-height: 6px;
+    border-radius: 99px;
+    background: oklch(0.88 0.08 var(--hue));
     transform-origin: bottom;
     transition:
       background 0.2s ease,
@@ -126,7 +128,7 @@ const plural = (count: number) => `${count} ${count === 1 ? unit : `${unit}s`}`;
   .bar.is-busiest .bar-fill,
   .bar:hover .bar-fill,
   .bar[aria-pressed="true"] .bar-fill {
-    background: var(--accent);
+    background: oklch(0.76 0.135 var(--hue));
   }
 
   .bars-plot:has([aria-pressed="true"]) .bar:not([aria-pressed="true"]) {

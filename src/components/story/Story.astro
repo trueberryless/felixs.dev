@@ -44,6 +44,8 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
+    align-content: space-evenly;
+    min-height: 100%;
     gap: 26px clamp(28px, 6cqw, 72px);
     padding: 8px 10px;
   }
@@ -66,8 +68,8 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
   .story-kicker {
     padding: 3px 14px;
     border-radius: var(--radius-pill);
-    background: var(--badge-bg);
-    color: var(--text-muted);
+    background: oklch(0.93 0.055 var(--accent-hue));
+    color: var(--text);
     font-size: 0.88rem;
     font-weight: 800;
   }
@@ -81,7 +83,7 @@ const isExternal = href ? /^https?:\/\//.test(href) : false;
   }
 
   .story-title :global(em) {
-    color: oklch(0.6 0.19 350);
+    color: oklch(0.58 0.17 var(--accent-hue));
     font-style: normal;
   }
 

@@ -26,7 +26,7 @@ export const prerender = true;
   </div>
 
   <div class="journey" data-journey>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 350">
       <WritingStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -38,16 +38,16 @@ export const prerender = true;
             [
               "Recipes, small fixes I don't want to look up twice, and the odd longer thought.",
             ],
-            ["Every dot is a post. Pick one."],
+            ["Every Pip is a post. Pick one."],
           ]}
           visual={368 / 448}
         />
       </WritingStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 200">
       <BuildingStory />
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 40">
       <ReadingStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -63,11 +63,11 @@ export const prerender = true;
             ],
             ["Lately a lot of ", { bone: "an author" }, ", apparently."],
           ]}
-          visual={368 / 167}
+          visual={{ height: 206, maxWidth: 480 }}
         />
       </ReadingStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 300">
       <ListeningStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -87,7 +87,7 @@ export const prerender = true;
         />
       </ListeningStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 235">
       <UsingStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -103,11 +103,11 @@ export const prerender = true;
             ],
             [{ bone: "14" }, " of them are new this year."],
           ]}
-          visual={{ height: 358, maxWidth: 440 }}
+          visual={{ height: 356, maxWidth: 440 }}
         />
       </UsingStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 155">
       <WorkingStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -126,7 +126,7 @@ export const prerender = true;
         />
       </WorkingStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 18">
       <MeetingStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -139,7 +139,7 @@ export const prerender = true;
         />
       </MeetingStory>
     </div>
-    <div class="stop">
+    <div class="stop" style="--accent-hue: 345">
       <SocialStory server:defer>
         <StorySkeleton
           slot="fallback"
@@ -180,6 +180,9 @@ export const prerender = true;
   }
 
   .stop {
+    --accent: oklch(0.72 0.155 var(--accent-hue));
+    --accent-glow: oklch(0.72 0.155 var(--accent-hue) / 0.4);
+
     min-width: 0;
   }
 

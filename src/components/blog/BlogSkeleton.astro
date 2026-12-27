@@ -53,43 +53,48 @@ const titles = [
 
   <div class="skeleton-years">
     {rowsPerYear.map((count) => (
-      <ol class="skeleton-posts">
-        {Array.from({ length: count }, (_, index) => (
-          <li class="skeleton-post">
-            <div class="skeleton-link">
-              <span class="skeleton-title">
-                <span class="bone">{titles[index % titles.length]}</span>
-              </span>
-              <span class="skeleton-description">
-                <span class="bone is-text">
-                  A sentence or two about what the post is about, long enough to
-                  wrap onto a second line like most of them do.
-                </span>
-              </span>
-              <span class="skeleton-meta">
-                <span class="bone">Jan 12</span>
-                <span class="bone">3 min read</span>
-                <span class="bone skeleton-tag">automation</span>
-              </span>
-            </div>
-            <span class="bone skeleton-thumb" />
-          </li>
-        ))}
-      </ol>
+      <section>
+        <div class="skeleton-year bone">2026</div>
+        <ol class="skeleton-posts">
+          {Array.from({ length: count }, (_, index) => (
+            <li class="skeleton-post tile">
+              <div class="skeleton-link">
+                <span class="bone skeleton-date" />
+                <div class="skeleton-text">
+                  <span class="skeleton-title">
+                    <span class="bone">{titles[index % titles.length]}</span>
+                  </span>
+                  <span class="skeleton-description">
+                    <span class="bone is-text">
+                      A sentence or two about what the post is about, long
+                      enough to wrap onto a second line like most of them do.
+                    </span>
+                  </span>
+                  <span class="skeleton-meta">
+                    <span class="bone">3 min read</span>
+                    <span class="bone skeleton-tag">automation</span>
+                  </span>
+                </div>
+              </div>
+              <span class="bone skeleton-thumb" />
+            </li>
+          ))}
+        </ol>
+      </section>
     ))}
   </div>
 </div>
 
 <style>
   .skeleton-blog {
-    margin-block: 32px 80px;
+    margin-block: 8px 24px;
   }
 
   .skeleton-tools {
     display: flex;
     flex-direction: column;
     gap: 18px;
-    margin-bottom: 72px;
+    margin-bottom: 52px;
   }
 
   .skeleton-search {
@@ -98,9 +103,8 @@ const titles = [
     gap: 10px;
     max-width: 420px;
     padding: 10px 18px;
-    border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    background: var(--card-bg);
+    background: oklch(0.965 0.028 var(--accent-hue));
     color: var(--text-muted);
   }
 
@@ -112,21 +116,29 @@ const titles = [
   }
 
   .skeleton-more {
-    padding: 0 16px;
+    padding: 5px 14px 8px;
     border-radius: var(--radius-pill);
-    font-size: 0.9rem;
-    line-height: 1.75rem;
+    font-size: 0.88rem;
   }
 
   .skeleton-years {
     display: flex;
     flex-direction: column;
-    gap: 80px;
+    gap: 64px;
+  }
+
+  .skeleton-year {
+    width: fit-content;
+    margin-bottom: 6px;
+    font-family: var(--font-family-heading);
+    font-size: clamp(3.2rem, 13vw, 6rem);
+    line-height: 1;
   }
 
   .skeleton-posts {
     display: flex;
     flex-direction: column;
+    gap: 12px;
     padding: 0;
     list-style: none;
   }
@@ -135,25 +147,35 @@ const titles = [
     display: flex;
     align-items: center;
     gap: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  .skeleton-post:first-child {
-    border-top: 0;
+    padding-right: 18px;
   }
 
   .skeleton-link {
     display: flex;
     flex: 1;
-    flex-direction: column;
-    gap: 6px;
+    align-items: flex-start;
+    gap: 18px;
     min-width: 0;
-    padding: 22px 0;
+    padding: 16px 0 21px 16px;
+  }
+
+  .skeleton-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .skeleton-date {
+    flex-shrink: 0;
+    width: 60px;
+    height: 62px;
+    border-radius: 18px;
   }
 
   .skeleton-title {
     font-family: var(--font-family-heading);
-    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
     line-height: 1.25;
   }
 
@@ -170,9 +192,8 @@ const titles = [
   }
 
   .skeleton-tag {
-    padding: 0 8px;
-    font-family: var(--font-family-mono);
-    font-size: 0.75rem;
+    padding: 1px 10px;
+    font-size: 0.78rem;
   }
 
   .skeleton-thumb {
@@ -185,6 +206,18 @@ const titles = [
   @media (hover: hover) and (pointer: fine), (max-width: 420px) {
     .skeleton-thumb {
       display: none;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .skeleton-link {
+      gap: 12px;
+      padding-left: 12px;
+    }
+
+    .skeleton-date {
+      width: 48px;
+      height: 52px;
     }
   }
 </style>

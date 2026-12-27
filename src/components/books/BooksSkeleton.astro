@@ -85,8 +85,8 @@ const books = 12;
   .skeleton-bar {
     width: 100%;
     max-width: 44px;
-    height: calc(var(--value) * 90px + 3px);
-    border-radius: 8px 8px 3px 3px;
+    height: calc(var(--value) * 100px);
+    border-radius: 5px;
   }
 
   .skeleton-authors {
@@ -99,7 +99,7 @@ const books = 12;
   .skeleton-shelf {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-    gap: 4rem 2.5rem;
+    gap: 3.4rem 2.5rem;
     padding-top: 1rem;
     padding-bottom: 2rem;
   }
@@ -108,7 +108,7 @@ const books = 12;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.25rem;
+    gap: 2.4rem;
     text-align: center;
   }
 
@@ -120,7 +120,8 @@ const books = 12;
 
   .skeleton-title {
     margin-bottom: 0.25rem;
-    font-size: 0.95rem;
+    font-family: var(--font-family-heading);
+    font-size: 1rem;
     line-height: 1.3;
   }
 

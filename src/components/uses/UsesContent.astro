@@ -67,7 +67,7 @@ const numbers = [
 
     {uses.defaults.length > 0 && (
       <Section title="Defaults">
-        <dl class="uses-defaults">
+        <dl class="uses-defaults hues">
           {uses.defaults.map(({ items, label }) => (
             <div class="uses-default">
               <dt>{label}</dt>
@@ -110,7 +110,7 @@ const numbers = [
 
     <Section title="Everything">
       {kinds.length > 1 && (
-        <div class="uses-filters" role="group" aria-label="Show only">
+        <div class="uses-filters hues" role="group" aria-label="Show only">
           {kinds.map(({ count, kind }) => (
             <FilterChip class="uses-filter" count={count} data-kind={kind}>
               {KIND_LABELS[kind].other.charAt(0).toUpperCase() +
@@ -120,7 +120,7 @@ const numbers = [
         </div>
       )}
       <p class="sr-only" aria-live="polite" data-status />
-      <div class="uses-grid">
+      <div class="uses-grid hues">
         {listed.map((item) => (
           <UseCard
             item={item}
@@ -237,7 +237,7 @@ const numbers = [
   .uses-defaults {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    column-gap: 32px;
+    gap: 8px 14px;
   }
 
   .uses-default {
@@ -246,13 +246,15 @@ const numbers = [
     align-items: center;
     justify-content: space-between;
     gap: 4px 16px;
-    padding-block: 11px;
-    border-bottom: 1px dashed var(--border);
+    padding: 10px 14px 10px 18px;
+    border-radius: 18px;
+    background: oklch(0.965 0.028 var(--hue));
   }
 
   .uses-default dt {
     color: var(--text-muted);
     font-size: 0.9rem;
+    font-weight: 600;
   }
 
   .uses-default dd {
@@ -271,6 +273,7 @@ const numbers = [
     border-radius: 6px;
     color: var(--text);
     font-size: 0.95rem;
+    font-weight: 700;
   }
 
   .uses-default-item :global(.uses-external) {

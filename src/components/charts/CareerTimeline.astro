@@ -110,7 +110,13 @@ const viewportRatio = Math.min(1, visibleYears / (lastYear - firstYear));
             />
           )}
           {row.isCurrent && !isShort && (
-            <circle class="career-now" cx={end - BAR / 2} cy={middle} r="4" />
+            <g
+              class="career-now"
+              transform={`translate(${end - BAR / 2} ${middle}) scale(${BAR / 34})`}
+            >
+              <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z" />
+              <path class="career-eyes" d="M-7.6-8V3M7.6-8V3" />
+            </g>
           )}
           <text
             class="career-label"
@@ -148,6 +154,8 @@ const viewportRatio = Math.min(1, visibleYears / (lastYear - firstYear));
 
   .career {
     display: block;
+    /* Keeps the names readable on phones. */
+    min-width: 960px;
     height: auto;
     overflow: visible;
   }
@@ -170,29 +178,26 @@ const viewportRatio = Math.min(1, visibleYears / (lastYear - firstYear));
 
   .is-work :is(.career-bar, .career-marker),
   .career-key.is-work::before {
-    fill: color-mix(in oklch, var(--accent) 60%, transparent);
-    background: color-mix(in oklch, var(--accent) 60%, transparent);
+    fill: oklch(0.88 0.085 18);
+    background: oklch(0.88 0.085 18);
   }
 
   .is-open-source .career-bar {
-    fill: color-mix(in oklch, var(--accent) 22%, transparent);
-    stroke: var(--accent);
-    stroke-dasharray: 4 3;
+    fill: oklch(0.89 0.09 155);
   }
 
   .career-key.is-open-source::before {
-    border: 1px dashed var(--accent);
-    background: color-mix(in oklch, var(--accent) 22%, transparent);
+    background: oklch(0.89 0.09 155);
   }
 
   .is-education :is(.career-bar, .career-marker),
   .career-key.is-education::before {
-    fill: color-mix(in oklch, var(--glow-pr) 45%, transparent);
-    background: color-mix(in oklch, var(--glow-pr) 45%, transparent);
+    fill: oklch(0.86 0.085 292);
+    background: oklch(0.86 0.085 292);
   }
 
   .career-row:hover :is(.career-bar, .career-marker) {
-    filter: brightness(1.12) saturate(1.25);
+    filter: saturate(1.35);
   }
 
   .career-label {
@@ -206,18 +211,24 @@ const viewportRatio = Math.min(1, visibleYears / (lastYear - firstYear));
     fill: var(--text-muted);
   }
 
-  .career-now {
-    fill: var(--card-bg);
+  /* What still goes on has a Pip at its end. */
+  .is-work .career-now {
+    fill: oklch(0.74 0.14 18);
   }
 
-  .is-current .career-now {
-    animation: career-pulse 2s ease-in-out infinite;
+  .is-open-source .career-now {
+    fill: oklch(0.74 0.13 155);
   }
 
-  @keyframes career-pulse {
-    50% {
-      r: 6;
-    }
+  .is-education .career-now {
+    fill: oklch(0.72 0.13 292);
+  }
+
+  .career-now .career-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 5.6;
   }
 
   .career-legend {
@@ -262,12 +273,6 @@ const viewportRatio = Math.min(1, visibleYears / (lastYear - firstYear));
       :is(.career-marker, .career-label) {
       opacity: 0;
       transition-delay: 0s;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .is-current .career-now {
-      animation: none;
     }
   }
 </style>

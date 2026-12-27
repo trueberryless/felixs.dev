@@ -17,7 +17,7 @@ const { avatar, name, description, repos, url, stars, contributions } =
 ---
 
 <a href={url} class="card-link">
-  <div class="card-container">
+  <div class="card-container tile">
     <div class="card-header">
       <h3 class="card-title">
         {avatar && (
@@ -110,20 +110,19 @@ const { avatar, name, description, repos, url, stars, contributions } =
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    padding: 2px 4px 2px 10px;
-    border: 1px solid var(--border);
+    padding: 3px 4px 3px 11px;
     border-radius: var(--radius-pill);
-    background: var(--badge-bg);
+    background: white;
     color: var(--text-muted);
-    font-family: ui-monospace, SFMono-Regular, monospace;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
 
   .card-repo-count {
     padding: 0 6px;
     border-radius: var(--radius-pill);
-    background: var(--card-bg);
+    background: oklch(0.92 0.06 var(--hue));
     color: var(--text);
     font-variant-numeric: tabular-nums;
   }
@@ -136,10 +135,8 @@ const { avatar, name, description, repos, url, stars, contributions } =
   }
 
   .card-container {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    padding: clamp(14px, 6vw, 24px);
+    padding: clamp(14px, 6vw, 22px) clamp(14px, 6vw, 24px)
+      clamp(19px, 6vw, 27px);
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -157,15 +154,14 @@ const { avatar, name, description, repos, url, stars, contributions } =
   }
 
   .card-title {
-    font-size: 1.05rem;
+    font-size: 1.2rem;
     font-weight: 600;
     color: var(--text);
     margin: 0;
     word-break: break-word;
     flex: 1 1 10ch;
     min-width: 0;
-    font-family: inherit;
-    letter-spacing: 0.01em;
+    font-family: var(--font-family-heading);
     display: flex;
     align-items: flex-start;
     gap: 10px;

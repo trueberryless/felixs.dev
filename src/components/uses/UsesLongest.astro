@@ -12,7 +12,7 @@ const { entries } = Astro.props;
 const longest = Math.max(...entries.map(({ months }) => months), 1);
 ---
 
-<ol class="uses-longest" data-reveal>
+<ol class="uses-longest hues" data-reveal>
   {entries.map(({ item, months }, index) => (
     <li
       class="uses-longest-row"
@@ -64,6 +64,7 @@ const longest = Math.max(...entries.map(({ months }) => months), 1);
     border-radius: 8px;
     color: var(--text);
     font-size: 0.95rem;
+    font-weight: 700;
   }
 
   .uses-longest-label {
@@ -80,14 +81,11 @@ const longest = Math.max(...entries.map(({ months }) => months), 1);
   .uses-longest-bar {
     justify-self: start;
     width: calc(var(--value) * 100%);
-    height: 10px;
+    height: 22px;
     border-radius: var(--radius-pill);
-    background: color-mix(in oklch, var(--accent) 55%, transparent);
+    background: oklch(0.89 0.08 var(--hue));
+    box-shadow: inset 0 -5px 0 oklch(0.82 0.105 var(--hue));
     transform-origin: left center;
-  }
-
-  .uses-longest-row:first-child .uses-longest-bar {
-    background: var(--accent);
   }
 
   .uses-longest-value {

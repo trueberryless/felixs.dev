@@ -134,12 +134,8 @@ const placeholder = `Search ${active.length} things`;
     max-width: 440px;
     margin-inline: auto;
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    background: var(--card-bg);
-    box-shadow:
-      0 30px 60px -30px var(--header-shadow),
-      0 12px 24px -16px var(--header-shadow);
+    border-radius: var(--radius-card);
+    background: oklch(0.97 0.022 var(--accent-hue));
   }
 
   .launcher-search {
@@ -149,7 +145,7 @@ const placeholder = `Search ${active.length} things`;
     gap: 12px;
     height: 56px;
     padding-inline: 18px;
-    border-bottom: 1px solid var(--border);
+    background: oklch(0.935 0.048 var(--accent-hue));
   }
 
   .launcher-search :global(.launcher-search-icon) {
@@ -242,7 +238,7 @@ const placeholder = `Search ${active.length} things`;
     gap: 12px;
     height: var(--row);
     padding-inline: 10px;
-    border-radius: 10px;
+    border-radius: 16px;
     color: var(--text);
     transition: background 0.15s ease;
   }
@@ -278,7 +274,7 @@ const placeholder = `Search ${active.length} things`;
     .launcher-link,
   .launcher-link:focus-visible,
   :global(:root:not(.has-dot)) .launcher-link:hover {
-    background: var(--hover-bg);
+    background: white;
   }
 
   .launcher-link:focus-visible {
@@ -306,8 +302,7 @@ const placeholder = `Search ${active.length} things`;
     gap: 12px;
     height: 38px;
     padding-inline: 18px;
-    border-top: 1px solid var(--border);
-    background: var(--bg-subtle);
+    background: oklch(0.935 0.048 var(--accent-hue));
     color: var(--text-muted);
     font-size: 0.8rem;
   }

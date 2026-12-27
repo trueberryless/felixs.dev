@@ -69,7 +69,7 @@ const when = startDate
       )}
     </Fragment>
     <p slot="text">Sometimes I go outside and meet people. Come say hi.</p>
-    <a slot="visual" class="meeting-card" href={next.atmoUrl}>
+    <a slot="visual" class="meeting-card tile" href={next.atmoUrl}>
       {next.imageUrl && (
         <span class="meeting-cover">
           <img
@@ -125,9 +125,6 @@ const when = startDate
     /* Stops long places or many avatars from widening the card. */
     grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
-    border: 1px solid var(--border);
-    border-radius: calc(var(--radius-card) + 4px);
-    background: var(--card-bg);
     color: var(--text);
   }
 

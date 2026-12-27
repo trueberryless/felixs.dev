@@ -48,7 +48,7 @@ const month = new Intl.DateTimeFormat("en-US", {
     aria-label={`${label}, scrollable`}
     data-edge-scroll="end"
   >
-    <div class="lanes-inner" style={`--width: ${width}px`}>
+    <div class="lanes-inner hues" style={`--width: ${width}px`}>
       {lanes.map((lane, row) => (
         <div class="lane" data-org={lane.key} style={`--row: ${row}`}>
           <button
@@ -136,13 +136,13 @@ const month = new Intl.DateTimeFormat("en-US", {
   /* The fades sit on the card around the scroller, so they spare the border,
      and start after the sticky labels. */
   .lanes-frame {
+    --lanes: oklch(0.975 0.016 var(--accent-hue));
     --label: 200px;
     --edge-inset: var(--label);
 
     overflow: hidden;
-    border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    background: var(--card-bg);
+    background: var(--lanes);
   }
 
   .lanes-frame:has(.lanes:focus-visible) {
@@ -176,10 +176,11 @@ const month = new Intl.DateTimeFormat("en-US", {
     min-height: 44px;
     padding: 0 12px 0 14px;
     border: 0;
-    background: var(--card-bg);
+    background: var(--lanes);
     color: var(--text);
     font: inherit;
     font-size: 0.88rem;
+    font-weight: 600;
     text-align: left;
     cursor: pointer;
   }
@@ -226,7 +227,7 @@ const month = new Intl.DateTimeFormat("en-US", {
   }
 
   .lanes[data-month] .lane-dot.is-picked {
-    fill: var(--accent);
+    fill: oklch(0.68 0.16 var(--hue));
   }
 
   .lane-label img {
@@ -270,19 +271,19 @@ const month = new Intl.DateTimeFormat("en-US", {
   }
 
   .lane-span {
-    stroke: color-mix(in oklch, var(--accent) 35%, transparent);
-    stroke-width: 2;
+    stroke: oklch(0.92 0.055 var(--hue));
+    stroke-width: 22;
     stroke-linecap: round;
   }
 
   .lane-dot {
-    fill: color-mix(in oklch, var(--accent) 60%, transparent);
+    fill: oklch(0.77 0.13 var(--hue));
     transform-box: fill-box;
     transform-origin: center;
   }
 
   .lane:has(.lane-label:hover) .lane-dot {
-    fill: var(--accent);
+    fill: oklch(0.7 0.15 var(--hue));
   }
 
   .lane-year {

@@ -26,7 +26,7 @@ const Wrapper = bare ? Fragment : Section;
     {!bare && (
       <ActionLink slot="header-actions" href={actionHref} text={actionText} />
     )}
-    <a class="now-playing-card" data-link href={tealProfileUrl}>
+    <a class="now-playing-card tile" data-link href={tealProfileUrl}>
       <img class="cover" data-cover alt="" width="96" height="96" />
       <div class="details">
         <span class="status">
@@ -62,10 +62,7 @@ const Wrapper = bare ? Fragment : Section;
     display: flex;
     align-items: center;
     gap: 20px;
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--card-bg);
+    padding: 16px 16px 21px;
     color: inherit;
     text-decoration: none;
   }
@@ -74,7 +71,7 @@ const Wrapper = bare ? Fragment : Section;
     flex-shrink: 0;
     width: var(--cover-size);
     height: var(--cover-size);
-    border-radius: 8px;
+    border-radius: 18px;
     background: var(--badge-bg);
     object-fit: cover;
   }
@@ -133,9 +130,9 @@ const Wrapper = bare ? Fragment : Section;
 
   .progress {
     flex-shrink: 0;
-    height: 3px;
+    height: 8px;
     border-radius: var(--radius-pill);
-    background: var(--border);
+    background: white;
     overflow: hidden;
   }
 

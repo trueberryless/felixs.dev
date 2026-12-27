@@ -45,10 +45,22 @@ const { title } = Astro.props;
   }
 
   h2 {
-    font-size: 1.35rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+    font-weight: 600;
+    line-height: 1.2;
     color: var(--text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 280px) {
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    .section-title > :global(svg) {
+      display: none;
+    }
   }
 
   .header-actions {

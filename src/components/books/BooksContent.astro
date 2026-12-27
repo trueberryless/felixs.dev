@@ -41,11 +41,11 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
 
     {perYear.length > 1 && (
       <figure class="shelf-years">
-        <ol class="shelf-years-plot" aria-label="Books finished per year">
+        <ol class="shelf-years-plot hues" aria-label="Books finished per year">
           {perYear.map((year, index) => (
             <li
               class="shelf-year"
-              style={`--value: ${year.count / busiestYear}; --i: ${index}`}
+              style={`--value: ${year.count / busiestYear}; --count: ${year.count}; --i: ${index}`}
             >
               <button
                 type="button"
@@ -70,7 +70,7 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
     )}
 
     {shelfAuthors.length > 0 && (
-      <div class="shelf-authors" role="group" aria-label="Show books by">
+      <div class="shelf-authors hues" role="group" aria-label="Show books by">
         {shelfAuthors.map((author) => (
           <FilterChip
             class="shelf-author"
@@ -159,6 +159,7 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
           "--value",
           String(count / most)
         );
+        button.parentElement?.style.setProperty("--count", String(count));
         button.setAttribute("aria-pressed", String(year === this.#year));
         const label = button.querySelector("[data-count]");
         if (label) label.textContent = String(count);
@@ -270,7 +271,7 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
 
   .shelf-year-button:hover .shelf-year-bar,
   .shelf-year-button[aria-pressed="true"] .shelf-year-bar {
-    background: var(--accent);
+    --book: oklch(0.76 0.135 var(--hue));
   }
 
   .shelf-year-button[aria-pressed="true"] .shelf-year-label {
@@ -284,13 +285,19 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
   .shelf-year-bar {
     width: 100%;
     max-width: 44px;
-    height: calc(var(--value) * 90px + 3px);
-    border-radius: 8px 8px 3px 3px;
-    background: color-mix(in oklch, var(--accent) 50%, transparent);
+    height: calc(var(--value) * 100px);
+    /* One book on top of the other for every book of that year. */
+    --book: oklch(0.85 0.095 var(--hue));
+    --thickness: calc(100% / max(var(--count), 1));
+
+    border-radius: 5px;
+    background: repeating-linear-gradient(
+      to top,
+      var(--book) 0 calc(var(--thickness) - 3px),
+      transparent 0 var(--thickness)
+    );
     transform-origin: bottom;
-    transition:
-      height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      background 0.25s ease;
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .shelf-year-count,
@@ -300,9 +307,8 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 280px) {
+  @media (max-width: 480px) {
     .shelf-year-label {
-      font-size: 0.68rem;
       line-height: 1;
       writing-mode: vertical-rl;
     }
@@ -318,9 +324,38 @@ const shelfAuthors = authors.filter((author) => author.count > 1);
   .books-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
-    gap: 4rem 2.5rem;
+    gap: 3.4rem 2.5rem;
     padding-top: 1rem;
     padding-bottom: 2rem;
+  }
+
+  /* The board of a shelf, with the titles written below it. */
+  .shelf-book {
+    --board: 212px;
+
+    position: relative;
+  }
+
+  .shelf-book::after {
+    content: "";
+    position: absolute;
+    top: var(--board);
+    right: -1.25rem;
+    left: -1.25rem;
+    height: 20px;
+    background: oklch(0.83 0.075 62);
+    box-shadow: inset 0 -8px 0 oklch(0.74 0.08 52);
+    pointer-events: none;
+  }
+
+  .shelf-book :global(.book-item) {
+    gap: 2.4rem;
+  }
+
+  @media (max-width: 200px) {
+    .shelf-book {
+      --board: 149px;
+    }
   }
 
   .shelf-book[hidden] {

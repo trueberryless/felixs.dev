@@ -10,12 +10,11 @@ const { label, points } = Astro.props;
 
 const WIDTH = 420;
 const HEIGHT = 180;
-const TOP = 28;
+const TOP = 38;
 const BOTTOM = 30;
 const SIDE = 10;
 const MAX_LABELS = 6;
 
-const id = `area-${Math.random().toString(36).slice(2, 9)}`;
 const max = Math.max(...points.map((point) => point.value), 1);
 const step = points.length > 1 ? (WIDTH - SIDE * 2) / (points.length - 1) : 0;
 const baseline = HEIGHT - BOTTOM;
@@ -55,12 +54,6 @@ const labelEvery = Math.max(1, Math.ceil(points.length / MAX_LABELS));
   role="img"
   aria-label={label}
 >
-  <defs>
-    <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0%" class="area-stop-top"></stop>
-      <stop offset="100%" class="area-stop-bottom"></stop>
-    </linearGradient>
-  </defs>
   <line
     class="area-baseline"
     x1={SIDE}
@@ -68,8 +61,17 @@ const labelEvery = Math.max(1, Math.ceil(points.length / MAX_LABELS));
     y1={baseline}
     y2={baseline}
   ></line>
-  <path class="area-fill" d={area} fill={`url(#${id})`}></path>
+  <path class="area-fill" d={area}></path>
   <path class="area-line" d={line} pathLength="1"></path>
+  {last && (
+    <g transform={`translate(${last.x - 2} ${last.y - 17}) scale(0.66)`}>
+      <path
+        class="area-pip"
+        d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"
+      />
+      <path class="area-eyes" d="M-12-1Q-7.6-10-3.2-1M3.2-1Q7.6-10 12-1" />
+    </g>
+  )}
   {coordinates.map((point, index) => (
     <g class="area-point" data-dot>
       <rect
@@ -108,14 +110,20 @@ const labelEvery = Math.max(1, Math.ceil(points.length / MAX_LABELS));
     overflow: visible;
   }
 
-  .area-stop-top {
-    stop-color: var(--accent);
-    stop-opacity: 0.35;
+  /* The years are hills, and a Pip stands on top of today. */
+  .area-fill {
+    fill: oklch(0.93 0.055 var(--accent-hue));
   }
 
-  .area-stop-bottom {
-    stop-color: var(--accent);
-    stop-opacity: 0;
+  .area-pip {
+    fill: oklch(0.76 0.13 58);
+  }
+
+  .area-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 5.6;
   }
 
   .area-baseline {
@@ -125,7 +133,7 @@ const labelEvery = Math.max(1, Math.ceil(points.length / MAX_LABELS));
   .area-line {
     fill: none;
     stroke: var(--accent);
-    stroke-width: 2.5;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-dasharray: 1;

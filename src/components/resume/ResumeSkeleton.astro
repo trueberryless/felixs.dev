@@ -39,8 +39,8 @@ const description =
     <BriefcaseBusiness
       slot="leading"
       class="skeleton-icon"
-      width={18}
-      height={18}
+      width={26}
+      height={26}
     />
     <ol class="skeleton-chapters">
       <ResumeChapter
@@ -84,8 +84,8 @@ const description =
     <GraduationCap
       slot="leading"
       class="skeleton-icon"
-      width={18}
-      height={18}
+      width={26}
+      height={26}
     />
     <ol class="skeleton-chapters">
       {[0, 1, 2].map((index) => (
@@ -105,8 +105,8 @@ const description =
   </Section>
 
   <Section title="Awards & Honors">
-    <Trophy slot="leading" class="skeleton-icon" width={18} height={18} />
-    <ol class="skeleton-chapters">
+    <Trophy slot="leading" class="skeleton-icon" width={26} height={26} />
+    <ol class="skeleton-chapters hues">
       {[0, 1, 2].map((index) => (
         <HonorCard
           honor={{
@@ -126,7 +126,7 @@ const description =
   </Section>
 
   <Section title="Skills">
-    <Wrench slot="leading" class="skeleton-icon" width={18} height={18} />
+    <Wrench slot="leading" class="skeleton-icon" width={26} height={26} />
     <div class="skeleton-skills">
       <p class="skeleton-hint">
         Bigger bubbles show up in more of my positions.
@@ -145,6 +145,7 @@ const description =
   /* The timeline shows six years across the full width, five rows high. */
   .skeleton-career {
     display: block;
+    min-height: 243px;
     aspect-ratio: 660 / 334;
     margin-bottom: 6px;
   }

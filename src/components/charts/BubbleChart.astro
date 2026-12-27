@@ -25,6 +25,7 @@ const {
   width = 420,
 } = Astro.props;
 
+const HUES = [345, 222, 58, 172, 292, 128, 18];
 const compact = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
   notation: "compact",
@@ -63,9 +64,17 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
             cx={circle.x}
             cy={circle.y}
             r={circle.r}
-            style={`--strength: ${Math.max(18, 72 - circle.index * 7)}%; --i: ${circle.index}`}
+            style={`--hue: ${HUES[circle.index % HUES.length]}; --i: ${circle.index}`}
           />
           <g class="bubble-text">
+            {/* Bubbles too small for a name are Pips. */}
+            {lines.length === 0 && (
+              <path
+                class="bubble-eyes"
+                d={`M${circle.x - circle.r * 0.34} ${circle.y - circle.r * 0.36}v${circle.r * 0.44}M${circle.x + circle.r * 0.34} ${circle.y - circle.r * 0.36}v${circle.r * 0.44}`}
+                stroke-width={circle.r * 0.25}
+              />
+            )}
             {/* Spaces keep the lines apart as words for screen readers. */}
             {lines.map((line, index) => (
               <>
@@ -262,9 +271,16 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
   }
 
   .bubble-group[aria-pressed="true"] .bubble {
-    fill: color-mix(in oklch, var(--accent) 88%, transparent);
+    fill: oklch(0.8 0.125 var(--hue));
     stroke: var(--text);
     stroke-width: 2;
+  }
+
+  .bubble-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    pointer-events: none;
   }
 
   .bubble-group.is-toggle:focus-visible .bubble {
@@ -273,9 +289,9 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
   }
 
   .bubble {
-    fill: color-mix(in oklch, var(--accent) var(--strength), transparent);
-    stroke: color-mix(in oklch, var(--accent) 60%, transparent);
-    stroke-width: 1;
+    fill: oklch(0.88 0.085 var(--hue));
+    stroke: oklch(0.82 0.11 var(--hue));
+    stroke-width: 2.5;
     transform-box: fill-box;
     transform-origin: center;
     transition:
@@ -286,6 +302,10 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
       cx 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       cy 0.7s cubic-bezier(0.22, 1, 0.36, 1),
       r 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bubble:has(+ .bubble-text > .bubble-eyes) {
+    fill: oklch(0.78 0.125 var(--hue));
   }
 
   .bubble-text {
@@ -303,7 +323,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
 
   @media (hover: hover) {
     .bubble-group:is(:hover, :focus-visible) .bubble {
-      fill: color-mix(in oklch, var(--accent) 88%, transparent);
+      fill: oklch(0.82 0.12 var(--hue));
     }
 
     .bubble-group:focus-visible .bubble,
@@ -385,7 +405,7 @@ const hasLinks = bubbles.some((bubble) => bubble.href || bubble.key);
     }
 
     :global(.story-frame:not([data-active="true"]))
-      :is(.bubble-label, .bubble-value) {
+      :is(.bubble-label, .bubble-value, .bubble-eyes) {
       opacity: 0;
     }
 

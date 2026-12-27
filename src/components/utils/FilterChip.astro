@@ -40,18 +40,20 @@ const {
     max-width: 100%;
     overflow-wrap: anywhere;
     text-align: start;
-    padding: 4px 6px 4px 14px;
-    border: 1px solid var(--border);
+    padding: 5px 6px 8px 14px;
+    border: 0;
     border-radius: var(--radius-pill);
-    background: var(--badge-bg);
+    background: oklch(0.95 0.042 var(--hue, var(--accent-hue)));
+    box-shadow: inset 0 -3px 0 oklch(0.88 0.078 var(--hue, var(--accent-hue)));
     color: var(--text);
     font: inherit;
     font-size: 0.88rem;
+    font-weight: 600;
     cursor: pointer;
     transition:
       background 0.25s ease,
-      color 0.25s ease,
-      border-color 0.25s ease;
+      box-shadow 0.25s ease,
+      color 0.25s ease;
   }
 
   .filter-chip:not(:has(.filter-chip-count)) {
@@ -59,8 +61,8 @@ const {
   }
 
   .filter-chip[aria-pressed="true"] {
-    border-color: var(--text);
     background: var(--text);
+    box-shadow: inset 0 -3px 0 oklch(0.24 0.08 295);
     color: var(--card-bg);
   }
 
@@ -70,8 +72,8 @@ const {
   }
 
   .filter-chip.bone {
-    border-color: transparent;
     background: var(--border);
+    box-shadow: none;
     color: transparent;
     cursor: default;
   }

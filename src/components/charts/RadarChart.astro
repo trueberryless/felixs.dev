@@ -11,6 +11,7 @@ const { activities, label } = Astro.props;
 const SIZE = 360;
 const CENTER = SIZE / 2;
 const RADIUS = 122;
+const HUES = [18, 58, 128, 172, 222, 292, 345];
 const RINGS = [0.25, 0.5, 0.75, 1];
 
 // A log scale, so a few stars still show next to thousands of likes.
@@ -50,7 +51,7 @@ const compact = new Intl.NumberFormat("en-US", {
   role="img"
   aria-label={label}
 >
-  {RINGS.map((fraction) => (
+  {RINGS.toReversed().map((fraction) => (
     <polygon class="radar-ring" points={ring(fraction)} />
   ))}
   {activities.map((_, index) => {
@@ -61,8 +62,12 @@ const compact = new Intl.NumberFormat("en-US", {
   })}
   <polygon class="radar-shape" points={polygon}></polygon>
   {points.map(({ activity, label: position, x, y }, index) => (
-    <g class="radar-point" data-dot style={`--i: ${index}`}>
-      <circle class="radar-dot" cx={x} cy={y} r="4.5" />
+    <g
+      class="radar-point"
+      data-dot
+      style={`--i: ${index}; --hue: ${HUES[index % HUES.length]}`}
+    >
+      <circle class="radar-dot" cx={x} cy={y} r="7.5" />
       <text
         class="radar-label"
         x={position.x}
@@ -106,36 +111,34 @@ const compact = new Intl.NumberFormat("en-US", {
   }
 
   .radar-ring {
-    fill: none;
-    stroke: var(--border);
-  }
-
-  .radar-ring:last-of-type {
-    stroke-dasharray: 3 4;
+    fill: oklch(0.975 0.018 var(--accent-hue));
+    stroke: oklch(0.93 0.045 var(--accent-hue));
+    stroke-linejoin: round;
+    stroke-width: 2.5;
   }
 
   .radar-axis {
-    stroke: var(--border);
+    stroke: oklch(0.93 0.045 var(--accent-hue));
   }
 
   .radar-shape {
-    fill: color-mix(in oklch, var(--accent) 26%, transparent);
+    fill: oklch(0.82 0.11 var(--accent-hue) / 0.5);
     stroke: var(--accent);
-    stroke-width: 2;
+    stroke-width: 5;
     stroke-linejoin: round;
     transform-box: view-box;
     transform-origin: 180px 180px;
   }
 
   .radar-dot {
-    fill: var(--card-bg);
-    stroke: var(--accent);
-    stroke-width: 2;
+    fill: oklch(0.78 0.13 var(--hue));
+    stroke: white;
+    stroke-width: 3;
     transition: r 0.25s ease;
   }
 
   .radar-point:hover .radar-dot {
-    r: 7;
+    r: 10;
   }
 
   .radar-label {

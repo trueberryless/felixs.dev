@@ -140,15 +140,16 @@ const cards = 6;
   .skeleton-defaults {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-    column-gap: 32px;
+    gap: 8px 14px;
   }
 
   .skeleton-default {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-block: 11px;
-    border-bottom: 1px dashed var(--border);
+    padding: 10px 14px 10px 18px;
+    border-radius: 18px;
+    background: oklch(0.965 0.028 var(--accent-hue));
     font-size: 0.95rem;
     line-height: 1.6;
   }
@@ -208,7 +209,7 @@ const cards = 6;
 
   .skeleton-longest-bar {
     width: calc(var(--value) * 100%);
-    height: 10px;
+    height: 22px;
     border-radius: var(--radius-pill);
   }
 
@@ -241,7 +242,7 @@ const cards = 6;
 
   .skeleton-card {
     display: block;
-    height: 210px;
+    height: 230px;
     border-radius: var(--radius-card);
   }
 </style>

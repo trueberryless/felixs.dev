@@ -8,10 +8,14 @@ interface Props {
 const { items, label, nowMs } = Astro.props;
 
 const ROW = 30;
-const DOT = 7;
-const GAP = 6;
+const DOT = 9.5;
+const GAP = 4;
 const LABEL_WIDTH = 64;
 const WIDTH = 320;
+
+const HUES = [18, 58, 128, 172, 222, 292, 345];
+const BODY =
+  "M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z";
 
 // One row per quarter, newest first. Busy quarters grow to the right.
 const quarterOf = (ms: number) => {
@@ -77,14 +81,16 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
           <a
             class="posts-link"
             href={item.href}
-            style={`--row: ${rowIndex}; --i: ${index}`}
+            style={`--row: ${rowIndex}; --i: ${index}; --hue: ${HUES[(rowIndex + index * 3) % HUES.length]}`}
           >
-            <circle
-              class="posts-dot"
-              cx={LABEL_WIDTH + DOT + index * (DOT * 2 + GAP)}
-              cy={y}
-              r={DOT}
-            />
+            <g
+              transform={`translate(${LABEL_WIDTH + DOT + index * (DOT * 2 + GAP)} ${y}) scale(${DOT / 22})`}
+            >
+              <g class="posts-pip">
+                <path d={BODY} />
+                <path class="posts-eyes" d="M-7.6-8V3M7.6-8V3" />
+              </g>
+            </g>
             <title>{`${item.title} · ${dateFormat.format(item.ms)}`}</title>
           </a>
         ))}
@@ -104,7 +110,9 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   }
 
   .posts-axis {
-    stroke: var(--border);
+    stroke: oklch(0.93 0.045 var(--accent-hue));
+    stroke-linecap: round;
+    stroke-width: 7;
   }
 
   .posts-tick {
@@ -113,26 +121,32 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
 
   .posts-year {
     font-size: 12px;
+    font-weight: 700;
     fill: var(--text-muted);
     text-anchor: end;
     font-variant-numeric: tabular-nums;
   }
 
-  .posts-dot {
-    fill: color-mix(in oklch, var(--accent) 55%, transparent);
-    stroke: var(--accent);
-    stroke-width: 1.5;
-    transition: fill 0.2s ease;
+  .posts-pip {
+    fill: oklch(0.77 0.13 var(--hue));
+    transform-origin: 0 21px;
+    transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+
+  .posts-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 6.4;
   }
 
   @media (hover: hover) {
-    .posts-link:hover .posts-dot,
-    .posts-link:focus-visible .posts-dot {
-      fill: var(--accent);
+    .posts-link:is(:hover, :focus-visible) .posts-pip {
+      scale: 1.14 1.24;
     }
   }
 
-  /* Dots fade in one by one and leave with the chart. */
+  /* Pips fade in one by one and leave with the chart. */
   @media (prefers-reduced-motion: no-preference) {
     .posts-link {
       transition: opacity 0.5s ease;
