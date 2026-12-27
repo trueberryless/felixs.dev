@@ -92,4 +92,10 @@ const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
     flex-direction: column;
     gap: 28px;
   }
+
+  /* The card asks for the song itself, so its place is kept until then. */
+  .listening-visual :global(now-playing[hidden]) {
+    display: block;
+    visibility: hidden;
+  }
 </style>
