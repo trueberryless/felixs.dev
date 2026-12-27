@@ -32,6 +32,8 @@ export default defineConfig({
     ? [["github"], ["html", { open: "never" }]]
     : "list",
   retries: process.env["CI"] ? 2 : 0,
+  // One server loads the live data of all sites, without a cache.
+  timeout: 60_000,
   use: { baseURL, screenshot: "only-on-failure", trace: "on-first-retry" },
   webServer: {
     command: `HOST=127.0.0.1 PORT=${PORT} node router/serve.ts`,
@@ -39,7 +41,7 @@ export default defineConfig({
     timeout: 120_000,
     url: baseURL,
   },
-  workers: process.env["CI"] ? 2 : "50%",
+  workers: process.env["CI"] ? 2 : "40%",
 });
 
 /** A browser that already got a site. */
