@@ -1,5 +1,9 @@
-import { applyCache, degradedCache, immutableCache } from "@/lib/cache";
-import { getDayStats } from "@/lib/music-data";
+import {
+  applyCache,
+  degradedCache,
+  immutableCache,
+} from "@felixs.dev/shared/cache";
+import { getDayStats } from "@felixs.dev/shared/music-data";
 import type { APIRoute } from "astro";
 
 export const prerender = false;

@@ -1,5 +1,6 @@
-import type { MusicStats, RangeStats } from "@/lib/music";
 import { countTo } from "@/scripts/count-up";
+import type { MusicStats, RangeStats } from "@felixs.dev/shared/music";
+import { withBase } from "@felixs.dev/shared/paths";
 import "@/scripts/edge-scroll";
 
 import { formatDate, reveal } from "./dom";
@@ -143,7 +144,7 @@ class MusicStatsElement extends HTMLElement {
   #fetchDay(date: string): Promise<RangeStats> {
     let day = this.#days.get(date);
     if (!day) {
-      day = fetch(`/api/music/${date}`).then((response) => {
+      day = fetch(withBase(`/api/music/${date}`)).then((response) => {
         if (!response.ok) throw new Error(String(response.status));
         return response.json() as Promise<RangeStats>;
       });

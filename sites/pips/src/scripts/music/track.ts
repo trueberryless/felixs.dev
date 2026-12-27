@@ -1,4 +1,5 @@
-import { groupRepeats } from "@/lib/music";
+import { groupRepeats } from "@felixs.dev/shared/music";
+import { withBase } from "@felixs.dev/shared/paths";
 
 import { formatRelative, html, svg } from "./dom";
 
@@ -346,7 +347,7 @@ function createItem(play: TrackPlay, side: 1 | -1): Item {
     class: "tr-cover",
     decoding: "async",
     height: 64,
-    src: id ? `/api/cover/${id}` : undefined,
+    src: id ? withBase(`/api/cover/${id}`) : undefined,
     width: 64,
   });
   image.addEventListener("error", () => image.removeAttribute("src"), {

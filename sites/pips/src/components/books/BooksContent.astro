@@ -8,10 +8,10 @@ import {
   getBookYear,
   getBooksPerYear,
   getPagesRead,
-} from "@/lib/books";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { fetchBooks } from "@/lib/data";
+} from "@felixs.dev/shared/books";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { fetchBooks } from "@felixs.dev/shared/data";
 
 const books = await loadCached("books", fetchBooks, Astro.locals);
 applyCache(Astro.response, books ? liveCache : degradedCache);

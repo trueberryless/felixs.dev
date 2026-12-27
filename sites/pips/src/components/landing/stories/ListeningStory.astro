@@ -2,10 +2,10 @@
 import AreaChart from "@/components/charts/AreaChart.astro";
 import NowPlaying from "@/components/landing/NowPlaying.astro";
 import Story from "@/components/story/Story.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { PLAY_COLLECTION, recordToPlay } from "@/lib/music";
-import { getRepoRecords } from "@/lib/repo";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { PLAY_COLLECTION, recordToPlay } from "@felixs.dev/shared/music";
+import { getRepoRecords } from "@felixs.dev/shared/repo";
 
 const nowMs = Date.now();
 // Only what the story shows is kept, not every play behind it.

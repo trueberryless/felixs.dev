@@ -3,8 +3,8 @@ import { CornerDownLeft, Search } from "@lucide/astro";
 
 import Story from "@/components/story/Story.astro";
 import UseIcon from "@/components/uses/UseIcon.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
 import {
   KIND_LABELS,
   fetchUses,
@@ -13,7 +13,7 @@ import {
   getActiveItems,
   getLauncherItems,
   getStartedThisYear,
-} from "@/lib/uses";
+} from "@felixs.dev/shared/uses";
 
 const uses = await loadCached("uses", fetchUses, Astro.locals);
 applyCache(Astro.response, uses ? liveCache : degradedCache);
@@ -360,7 +360,7 @@ const placeholder = `Search ${active.length} things`;
 </style>
 
 <script>
-  import { rankResults } from "@/lib/launcher";
+  import { rankResults } from "@felixs.dev/shared/launcher";
   import { animateResults } from "@/scripts/launcher";
 
   const TYPE_MS = 70;

@@ -1,9 +1,9 @@
 ---
 import Book from "@/components/books/Book.astro";
 import Story from "@/components/story/Story.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { buildReadingSummary, fetchBooks } from "@/lib/data";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { buildReadingSummary, fetchBooks } from "@felixs.dev/shared/data";
 
 const books = await loadCached("books", fetchBooks, Astro.locals);
 applyCache(Astro.response, books ? liveCache : degradedCache);

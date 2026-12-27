@@ -1,6 +1,6 @@
+import { isOnNetlify } from "@felixs.dev/shared/netlify";
 import { getStore } from "@netlify/blobs";
 
-import { isOnNetlify } from "./netlify";
 import { type StoredWorld, createWorld } from "./world";
 
 const STORE_NAME = "world";

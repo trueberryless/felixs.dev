@@ -1,0 +1,26 @@
+{
+  "name": "pips",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "astro": "astro",
+    "build": "astro build",
+    "check": "astro check",
+    "dev": "astro dev"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.2.14",
+    "@astrojs/node": "^11.1.14",
+    "@felixs.dev/shared": "workspace:*",
+    "@lucide/astro": "^1.80.0",
+    "@netlify/blobs": "^11.1.11",
+    "astro": "^7.4.13",
+    "fontless": "^1.4.0",
+    "sharp": "^0.35.5",
+    "simple-icons-astro": "^16.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,7 +1,7 @@
+import { countTo } from "@/scripts/count-up";
 // Picking an organisation (lane or bubble) or a month (bar) filters every
 // number, chart and the pull request list. Picking it again clears it.
-import { packBubbles } from "@/lib/bubbles";
-import { countTo } from "@/scripts/count-up";
+import { packBubbles } from "@felixs.dev/shared/bubbles";
 
 interface PullRequest {
   /** Merge time, `YYYY-MM-DDTHH:mm:ssZ`. */

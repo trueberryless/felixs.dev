@@ -1,4 +1,5 @@
 ---
+import { withBase, withoutBase } from "@felixs.dev/shared/paths";
 import { ClientRouter } from "astro:transitions";
 import { preloads } from "fontless/runtime";
 
@@ -14,8 +15,12 @@ const {
   image,
   title,
 } = Astro.props;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
-const ogImage = image?.url ?? new URL("/og-image.png", Astro.site ?? Astro.url);
+const canonicalURL = new URL(
+  withoutBase(Astro.url.pathname),
+  Astro.site ?? Astro.url
+);
+const ogImage =
+  image?.url ?? new URL(withBase("/og-image.png"), Astro.site ?? Astro.url);
 const ogImageAlt = image
   ? image.alt
   : "Felix Schneider: My corner of the internet.";
@@ -24,7 +29,7 @@ const ogImageAlt = image
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#a8cdf6" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
 {preloads.map((font) => (
   <link {...font} />
 ))}

@@ -124,7 +124,7 @@ async function playTogether(
   visitors: number
 ) {
   for (let visitor = 1; visitor <= visitors; visitor++)
-    await request.post("/api/world", {
+    await request.post("/_pips/api/world", {
       data: {
         nudge: { island, type: "plant", x: 0.2 },
         visitor: `00000000-0000-4000-8000-00000000090${visitor}`,
@@ -163,13 +163,15 @@ test("nobody covers anybody, even with the same wish", async ({
   test.slow();
   for (let visitor = 1; visitor <= 5; visitor++) {
     const id = `00000000-0000-4000-8000-00000000070${visitor}`;
-    await request.post("/api/world", {
+    await request.post("/_pips/api/world", {
       data: {
         nudge: { island: "using", type: "move-in", x: 0.5 },
         visitor: id,
       },
     });
-    await request.post("/api/visit", { data: { id, place: "using", way: [] } });
+    await request.post("/_pips/api/visit", {
+      data: { id, place: "using", way: [] },
+    });
   }
   await page.goto("/uses");
   await expect(
@@ -232,7 +234,7 @@ test("islands are never bare, even without scripts", async ({ browser }) => {
 test("the world only listens to nudges it understands", async ({ request }) => {
   const visitor = "00000000-0000-4000-8000-0000000000aa";
   const send = (nudge: unknown, from = visitor) =>
-    request.post("/api/world", { data: { nudge, visitor: from } });
+    request.post("/_pips/api/world", { data: { nudge, visitor: from } });
 
   const plant = { island: "using", type: "plant", x: 0.5 };
   expect((await send({ ...plant, island: "mars" })).status()).toBe(400);

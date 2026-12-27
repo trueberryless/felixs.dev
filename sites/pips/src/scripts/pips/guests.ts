@@ -2,6 +2,7 @@ import type { Point } from "@/lib/dot-outline";
 import { findPlace, getAir, spaceOut } from "@/lib/places";
 import { HUES } from "@/lib/scenery";
 import { type Guest, MAX_SAMPLES, type Sample } from "@/lib/visits";
+import { withBase } from "@felixs.dev/shared/paths";
 
 import type { Colony } from ".";
 import type { Ground } from "./grounds";
@@ -12,7 +13,7 @@ import { puff, say } from "./puffs";
 // with wings. The browser tells the others every few seconds which way its
 // pointer went, and they replay that, so it looks live with few requests.
 
-const ENDPOINT = "/api/visit";
+const ENDPOINT = withBase("/api/visit");
 const VISIT_KEY = "visit";
 const ALONE_MS = 8000;
 const TOGETHER_MS = 2500;

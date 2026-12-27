@@ -1,12 +1,12 @@
 ---
 import RadarChart from "@/components/charts/RadarChart.astro";
 import Story from "@/components/story/Story.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { actorDid } from "@/lib/const";
-import { fetchGitHubActivity } from "@/lib/data";
-import { getRepoRecords } from "@/lib/repo";
-import { getSocialActivity } from "@/lib/stories";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { actorDid } from "@felixs.dev/shared/const";
+import { fetchGitHubActivity } from "@felixs.dev/shared/data";
+import { getRepoRecords } from "@felixs.dev/shared/repo";
+import { getSocialActivity } from "@felixs.dev/shared/stories";
 
 // Only the counts are kept, not the whole repository behind them.
 const social = await loadCached(

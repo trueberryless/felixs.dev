@@ -4,9 +4,9 @@ import Fallback from "@/components/utils/Fallback.astro";
 import FilterChip from "@/components/utils/FilterChip.astro";
 import NumberCards from "@/components/utils/NumberCards.astro";
 import Section from "@/components/utils/Section.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { usesProfileUrl } from "@/lib/const";
-import { loadCached } from "@/lib/data-cache";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { usesProfileUrl } from "@felixs.dev/shared/const";
+import { loadCached } from "@felixs.dev/shared/data-cache";
 import {
   KIND_LABELS,
   fetchUses,
@@ -16,7 +16,7 @@ import {
   getLongestUsed,
   getRolesByItem,
   getStartedThisYear,
-} from "@/lib/uses";
+} from "@felixs.dev/shared/uses";
 
 import UseCard from "./UseCard.astro";
 import UseIcon from "./UseIcon.astro";
@@ -155,7 +155,7 @@ const numbers = [
 )}
 
 <script>
-  import { KIND_LABELS, type UseKind } from "@/lib/uses";
+  import { KIND_LABELS, type UseKind } from "@felixs.dev/shared/uses";
 
   class UsesPage extends HTMLElement {
     #kind: string | undefined;

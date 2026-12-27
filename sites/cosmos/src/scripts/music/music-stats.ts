@@ -1,5 +1,5 @@
-import type { MusicStats, RangeStats } from "@/lib/music";
 import { countTo } from "@/scripts/count-up";
+import type { MusicStats, RangeStats } from "@felixs.dev/shared/music";
 import "@/scripts/edge-scroll";
 
 import { formatDate, reveal } from "./dom";

@@ -1,4 +1,5 @@
 ---
+import { withoutBase } from "@felixs.dev/shared/paths";
 import "../styles/global.css";
 import Land from "@/components/world/Land.astro";
 import Sky from "@/components/world/Sky.astro";
@@ -35,7 +36,9 @@ const HUES: Record<Island, number> = {
   working: 155,
   writing: 350,
 };
-const [section = "", page] = Astro.url.pathname.split("/").slice(1);
+const [section = "", page] = withoutBase(Astro.url.pathname)
+  .split("/")
+  .slice(1);
 const island = PLACES[section] ?? "arrival";
 ---
 

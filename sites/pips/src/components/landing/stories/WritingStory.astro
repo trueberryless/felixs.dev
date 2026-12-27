@@ -1,10 +1,10 @@
 ---
 import PostTimeline from "@/components/charts/PostTimeline.astro";
 import Story from "@/components/story/Story.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { fetchPosts } from "@/lib/data";
-import { getPostPath } from "@/lib/posts";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { fetchPosts } from "@felixs.dev/shared/data";
+import { getPostPath } from "@felixs.dev/shared/posts";
 
 const posts = await loadCached("posts", fetchPosts, Astro.locals);
 applyCache(Astro.response, posts ? liveCache : degradedCache);

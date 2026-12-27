@@ -4,18 +4,22 @@ import ExternalIcon from "@/components/utils/ExternalIcon.astro";
 import PostImage from "@/components/blog/post/PostImage.astro";
 import type { EmbeddedPost } from "@/components/blog/post/BskyEmbed.astro";
 import LayoutPage from "@/layouts/LayoutPage.astro";
-import { applyCache, dataCache, degradedCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { actorDid, bskyPublicApi, pdsEndpoint } from "@/lib/const";
+import { applyCache, dataCache, degradedCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { actorDid, bskyPublicApi, pdsEndpoint } from "@felixs.dev/shared/const";
 import {
   collectFootnotes,
   getBlobCid,
   getDocumentBlocks,
   getReadingMinutes,
   toSegments,
-} from "@/lib/leaflet";
-import { collectProfiles, isSafeUrl, segmentsToHtml } from "@/lib/leaflet-html";
-import { getPostImage } from "@/lib/post-images";
+} from "@felixs.dev/shared/leaflet";
+import {
+  collectProfiles,
+  isSafeUrl,
+  segmentsToHtml,
+} from "@felixs.dev/shared/leaflet-html";
+import { getPostImage } from "@felixs.dev/shared/post-images";
 import "@/styles/post.css";
 
 export const prerender = false;

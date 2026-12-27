@@ -93,8 +93,14 @@ test.describe("using story", () => {
     await search.fill(first?.trim().split(/\s+/)[0] ?? "");
     await expect(results.first()).toHaveText(first ?? "");
 
-    await search.fill("no such thing at all");
-    await expect(page.getByText("Nothing like that, yet.")).toBeVisible();
+    // Typing goes unnoticed until the script of the search is there.
+    await expect(async () => {
+      await search.fill("");
+      await search.fill("no such thing at all");
+      await expect(page.getByText("Nothing like that, yet.")).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
     await expect(results).toHaveCount(0);
   });
 });

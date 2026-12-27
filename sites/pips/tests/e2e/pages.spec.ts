@@ -35,11 +35,11 @@ test.describe("home page", () => {
     );
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
-      "https://felixs.dev/og-image.png"
+      "https://felixs.dev/_pips/og-image.png"
     );
     await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
       "href",
-      "/favicon.svg"
+      "/_pips/favicon.svg"
     );
   });
 });
@@ -75,8 +75,14 @@ test.describe("using story", () => {
     await search.fill(first?.trim().split(/\s+/)[0] ?? "");
     await expect(results.first()).toHaveText(first ?? "");
 
-    await search.fill("no such thing at all");
-    await expect(page.getByText("Nothing like that, yet.")).toBeVisible();
+    // Typing goes unnoticed until the script of the search is there.
+    await expect(async () => {
+      await search.fill("");
+      await search.fill("no such thing at all");
+      await expect(page.getByText("Nothing like that, yet.")).toBeVisible({
+        timeout: 500,
+      });
+    }).toPass();
     await expect(results).toHaveCount(0);
   });
 });

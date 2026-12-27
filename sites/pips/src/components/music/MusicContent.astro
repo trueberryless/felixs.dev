@@ -2,10 +2,14 @@
 import Fallback from "@/components/utils/Fallback.astro";
 import MusicBones from "@/components/music/MusicBones.astro";
 import NumberCards from "@/components/utils/NumberCards.astro";
-import { applyCache, dataCache, degradedCache } from "@/lib/cache";
-import { actorDid, pdsEndpoint, scrobblerEndpoint } from "@/lib/const";
-import type { MusicStats } from "@/lib/music";
-import { getMusicStats } from "@/lib/music-data";
+import { applyCache, dataCache, degradedCache } from "@felixs.dev/shared/cache";
+import {
+  actorDid,
+  pdsEndpoint,
+  scrobblerEndpoint,
+} from "@felixs.dev/shared/const";
+import type { MusicStats } from "@felixs.dev/shared/music";
+import { getMusicStats } from "@felixs.dev/shared/music-data";
 
 import "@/styles/edge-scroll.css";
 

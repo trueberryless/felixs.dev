@@ -1,8 +1,16 @@
 ---
 import { Code } from "astro:components";
 
-import { toSegments, type Footnote, type LeafletBlock } from "@/lib/leaflet";
-import { escapeHtml, isSafeUrl, segmentsToHtml } from "@/lib/leaflet-html";
+import {
+  toSegments,
+  type Footnote,
+  type LeafletBlock,
+} from "@felixs.dev/shared/leaflet";
+import {
+  escapeHtml,
+  isSafeUrl,
+  segmentsToHtml,
+} from "@felixs.dev/shared/leaflet-html";
 import BskyEmbed, { type EmbeddedPost } from "./BskyEmbed.astro";
 import PostImage from "./PostImage.astro";
 import ExternalIcon from "@/components/utils/ExternalIcon.astro";

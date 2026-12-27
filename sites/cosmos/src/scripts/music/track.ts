@@ -1,4 +1,4 @@
-import { groupRepeats } from "@/lib/music";
+import { groupRepeats } from "@felixs.dev/shared/music";
 
 import { formatRelative, html, svg } from "./dom";
 

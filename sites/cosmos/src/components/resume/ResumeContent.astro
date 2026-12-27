@@ -12,15 +12,15 @@ import {
   Wrench,
 } from "@lucide/astro";
 import CareerTimeline from "@/components/charts/CareerTimeline.astro";
-import { fetchResume } from "@/lib/data";
+import { fetchResume } from "@felixs.dev/shared/data";
 import {
   getCareerRows,
   getSkillUsage,
   parseResumeDate,
   tellCareer,
-} from "@/lib/stories";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
+} from "@felixs.dev/shared/stories";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
 
 const resume = await loadCached("resume", fetchResume, Astro.locals);
 applyCache(Astro.response, resume ? liveCache : degradedCache);

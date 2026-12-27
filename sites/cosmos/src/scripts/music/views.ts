@@ -1,5 +1,5 @@
-import type { MusicStats, RangeStats } from "@/lib/music";
 import { markScrollEdges } from "@/scripts/edge-scroll";
+import type { MusicStats, RangeStats } from "@felixs.dev/shared/music";
 
 import { formatDate, formatNumber, html, offsetWithin, slug, svg } from "./dom";
 

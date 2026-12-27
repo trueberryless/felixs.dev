@@ -1,4 +1,8 @@
-import { applyCache, degradedCache, immutableCache } from "@/lib/cache";
+import {
+  applyCache,
+  degradedCache,
+  immutableCache,
+} from "@felixs.dev/shared/cache";
 import type { APIRoute } from "astro";
 
 export const prerender = false;

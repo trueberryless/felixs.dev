@@ -1,6 +1,6 @@
+import { isOnNetlify } from "@felixs.dev/shared/netlify";
 import { getStore } from "@netlify/blobs";
 
-import { isOnNetlify } from "./netlify";
 import type { Visit } from "./visits";
 
 const STORE_NAME = "visits";

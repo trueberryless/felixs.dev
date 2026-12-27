@@ -4,10 +4,10 @@ import FilterChip from "@/components/utils/FilterChip.astro";
 import EventCard from "@/components/events/EventCard.astro";
 import Fallback from "@/components/utils/Fallback.astro";
 import Section from "@/components/utils/Section.astro";
-import { fetchEvents } from "@/lib/data";
-import { getPeopleMet, getPlaces } from "@/lib/events";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
+import { fetchEvents } from "@felixs.dev/shared/data";
+import { getPeopleMet, getPlaces } from "@felixs.dev/shared/events";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
 
 const events = await loadCached("events", fetchEvents, Astro.locals);
 applyCache(Astro.response, events ? liveCache : degradedCache);

@@ -1,4 +1,4 @@
-import { type Obstacle, type Rect, spreadOut } from "@/lib/spread";
+import { type Obstacle, type Rect, spreadOut } from "@felixs.dev/shared/spread";
 
 // Spreads the hero logos evenly around the name, like repelling particles, in
 // the room this screen and theme leave. The name pushes harder than the header

@@ -1,10 +1,14 @@
 ---
 import CareerTimeline from "@/components/charts/CareerTimeline.astro";
 import Story from "@/components/story/Story.astro";
-import { applyCache, degradedCache, liveCache } from "@/lib/cache";
-import { loadCached } from "@/lib/data-cache";
-import { fetchResume } from "@/lib/data";
-import { getCareerRows, parseResumeDate, tellCareer } from "@/lib/stories";
+import { applyCache, degradedCache, liveCache } from "@felixs.dev/shared/cache";
+import { loadCached } from "@felixs.dev/shared/data-cache";
+import { fetchResume } from "@felixs.dev/shared/data";
+import {
+  getCareerRows,
+  parseResumeDate,
+  tellCareer,
+} from "@felixs.dev/shared/stories";
 
 const resume = await loadCached("resume", fetchResume, Astro.locals);
 applyCache(Astro.response, resume ? liveCache : degradedCache);

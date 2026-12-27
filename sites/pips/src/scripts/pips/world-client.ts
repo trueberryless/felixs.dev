@@ -1,6 +1,7 @@
 import type { Nudge, World } from "@/lib/world";
+import { withBase } from "@felixs.dev/shared/paths";
 
-const ENDPOINT = "/api/world";
+const ENDPOINT = withBase("/api/world");
 const VISITOR_KEY = "visitor";
 
 /** The world everyone shares, or nothing while it can not be reached. */

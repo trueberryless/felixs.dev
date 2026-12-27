@@ -1,6 +1,5 @@
+import { isOnNetlify } from "@felixs.dev/shared/netlify";
 import { getStore } from "@netlify/blobs";
-
-import { isOnNetlify } from "./netlify";
 
 const STORE_NAME = "presence";
 

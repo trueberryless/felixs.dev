@@ -1,7 +1,7 @@
 ---
 import BubbleChart from "@/components/charts/BubbleChart.astro";
 import Story from "@/components/story/Story.astro";
-import { fetchProjects } from "@/lib/data";
+import { fetchProjects } from "@felixs.dev/shared/data";
 
 // Fetched at build time, like the projects page, which shares the result.
 const projects = await fetchProjects().catch(() => null);
