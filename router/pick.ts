@@ -6,18 +6,29 @@ import {
   isSiteName,
 } from "./sites.ts";
 
-/** Holds the picked site until the browser is closed. */
+/** Holds the picked site and when it was last visited, like `pips.1798370000`. */
 export const COOKIE = "site";
+/**
+ * How long browsers keep the cookie. Much longer than the break, so a page that
+ * stays open still knows its site.
+ */
+export const COOKIE_SECONDS = 7 * 24 * 60 * 60;
+/** Whoever comes back after a break this long gets a new site. */
+const BREAK_SECONDS = 3 * 60 * 60;
+/** Saves writing the cookie on every page. */
+const REFRESH_SECONDS = 5 * 60;
 /** `?site=pips` switches to a site, any other value picks a new one. */
 const PARAM = "site";
 
 const BOTS = /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i;
 
 export interface Pick {
+  /** The new value of the cookie, if it has to be written. */
+  cookie?: string;
+  /** Whether another request could get another site. */
+  isDrawn: boolean;
   /** Where to send the browser, after it asked for a site by name. */
   redirect?: URL;
-  /** Whether the cookie has to be set. */
-  remember: boolean;
   site: SiteName;
 }
 
@@ -44,21 +55,41 @@ export function drawSite(random = Math.random()): SiteName {
   return DEFAULT_SITE;
 }
 
+export function createCookie(site: SiteName, now = Date.now()): string {
+  return `${site}.${Math.floor(now / 1000)}`;
+}
+
 export function pickSite(
   request: Request,
   cookie: string | undefined,
-  draw = drawSite
+  { draw = drawSite, now = Date.now() } = {}
 ): Pick {
   const url = new URL(request.url);
   const asked = url.searchParams.get(PARAM);
   if (asked !== null) {
     url.searchParams.delete(PARAM);
     const site = isSiteName(asked) ? asked : draw();
-    return { redirect: url, remember: true, site };
+    return {
+      cookie: createCookie(site, now),
+      isDrawn: true,
+      redirect: url,
+      site,
+    };
   }
-  if (isSiteName(cookie)) return { remember: false, site: cookie };
-  if (isArriving(request)) return { remember: true, site: draw() };
-  return { remember: false, site: DEFAULT_SITE };
+
+  const [name, visitedAt] = cookie?.split(".") ?? [];
+  const known = isSiteName(name) ? name : undefined;
+  const away = now / 1000 - (Number(visitedAt) || 0);
+  if (isArriving(request) && (!known || away > BREAK_SECONDS)) {
+    const site = draw();
+    return { cookie: createCookie(site, now), isDrawn: true, site };
+  }
+  if (!known) return { isDrawn: false, site: DEFAULT_SITE };
+  return {
+    ...(away > REFRESH_SECONDS && { cookie: createCookie(known, now) }),
+    isDrawn: false,
+    site: known,
+  };
 }
 
 /**

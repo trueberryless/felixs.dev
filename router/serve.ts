@@ -4,7 +4,13 @@ import {
   createServer,
 } from "node:http";
 
-import { COOKIE, getAddress, isPage, pickSite } from "./pick.ts";
+import {
+  COOKIE,
+  COOKIE_SECONDS,
+  getAddress,
+  isPage,
+  pickSite,
+} from "./pick.ts";
 import { DEFAULT_SITE, SITE_NAMES, type SiteName, getBase } from "./sites.ts";
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -46,21 +52,21 @@ createServer((request, response) => {
     return;
   }
 
-  const cookie = new RegExp(`(?:^|; )${COOKIE}=(\\w+)`).exec(
+  const stored = new RegExp(`(?:^|; )${COOKIE}=([\\w.]+)`).exec(
     request.headers.cookie ?? ""
   )?.[1];
   const headers = new Headers();
   for (const [name, value] of Object.entries(request.headers)) {
     if (typeof value === "string") headers.set(name, value);
   }
-  const { redirect, remember, site } = pickSite(
+  const { cookie, redirect, site } = pickSite(
     new Request(url, { headers }),
-    cookie
+    stored
   );
-  if (remember) {
+  if (cookie) {
     response.appendHeader(
       "Set-Cookie",
-      `${COOKIE}=${site}; Path=/; HttpOnly; SameSite=Lax`
+      `${COOKIE}=${cookie}; Max-Age=${COOKIE_SECONDS}; Path=/; HttpOnly; SameSite=Lax`
     );
   }
   if (redirect) {

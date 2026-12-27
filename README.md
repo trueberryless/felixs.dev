@@ -6,7 +6,7 @@
 
 ## Sites
 
-felixs.dev comes in more than one version. Whoever opens it gets one of them at random and keeps it until the browser is closed.
+felixs.dev comes in more than one version. Whoever opens it gets one of them at random and keeps it for the whole visit. After a break of three hours, the next visit draws again.
 
 | Code name | Share | Look                                             |
 | --------- | ----- | ------------------------------------------------ |

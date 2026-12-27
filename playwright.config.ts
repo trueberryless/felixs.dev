@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { COOKIE } from "./router/pick.ts";
-import { SITE_NAMES } from "./router/sites.ts";
+import { COOKIE, createCookie } from "./router/pick.ts";
+import { SITE_NAMES, type SiteName } from "./router/sites.ts";
 
 const PORT = 4321;
 const baseURL = `http://127.0.0.1:${PORT}`;
@@ -45,7 +45,7 @@ export default defineConfig({
 });
 
 /** A browser that already got a site. */
-function getStateOf(site: string) {
+function getStateOf(site: SiteName) {
   return {
     cookies: [
       {
@@ -56,7 +56,7 @@ function getStateOf(site: string) {
         path: "/",
         sameSite: "Lax" as const,
         secure: false,
-        value: site,
+        value: createCookie(site),
       },
     ],
     origins: [],

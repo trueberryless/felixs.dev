@@ -1,11 +1,14 @@
 import { type Page, expect, test } from "@playwright/test";
 
+import { createCookie } from "../pick.ts";
 import { DEFAULT_SITE, SITE_NAMES, getBase, getNextSite } from "../sites.ts";
 
 const ROUTES = ["/blog", "/books", "/music", "/events", "/projects", "/uses"];
 
 const getSite = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === "site")?.value;
+  (await page.context().cookies())
+    .find(({ name }) => name === "site")
+    ?.value.split(".")[0];
 
 for (const site of SITE_NAMES) {
   test(`${site} stays for the whole visit and only loads its own files`, async ({
@@ -107,3 +110,22 @@ for (const path of ["/blog", "/blog/3mpvwzmluok2z"]) {
     }
   });
 }
+
+test("a page that was left open for hours keeps its site", async ({ page }) => {
+  await page.goto("/blog?site=pips");
+  await page.context().addCookies([
+    {
+      domain: "127.0.0.1",
+      name: "site",
+      path: "/",
+      value: createCookie("pips", Date.now() - 5 * 60 * 60 * 1000),
+    },
+  ]);
+  await page.locator('header a[href="/books"]').click();
+
+  await expect(page).toHaveURL("/books");
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute(
+    "href",
+    "/_pips/favicon.svg"
+  );
+});

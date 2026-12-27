@@ -1,11 +1,12 @@
 import { describe, expect, test, vi } from "vitest";
 
 import pickAtEdge, { config } from "../edge/pick-site.ts";
-import { drawSite, isPage, pickSite } from "../pick.ts";
+import { createCookie, drawSite, isPage, pickSite } from "../pick.ts";
 import {
   DEFAULT_SITE,
   SITE_NAMES,
   SITES,
+  type SiteName,
   getBase,
   getNextSite,
 } from "../sites.ts";
@@ -61,56 +62,93 @@ describe("isPage", () => {
 });
 
 describe("pickSite", () => {
+  const now = Date.UTC(2026, 11, 27, 12);
+  const draw = drawPips;
+  const ago = (minutes: number, site: SiteName = "cosmos") =>
+    createCookie(site, now - minutes * 60_000);
+  const inPage = { ...ARRIVING, "sec-fetch-site": "same-origin" };
+
   test("draws once somebody arrives, and remembers it", () => {
-    expect(pickSite(visit("/"), undefined, drawPips)).toEqual({
-      remember: true,
+    expect(pickSite(visit("/"), undefined, { draw, now })).toEqual({
+      cookie: createCookie("pips", now),
+      isDrawn: true,
       site: "pips",
     });
   });
 
   test("keeps the site for the whole visit", () => {
-    expect(pickSite(visit("/blog"), "cosmos", drawPips)).toEqual({
-      remember: false,
+    expect(pickSite(visit("/blog"), ago(1), { draw, now })).toEqual({
+      isDrawn: false,
       site: "cosmos",
     });
   });
 
-  test("draws again when the site is gone", () => {
-    expect(pickSite(visit("/"), "retired", drawPips).site).toBe("pips");
+  test("counts the break from the last page", () => {
+    const { cookie, site } = pickSite(visit("/blog"), ago(179), { draw, now });
+
+    expect(site).toBe("cosmos");
+    expect(cookie).toBe(createCookie("cosmos", now));
   });
+
+  test("draws again after the break", () => {
+    expect(pickSite(visit("/"), ago(181), { draw, now })).toMatchObject({
+      isDrawn: true,
+      site: "pips",
+    });
+  });
+
+  test.each([
+    ["links", inPage],
+    ["links without a reload", { "sec-fetch-mode": "cors" }],
+  ])("never changes an open page through %s", (_, headers) => {
+    expect(pickSite(visit("/blog", headers), ago(600), { draw, now })).toEqual({
+      cookie: createCookie("cosmos", now),
+      isDrawn: false,
+      site: "cosmos",
+    });
+  });
+
+  test.each(["retired.1798370000", "pips", "pips.soon", ""])(
+    "draws again for the cookie %j",
+    (cookie) => {
+      expect(pickSite(visit("/"), cookie, { draw, now }).isDrawn).toBe(true);
+    }
+  );
 
   test.each([
     ["bots", { ...ARRIVING, "user-agent": "Googlebot/2.1" }],
     ["link previews", { "user-agent": "Slack" }],
-    ["open pages", { ...ARRIVING, "sec-fetch-site": "same-origin" }],
+    ["open pages", inPage],
     ["prefetches", { "sec-fetch-mode": "cors" }],
-  ])("shows %s the default site", (_, headers) => {
-    expect(pickSite(visit("/", headers), undefined, drawPips)).toEqual({
-      remember: false,
+  ])("shows %s without a cookie the default site", (_, headers) => {
+    expect(pickSite(visit("/", headers), undefined, { draw, now })).toEqual({
+      isDrawn: false,
       site: DEFAULT_SITE,
     });
   });
 
   test("switches on request and cleans up the address", () => {
-    const { redirect, ...rest } = pickSite(
+    const { cookie, redirect, site } = pickSite(
       visit("/blog?site=pips&tag=git"),
-      "cosmos"
+      ago(1),
+      { now }
     );
 
-    expect(rest).toEqual({ remember: true, site: "pips" });
+    expect(site).toBe("pips");
+    expect(cookie).toBe(createCookie("pips", now));
     expect(redirect?.href).toBe("https://felixs.dev/blog?tag=git");
-    expect(pickSite(visit("/?site=random"), "cosmos", drawPips).site).toBe(
+    expect(pickSite(visit("/?site=random"), ago(1), { draw, now }).site).toBe(
       "pips"
     );
   });
 });
 
 describe("edge function", () => {
-  function run(path: string, cookie?: string, host = "felixs.dev") {
+  function run(path: string, site?: SiteName, host = "felixs.dev") {
     const set: { name: string; value: string }[] = [];
     const cookies = {
       delete: () => undefined,
-      get: () => cookie as string,
+      get: () => (site ? createCookie(site) : "") as string,
       set: (options: { name: string; value: string }) => set.push(options),
     };
     const request = new Request(`https://${host}${path}`, {
@@ -146,7 +184,11 @@ describe("edge function", () => {
     const random = vi.spyOn(Math, "random").mockReturnValue(0);
     expect(run("/blog")).toEqual({
       result: undefined,
-      set: [expect.objectContaining({ value: "cosmos" })],
+      set: [
+        expect.objectContaining({
+          value: expect.stringMatching(/^cosmos\./),
+        }),
+      ],
     });
     random.mockReturnValue(0.99);
     expect(run("/blog").result).toEqual(
@@ -178,7 +220,7 @@ describe("edge function", () => {
   test("redirects without being cached", () => {
     const { result, set } = run("/?site=pips");
 
-    expect(set).toMatchObject([{ value: "pips" }]);
+    expect(set).toMatchObject([{ value: expect.stringMatching(/^pips\./) }]);
     expect((result as Response).status).toBe(302);
     expect((result as Response).headers.get("cache-control")).toBe("no-store");
   });

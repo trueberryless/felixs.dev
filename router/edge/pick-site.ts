@@ -1,6 +1,12 @@
 import type { Config, Context } from "@netlify/edge-functions";
 
-import { COOKIE, getAddress, isPage, pickSite } from "../pick.ts";
+import {
+  COOKIE,
+  COOKIE_SECONDS,
+  getAddress,
+  isPage,
+  pickSite,
+} from "../pick.ts";
 import { DEFAULT_SITE } from "../sites.ts";
 
 /** These only redirect to felixs.dev, which `_redirects` does afterwards. */
@@ -19,15 +25,19 @@ export default function pick(
     return undefined;
   }
 
-  const { redirect, remember, site } = pickSite(request, cookies.get(COOKIE));
-  if (remember) {
+  const { cookie, isDrawn, redirect, site } = pickSite(
+    request,
+    cookies.get(COOKIE)
+  );
+  if (cookie) {
     cookies.set({
       httpOnly: true,
+      maxAge: COOKIE_SECONDS,
       name: COOKIE,
       path: "/",
       sameSite: "Lax",
       secure: true,
-      value: site,
+      value: cookie,
     });
   }
   if (redirect) {
@@ -39,7 +49,7 @@ export default function pick(
 
   // A rewrite to a page runs this function again, so it has to come to the same
   // result, which a site that was only just drawn would not.
-  if (site === DEFAULT_SITE && remember) return undefined;
+  if (site === DEFAULT_SITE && isDrawn) return undefined;
   const address = getAddress(site, url.pathname);
   if (address === url.pathname) return undefined;
   url.pathname = address;
