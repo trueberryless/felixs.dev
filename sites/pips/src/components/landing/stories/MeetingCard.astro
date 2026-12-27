@@ -1,0 +1,151 @@
+---
+interface Props {
+  avatars?: string[];
+  going: string;
+  /** Without one, the card is made of bones. */
+  href?: string | undefined;
+  imageUrl?: string | null | undefined;
+  name: string;
+  when: string;
+  where?: string | undefined;
+}
+
+const { avatars = [], going, href, imageUrl, name, when, where } = Astro.props;
+const isBone = !href;
+const Card = isBone ? "div" : "a";
+---
+
+<Card class="meeting-card tile" href={href}>
+  {(imageUrl || isBone) && (
+    <span class:list={["meeting-cover", { bone: isBone }]}>
+      {imageUrl && (
+        <>
+          <img
+            class="meeting-backdrop"
+            src={imageUrl}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+          />
+          <img class="meeting-image" src={imageUrl} alt="" loading="lazy" />
+        </>
+      )}
+    </span>
+  )}
+  <div class="meeting-body">
+    <span class="meeting-when">
+      <span class:list={{ "bone is-text": isBone }}>{when}</span>
+    </span>
+    <span class="meeting-name">
+      <span class:list={{ "bone is-text": isBone }}>{name}</span>
+    </span>
+    {where && (
+      <span class="meeting-where">
+        <span class:list={{ "bone is-text": isBone }}>{where}</span>
+      </span>
+    )}
+    {(avatars.length > 0 || isBone) && (
+      <span class="meeting-people">
+        <span class="meeting-avatars">
+          {avatars.map((avatar, index) => (
+            <img
+              src={avatar}
+              alt=""
+              width="34"
+              height="34"
+              loading="lazy"
+              style={`--i: ${index}`}
+            />
+          ))}
+          {isBone && <span class="meeting-avatar bone" />}
+        </span>
+        <span class="meeting-going">
+          <span class:list={{ "bone is-text": isBone }}>{going}</span>
+        </span>
+      </span>
+    )}
+  </div>
+</Card>
+
+<style>
+  .meeting-card {
+    display: grid;
+    /* Stops long places or many avatars from widening the card. */
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    color: var(--text);
+  }
+
+  /* Covers vary in shape, so the whole image sits on a blurred copy of itself.
+     */
+  .meeting-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+  }
+
+  .meeting-cover > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .meeting-backdrop {
+    object-fit: cover;
+    filter: blur(24px) saturate(1.3);
+    scale: 1.2;
+    opacity: 0.8;
+  }
+
+  .meeting-image {
+    object-fit: contain;
+  }
+
+  .meeting-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: clamp(14px, 4vw, 24px);
+  }
+
+  .meeting-when,
+  .meeting-where,
+  .meeting-going {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+
+  .meeting-name {
+    font-family: var(--font-family-heading);
+    font-size: clamp(1.3rem, 3vw, 1.8rem);
+    overflow-wrap: anywhere;
+  }
+
+  .meeting-people {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 8px;
+  }
+
+  /* Avatars wrap on narrow screens. The padding leaves room for the overlap. */
+  .meeting-avatars {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    padding-left: 10px;
+  }
+
+  .meeting-avatars > * {
+    width: 34px;
+    height: 34px;
+    margin-left: -10px;
+    border: 2px solid var(--card-bg);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+</style>

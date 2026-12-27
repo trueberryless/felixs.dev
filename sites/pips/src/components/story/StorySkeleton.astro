@@ -12,13 +12,10 @@ interface Props {
   /** The title, with bones for the parts that come from data. */
   title: Part[];
   /**
-   * Width over height of the story's chart, or its height in pixels, or both
-   * for a chart with something of a fixed height above it.
+   * The size of the story's chart, unless it brings its own bones. `100cqw` is
+   * the width it can take.
    */
-  visual:
-    | number
-    | { height: number; maxWidth: number }
-    | { above: number; ratio: number };
+  visual?: { height: string; maxWidth?: string };
 }
 
 // A story as it will look, with the same copy and bones where its data goes.
@@ -44,24 +41,26 @@ const { href, kicker, linkText, text, title, visual } = Astro.props;
       </p>
     ))}
   </Fragment>
-  <div
-    slot="visual"
-    class="skeleton story-skeleton-visual bone"
-    style={
-      typeof visual === "number"
-        ? `aspect-ratio: ${visual}`
-        : "ratio" in visual
-          ? `padding-bottom: calc(${(100 / visual.ratio).toFixed(1)}% + ${visual.above}px)`
-          : `height: ${visual.height}px; max-width: ${visual.maxWidth}px; margin-inline: auto`
-    }
-    aria-hidden="true"
-  />
+  <div slot="visual" class="skeleton story-skeleton-visual" aria-hidden="true">
+    {visual ? (
+      <div
+        class="bone"
+        style={{ height: visual.height, "max-width": visual.maxWidth }}
+      />
+    ) : (
+      <slot name="visual" />
+    )}
+  </div>
 </Story>
 
 <style>
   .story-skeleton-visual {
+    container-type: inline-size;
+  }
+
+  .story-skeleton-visual > .bone {
     display: block;
-    width: 100%;
+    margin-inline: auto;
     border-radius: var(--radius-card);
   }
 </style>

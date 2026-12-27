@@ -4,6 +4,7 @@ import Intro from "@/components/landing/Intro.astro";
 import BuildingStory from "@/components/landing/stories/BuildingStory.astro";
 import ListeningStory from "@/components/landing/stories/ListeningStory.astro";
 import MeetingStory from "@/components/landing/stories/MeetingStory.astro";
+import MeetingCard from "@/components/landing/stories/MeetingCard.astro";
 import ReadingStory from "@/components/landing/stories/ReadingStory.astro";
 import SocialStory from "@/components/landing/stories/SocialStory.astro";
 import UsingStory from "@/components/landing/stories/UsingStory.astro";
@@ -14,6 +15,12 @@ import Heaven from "@/components/world/Heaven.astro";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = true;
+
+// What makes some charts taller or wider as time goes on.
+const now = new Date();
+const quarters =
+  (now.getUTCFullYear() - 2023) * 4 + Math.floor(now.getUTCMonth() / 3) - 2;
+const careerWidth = (now.getUTCFullYear() - 2014) * 110 + 6;
 ---
 
 <Layout title="Felix Schneider">
@@ -33,14 +40,17 @@ export const prerender = true;
           kicker="Writing"
           href="/blog"
           linkText="Read the blog"
-          title={[{ bone: "33" }, " posts, mostly notes to my future self"]}
+          title={[{ bone: "35" }, " posts, mostly notes to my future self"]}
           text={[
             [
               "Recipes, small fixes I don't want to look up twice, and the odd longer thought.",
             ],
             ["Every Pip is a post. Pick one."],
           ]}
-          visual={368 / 448}
+          visual={{
+            height: `min(70svh, min(100cqw, 420px) * ${(quarters * 30) / 320})`,
+            maxWidth: "420px",
+          }}
         />
       </WritingStory>
     </div>
@@ -61,9 +71,9 @@ export const prerender = true;
               { bone: "A Court of Silver Flames" },
               ".",
             ],
-            ["Lately a lot of ", { bone: "an author" }, ", apparently."],
+            ["Lately a lot of ", { bone: "Sarah J. Maas" }, ", apparently."],
           ]}
-          visual={{ height: 206, maxWidth: 480 }}
+          visual={{ height: "206px" }}
         />
       </ReadingStory>
     </div>
@@ -74,7 +84,7 @@ export const prerender = true;
           kicker="Listening"
           href="/music"
           linkText="Dig into my music"
-          title={[{ bone: "1,000" }, " plays and counting"]}
+          title={[{ bone: "156,341" }, " plays and counting"]}
           text={[
             [
               "Unusual taste, I know. ",
@@ -83,7 +93,7 @@ export const prerender = true;
               },
             ],
           ]}
-          visual={{ above: 146, ratio: 368 / 158 }}
+          visual={{ height: "calc(161px + 100cqw * 180 / 420)" }}
         />
       </ListeningStory>
     </div>
@@ -103,7 +113,7 @@ export const prerender = true;
             ],
             [{ bone: "14" }, " of them are new this year."],
           ]}
-          visual={{ height: 356, maxWidth: 440 }}
+          visual={{ height: "356px", maxWidth: "440px" }}
         />
       </UsingStory>
     </div>
@@ -114,7 +124,7 @@ export const prerender = true;
           kicker="Working"
           href="/resume"
           linkText="Read the resume"
-          title={["Shipping software since ", { bone: "2019" }]}
+          title={["Shipping software since ", { bone: "2023" }]}
           text={[
             [
               {
@@ -122,7 +132,9 @@ export const prerender = true;
               },
             ],
           ]}
-          visual={368 / 316}
+          visual={{
+            height: `calc(36.5px + max(100cqw / 446, 960px / ${careerWidth}) * 338)`,
+          }}
         />
       </WorkingStory>
     </div>
@@ -135,8 +147,15 @@ export const prerender = true;
           linkText="See all events"
           title={[{ bone: "2" }, " events coming up"]}
           text={[["Sometimes I go outside and meet people. Come say hi."]]}
-          visual={368 / 320}
-        />
+        >
+          <MeetingCard
+            slot="visual"
+            going="3 going"
+            name="Open Social Web Meetup"
+            when="Tuesday, January 19"
+            where="Metalab"
+          />
+        </StorySkeleton>
       </MeetingStory>
     </div>
     <div class="stop" style="--accent-hue: 345">
@@ -152,7 +171,10 @@ export const prerender = true;
               "What I actually do on Bluesky, GitHub and Tangled, from posts and replies to stars and follows.",
             ],
           ]}
-          visual={368 / 333}
+          visual={{
+            height: "calc(min(100cqw, 440px) * 380 / 420)",
+            maxWidth: "440px",
+          }}
         />
       </SocialStory>
     </div>
