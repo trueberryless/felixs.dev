@@ -1,4 +1,5 @@
 ---
+import { switchLink } from "@felixs.dev/shared/switch";
 import { Bluesky, Github } from "simple-icons-astro";
 
 const legal = {
@@ -71,6 +72,7 @@ const socialLinks = [
         <a href="https://astro.build/">Astro</a> and{" "}
         <a href="https://www.netlify.com/">Netlify</a>
       </span>
+      {switchLink && <a {...switchLink}>Show another version</a>}
       <button class="cursor-toggle" type="button" data-cursor-toggle hidden>
         Use my own cursor
       </button>

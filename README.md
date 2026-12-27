@@ -13,7 +13,7 @@ felixs.dev comes in more than one version. Whoever opens it gets one of them at 
 | `cosmos`  | 75%   | Space, planets and a dark mode                   |
 | `pips`    | 25%   | A little heaven where the Pips live, full of hues |
 
-To see a certain one, add its name to any address, like [felixs.dev/?site=pips](https://felixs.dev/?site=pips). `?site=random` draws again.
+To see a certain one, add its name to any address, like [felixs.dev/?site=pips](https://felixs.dev/?site=pips). `?site=random` draws again. The footer has a link to the next one.
 
 - `sites/` has one Astro project per version.
 - `packages/shared` loads the posts, books, music and everything else they show, and has the Astro config they share.

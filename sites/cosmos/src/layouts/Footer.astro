@@ -1,4 +1,5 @@
 ---
+import { switchLink } from "@felixs.dev/shared/switch";
 import { Bluesky, Github } from "simple-icons-astro";
 
 const legal = {
@@ -71,6 +72,7 @@ const socialLinks = [
         <a href="https://astro.build/">Astro</a> and{" "}
         <a href="https://www.netlify.com/">Netlify</a>
       </span>
+      {switchLink && <a {...switchLink}>Show another version</a>}
     </div>
   </div>
 </footer>
@@ -84,9 +86,10 @@ const socialLinks = [
     overflow: hidden;
   }
 
+  /* The bottom leaves room for the live visitors. */
   @media (max-width: 768px) {
     footer {
-      padding: 48px 24px 32px;
+      padding: 48px 24px 72px;
     }
   }
 
@@ -249,7 +252,7 @@ const socialLinks = [
 
   @media (max-width: 280px) {
     footer {
-      padding: 32px 12px;
+      padding: 32px 12px 72px;
     }
   }
 </style>

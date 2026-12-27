@@ -2,7 +2,13 @@ import { describe, expect, test, vi } from "vitest";
 
 import pickAtEdge from "../edge/pick-site.ts";
 import { drawSite, isPage, pickSite } from "../pick.ts";
-import { DEFAULT_SITE, SITE_NAMES, SITES, getBase } from "../sites.ts";
+import {
+  DEFAULT_SITE,
+  SITE_NAMES,
+  SITES,
+  getBase,
+  getNextSite,
+} from "../sites.ts";
 
 const ARRIVING = {
   "sec-fetch-mode": "navigate",
@@ -176,4 +182,9 @@ describe("edge function", () => {
 test("keeps the default site at the root", () => {
   expect(getBase(DEFAULT_SITE)).toBe("");
   expect(getBase("pips")).toBe("/_pips");
+});
+
+test("goes through the sites in a circle", () => {
+  expect(getNextSite("cosmos")).toBe("pips");
+  expect(getNextSite("pips")).toBe("cosmos");
 });

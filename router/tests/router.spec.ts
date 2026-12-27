@@ -1,6 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
-import { DEFAULT_SITE, SITE_NAMES, getBase } from "../sites.ts";
+import { DEFAULT_SITE, SITE_NAMES, getBase, getNextSite } from "../sites.ts";
 
 const ROUTES = ["/blog", "/books", "/music", "/events", "/projects", "/uses"];
 
@@ -81,3 +81,29 @@ test("unknown pages are not found on every site", async ({ page }) => {
     expect((await page.goto("/nowhere"))?.status()).toBe(404);
   }
 });
+
+for (const path of ["/blog", "/blog/3mpvwzmluok2z"]) {
+  test(`the footer switches ${path} to the other site and back`, async ({
+    page,
+  }) => {
+    const icon = page.locator('link[rel="icon"]');
+    const link = page.getByRole("link", { name: "Show another version" });
+    await page.goto(`${path}?site=${DEFAULT_SITE}`);
+
+    let site = DEFAULT_SITE;
+    for (let index = 0; index < SITE_NAMES.length; index++) {
+      await link.hover();
+      await page.waitForTimeout(300);
+      expect(await getSite(page)).toBe(site);
+
+      site = getNextSite(site) ?? site;
+      await link.click();
+      await expect(icon).toHaveAttribute(
+        "href",
+        `${getBase(site)}/favicon.svg`
+      );
+      await expect(page).toHaveURL(path);
+      expect(await getSite(page)).toBe(site);
+    }
+  });
+}

@@ -22,3 +22,11 @@ export function isSiteName(value: unknown): value is SiteName {
 export function getBase(site: SiteName): string {
   return site === DEFAULT_SITE ? "" : `/_${site}`;
 }
+
+/** The site after this one, without those that are only shown by name. */
+export function getNextSite(site: SiteName): SiteName | undefined {
+  const index = SITE_NAMES.indexOf(site);
+  return [...SITE_NAMES.slice(index + 1), ...SITE_NAMES.slice(0, index)].find(
+    (name) => (SITES[name].share as number) > 0
+  );
+}
