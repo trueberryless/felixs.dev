@@ -1,0 +1,240 @@
+---
+const links = [
+  { label: "Blog", url: "/blog" },
+  { label: "Books", url: "/books" },
+  { label: "Music", url: "/music" },
+  { label: "Events", url: "/events" },
+  { label: "Projects", url: "/projects" },
+  { label: "Uses", url: "/uses" },
+  { label: "Resume", url: "/resume" },
+];
+
+const { pathname } = Astro.url;
+---
+
+<header class="site-header">
+  <div class="header-cloud">
+    <a
+      class="logo"
+      href="/"
+      aria-current={pathname === "/" ? "page" : undefined}
+    >
+      <svg class="logo-pip" viewBox="-24 -24 48 48" aria-hidden="true">
+        <path d="M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z"></path>
+        <path class="logo-eyes" d="M-7.6-8V3M7.6-8V3"></path>
+      </svg>
+      Felix Schneider
+    </a>
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-controls="main-navigation"
+      aria-expanded="false"
+    >
+      Menu
+    </button>
+    <nav id="main-navigation" aria-label="Main Navigation">
+      <ul class="nav-links">
+        {links.map(({ label, url }, index) => (
+          <li class="nav-item" style={`--i: ${index}`}>
+            <a
+              href={url}
+              aria-current={pathname.startsWith(url) ? "page" : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Below this width the links fold into a menu. Keep in sync with the CSS.
+  const compact = window.matchMedia("(max-width: 719px)");
+
+  const getParts = () => ({
+    menu: document.querySelector<HTMLElement>("#main-navigation"),
+    toggle: document.querySelector<HTMLElement>(".menu-toggle"),
+  });
+
+  // The folded menu is only visually hidden, so its links also leave the tab
+  // order and the accessibility tree.
+  const setOpen = (isOpen: boolean) => {
+    const { menu, toggle } = getParts();
+    toggle?.setAttribute("aria-expanded", String(isOpen));
+    menu?.toggleAttribute("inert", compact.matches && !isOpen);
+  };
+  const isOpen = () =>
+    getParts().toggle?.getAttribute("aria-expanded") === "true";
+
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (target.closest(".menu-toggle")) setOpen(!isOpen());
+    else if (isOpen() && !target.closest(".header-cloud")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !isOpen()) return;
+    setOpen(false);
+    getParts().toggle?.focus();
+  });
+  compact.addEventListener("change", () => setOpen(false));
+  document.addEventListener("astro:page-load", () => setOpen(false));
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    padding: 14px 16px;
+    pointer-events: none;
+  }
+
+  .header-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+    width: 100%;
+    max-width: 860px;
+    padding: 10px 14px 10px 12px;
+    border-radius: 30px;
+    background: var(--header-bg-solid);
+    /* Stands out from the clouds that pass below it. */
+    box-shadow:
+      inset 0 -7px 0 oklch(0.91 0.05 300),
+      0 0 0 3px oklch(0.94 0.035 300),
+      0 14px 34px -14px oklch(0.5 0.13 285 / 0.4);
+    pointer-events: auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    color: var(--text);
+    font-family: var(--font-family-heading);
+    font-size: 1.06rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .logo-pip {
+    width: 30px;
+    fill: var(--accent);
+  }
+
+  .logo-eyes {
+    fill: none;
+    stroke: white;
+    stroke-linecap: round;
+    stroke-width: 5.6;
+    transform-origin: 0 -2px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 22px;
+    padding-right: 10px;
+  }
+
+  .nav-links a {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .nav-links a[aria-current] {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+  }
+
+  .menu-toggle {
+    display: none;
+    padding: 5px 16px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--badge-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  @media (max-width: 719px) {
+    .menu-toggle {
+      display: block;
+    }
+
+    #main-navigation {
+      display: grid;
+      grid-template-rows: 0fr;
+      width: 100%;
+      transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .menu-toggle[aria-expanded="true"] + #main-navigation {
+      grid-template-rows: 1fr;
+    }
+
+    #main-navigation[inert] {
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        visibility 0s 0.4s;
+    }
+
+    .nav-links {
+      flex-direction: column;
+      gap: 2px;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 8px;
+    }
+
+    .nav-links a {
+      padding: 9px 0;
+      font-size: 1.05rem;
+    }
+  }
+
+  @media (max-width: 300px) {
+    .site-header {
+      padding: 8px;
+    }
+
+    .logo {
+      font-size: 0;
+      gap: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .logo-eyes {
+      animation: logo-blink 5.2s infinite;
+    }
+  }
+
+  @keyframes logo-blink {
+    0%,
+    94%,
+    100% {
+      scale: 1;
+    }
+    97% {
+      scale: 1 0.12;
+    }
+  }
+</style>

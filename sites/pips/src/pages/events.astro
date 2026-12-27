@@ -1,0 +1,21 @@
+---
+import LayoutPage from "@/layouts/LayoutPage.astro";
+import EventsContent from "@/components/events/EventsContent.astro";
+import EventsSkeleton from "@/components/events/EventsSkeleton.astro";
+import PageHeader from "@/components/utils/PageHeader.astro";
+
+export const prerender = true;
+---
+
+<LayoutPage title="Events | Felix Schneider">
+  <PageHeader slot="header" title="Events">
+    <Fragment slot="description">
+      Sometimes I go outside to meet some cool people. Events live on{" "}
+      <a href="https://atmo.rsvp/p/felixs.dev">atmo.rsvp</a>.
+    </Fragment>
+  </PageHeader>
+
+  <EventsContent server:defer>
+    <EventsSkeleton slot="fallback" />
+  </EventsContent>
+</LayoutPage>

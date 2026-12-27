@@ -1,0 +1,78 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { preloads } from "fontless/runtime";
+
+export interface Props {
+  description?: string | undefined;
+  /** A page's own preview image, in place of the site-wide one. */
+  image?: { alt: string; url: string } | undefined;
+  title: string;
+}
+
+const {
+  description = "My corner of the internet.",
+  image,
+  title,
+} = Astro.props;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const ogImage = image?.url ?? new URL("/og-image.png", Astro.site ?? Astro.url);
+const ogImageAlt = image
+  ? image.alt
+  : "Felix Schneider: My corner of the internet.";
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#a8cdf6" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+{preloads.map((font) => (
+  <link {...font} />
+))}
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href={canonicalURL} />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content="Felix Schneider" />
+<meta property="og:image" content={ogImage} />
+{!image && (
+  <>
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+  </>
+)}
+{ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalURL} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+{ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
+
+<ClientRouter />
+
+<link rel="dns-prefetch" href="https://cdn.bsky.app" />
+<link rel="preconnect" href="https://npmx.social" />
+<link rel="me" href="https://sifa.id/p/felixs.dev" />
+
+<script>
+  import "@/scripts/cover";
+  import "@/scripts/dot";
+  import { loadPips } from "@/scripts/pips/load";
+
+  // The world wakes up once the page itself is done.
+  let isAwake = false;
+  document.addEventListener("astro:page-load", () => {
+    if (isAwake || !document.querySelector("[data-island]")) return;
+    isAwake = true;
+    const wake = () => void loadPips();
+    if ("requestIdleCallback" in window)
+      requestIdleCallback(wake, { timeout: 1500 });
+    else setTimeout(wake, 300);
+  });
+</script>

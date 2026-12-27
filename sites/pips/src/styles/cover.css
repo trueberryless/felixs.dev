@@ -1,0 +1,25 @@
+/* Without a snapshot to take, the browser never pauses the page. */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  display: none;
+}
+
+/* Below the header, which stays in place between pages. */
+.page-cover {
+  position: fixed;
+  top: -400px;
+  left: -400px;
+  z-index: 950;
+  width: 800px;
+  height: 800px;
+  border-radius: 50%;
+  background: white;
+  pointer-events: none;
+}
+
+.page-cover[hidden] {
+  display: none;
+}

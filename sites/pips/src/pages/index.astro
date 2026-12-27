@@ -1,0 +1,208 @@
+---
+import { actorDid } from "@/lib/const";
+import Intro from "@/components/landing/Intro.astro";
+import BuildingStory from "@/components/landing/stories/BuildingStory.astro";
+import ListeningStory from "@/components/landing/stories/ListeningStory.astro";
+import MeetingStory from "@/components/landing/stories/MeetingStory.astro";
+import ReadingStory from "@/components/landing/stories/ReadingStory.astro";
+import SocialStory from "@/components/landing/stories/SocialStory.astro";
+import UsingStory from "@/components/landing/stories/UsingStory.astro";
+import WorkingStory from "@/components/landing/stories/WorkingStory.astro";
+import WritingStory from "@/components/landing/stories/WritingStory.astro";
+import StorySkeleton from "@/components/story/StorySkeleton.astro";
+import Heaven from "@/components/world/Heaven.astro";
+import Layout from "@/layouts/Layout.astro";
+
+export const prerender = true;
+---
+
+<Layout title="Felix Schneider">
+  <Heaven />
+
+  <div class="hello">
+    <div class="cloud-sheet">
+      <Intro />
+    </div>
+  </div>
+
+  <div class="journey" data-journey>
+    <div class="stop" style="--accent-hue: 350">
+      <WritingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Writing"
+          href="/blog"
+          linkText="Read the blog"
+          title={[{ bone: "33" }, " posts, mostly notes to my future self"]}
+          text={[
+            [
+              "Recipes, small fixes I don't want to look up twice, and the odd longer thought.",
+            ],
+            ["Every Pip is a post. Pick one."],
+          ]}
+          visual={368 / 448}
+        />
+      </WritingStory>
+    </div>
+    <div class="stop" style="--accent-hue: 200">
+      <BuildingStory />
+    </div>
+    <div class="stop" style="--accent-hue: 40">
+      <ReadingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Reading"
+          href="/books"
+          linkText="Browse the bookshelf"
+          title={[{ bone: "30" }, " books, mostly fantasy"]}
+          text={[
+            [
+              "Right now I'm reading ",
+              { bone: "A Court of Silver Flames" },
+              ".",
+            ],
+            ["Lately a lot of ", { bone: "an author" }, ", apparently."],
+          ]}
+          visual={{ height: 206, maxWidth: 480 }}
+        />
+      </ReadingStory>
+    </div>
+    <div class="stop" style="--accent-hue: 300">
+      <ListeningStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Listening"
+          href="/music"
+          linkText="Dig into my music"
+          title={[{ bone: "1,000" }, " plays and counting"]}
+          text={[
+            [
+              "Unusual taste, I know. ",
+              {
+                bone: "Lately it's mostly Animadrop, beastboy, and League of Legends.",
+              },
+            ],
+          ]}
+          visual={{ above: 146, ratio: 368 / 158 }}
+        />
+      </ListeningStory>
+    </div>
+    <div class="stop" style="--accent-hue: 235">
+      <UsingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Using"
+          href="/uses"
+          linkText="See everything I use"
+          title={[{ bone: "30" }, " things I actually use"]}
+          text={[
+            [
+              {
+                bone: "Zen Browser as my browser, Zed as my code editor and Rex as my terminal.",
+              },
+            ],
+            [{ bone: "14" }, " of them are new this year."],
+          ]}
+          visual={{ height: 356, maxWidth: 440 }}
+        />
+      </UsingStory>
+    </div>
+    <div class="stop" style="--accent-hue: 155">
+      <WorkingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Working"
+          href="/resume"
+          linkText="Read the resume"
+          title={["Shipping software since ", { bone: "2019" }]}
+          text={[
+            [
+              {
+                bone: "Software Developer at Fronius International GmbH, studying Computer Science at TU Wien.",
+              },
+            ],
+          ]}
+          visual={368 / 316}
+        />
+      </WorkingStory>
+    </div>
+    <div class="stop" style="--accent-hue: 18">
+      <MeetingStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Meeting"
+          href="/events"
+          linkText="See all events"
+          title={[{ bone: "2" }, " events coming up"]}
+          text={[["Sometimes I go outside and meet people. Come say hi."]]}
+          visual={368 / 320}
+        />
+      </MeetingStory>
+    </div>
+    <div class="stop" style="--accent-hue: 345">
+      <SocialStory server:defer>
+        <StorySkeleton
+          slot="fallback"
+          kicker="Hanging out"
+          href={`https://bsky.app/profile/${actorDid}`}
+          linkText="Find me on Bluesky"
+          title={["Mostly ", { bone: "liking things" }]}
+          text={[
+            [
+              "What I actually do on Bluesky, GitHub and Tangled, from posts and replies to stars and follows.",
+            ],
+          ]}
+          visual={368 / 333}
+        />
+      </SocialStory>
+    </div>
+  </div>
+</Layout>
+
+<script>
+  import "@/scripts/now-playing";
+  import "@/scripts/stories";
+</script>
+
+<style>
+  .hello {
+    max-width: 860px;
+    margin: 0 auto clamp(26px, 5vw, 64px);
+    padding-inline: clamp(6px, 2vw, 24px);
+  }
+
+  .journey {
+    display: grid;
+    gap: clamp(26px, 4vw, 52px);
+    max-width: 1480px;
+    margin: 0 auto;
+    padding-inline: clamp(6px, 2vw, 40px);
+  }
+
+  .stop {
+    --accent: oklch(0.72 0.155 var(--accent-hue));
+    --accent-glow: oklch(0.72 0.155 var(--accent-hue) / 0.4);
+
+    min-width: 0;
+  }
+
+  /* Clouds drift side by side, with a wide one now and then. */
+  @media (min-width: 1040px) {
+    .journey {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stop:nth-child(5n + 1) {
+      grid-column: 1 / -1;
+      width: min(100%, 1180px);
+    }
+
+    .stop:nth-child(10n + 6) {
+      justify-self: end;
+    }
+
+    .stop:is(:nth-child(3), :nth-child(4), :nth-child(8)) {
+      translate: 0 34px;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import { actorDid } from "@/lib/const";
+import Badge from "@/components/utils/Badge.astro";
+
+import blueskyLight from "@/assets/logos/light/bluesky.png";
+import bombshellLight from "@/assets/logos/light/bombshell.png";
+import changesetsLight from "@/assets/logos/light/changesets.png";
+import forgesLight from "@/assets/logos/light/forges.png";
+import npmxLight from "@/assets/logos/light/npmx.png";
+import sifaLight from "@/assets/logos/light/sifa.png";
+import starlightLight from "@/assets/logos/light/starlight.png";
+
+const badges = {
+  bluesky: {
+    href: `https://bsky.app/profile/${actorDid}`,
+    text: "Bluesky",
+    light: blueskyLight,
+  },
+  bombshell: {
+    href: "https://bomb.sh",
+    text: "bombshell",
+    light: bombshellLight,
+  },
+  changesets: {
+    href: "https://changesets.dev",
+    text: "Changesets",
+    light: changesetsLight,
+  },
+  forges: {
+    href: "https://forges.link",
+    text: "forges",
+    light: forgesLight,
+  },
+  npmx: {
+    href: "https://npmx.dev",
+    text: "npmx.dev",
+    light: npmxLight,
+  },
+  sifa: {
+    href: "https://sifa.id/p/felixs.dev",
+    text: "Sifa",
+    light: sifaLight,
+  },
+  starlight: {
+    href: "https://starlight.astro.build",
+    text: "Starlight",
+    light: starlightLight,
+  },
+};
+
+interface Props {
+  name: keyof typeof badges;
+}
+
+const { name } = Astro.props;
+const badge = badges[name];
+---
+
+<Badge href={badge.href} icon={badge.light} text={badge.text} name={name} />

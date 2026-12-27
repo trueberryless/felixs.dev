@@ -1,0 +1,190 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+
+const FLAGS = Array.from({ length: 13 }, (_, index) => index);
+const HUES = [18, 62, 98, 155, 222, 290, 345];
+const STALLS = [
+  { hue: 18, pip: 185, x: 120 },
+  { hue: 222, pip: 52, x: 800 },
+];
+---
+
+{/* The village square on a day when everyone comes: stalls, a fountain and
+    balloons with guests. */}
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+  <ellipse cx="500" cy="566" rx="330" ry="26" fill="oklch(0.94 0.035 75)" />
+  <ellipse cx="500" cy="564" rx="250" ry="17" fill="oklch(0.9 0.045 60)" />
+</Part>
+<Part box={[60, 150, 880, 100]}>
+  <path
+    d="M80 170Q290 268 500 176Q710 268 920 170"
+    fill="none"
+    stroke="oklch(0.62 0.07 50)"
+    stroke-width="3"
+  />
+  {FLAGS.map((index) => {
+    const share = (index + 0.5) / 13;
+    const half = (share * 2) % 1;
+    const x = 80 + share * 840;
+    const y = 172 + 92 * 2 * half * (1 - half);
+    return (
+      <path
+        d={`M${x - 17} ${y}H${x + 17}L${x} ${y + 36}Z`}
+        fill={`oklch(0.83 0.115 ${HUES[index % 7]})`}
+      />
+    );
+  })}
+</Part>
+<Part box={[60, 150, 880, 410]}>
+  <path
+    d="M80 556V160M920 556V160"
+    stroke="oklch(0.68 0.08 50)"
+    stroke-linecap="round"
+    stroke-width="11"
+  />
+  <circle cx="80" cy="154" r="12" fill="oklch(0.88 0.12 90)" />
+  <circle cx="920" cy="154" r="12" fill="oklch(0.88 0.12 90)" />
+</Part>
+{STALLS.map(({ hue, pip, x }, index) => (
+  <>
+    <Part box={[x, 398, 90, 90]} moves="bob" delay={index * 0.6}>
+      <Actor x={x + 42} y={484} hue={pip} scale={1.4} face="happy" />
+    </Part>
+    <Part box={[x - 40, 350, 170, 206]}>
+      <path
+        d={`M${x - 28} 400V552M${x + 112} 400V552`}
+        stroke="oklch(0.68 0.08 50)"
+        stroke-width="9"
+      />
+      <path
+        d={`M${x - 36} 490H${x + 120}V552H${x - 36}Z`}
+        fill="oklch(0.8 0.08 62)"
+      />
+      <rect
+        x={x - 44}
+        y="480"
+        width="172"
+        height="15"
+        rx="7.5"
+        fill="oklch(0.7 0.08 50)"
+      />
+      {[0, 1, 2, 3, 4, 5].map((stripe) => (
+        <path
+          d={`M${x - 20 + stripe * 20.6} 352H${x + 0.6 + stripe * 20.6}L${x + 12 + stripe * 29 - 40 + 29 - 28} 400A14.5 14.5 0 0 1 ${x - 45 + stripe * 29} 400Z`}
+          fill={stripe % 2 ? "white" : `oklch(0.8 0.13 ${hue})`}
+        />
+      ))}
+      <g>
+        {[0, 1, 2, 3].map((item) => (
+          <circle
+            cx={x - 14 + item * 38}
+            cy="475"
+            r="10"
+            fill={`oklch(0.83 0.13 ${HUES[(item * 2 + index) % 7]})`}
+          />
+        ))}
+      </g>
+    </Part>
+  </>
+))}
+<Part box={[330, 300, 340, 266]}>
+  <path
+    d="M352 516H648Q640 560 600 562H400Q360 560 352 516Z"
+    fill="oklch(0.86 0.035 300)"
+  />
+  <ellipse cx="500" cy="516" rx="158" ry="21" fill="oklch(0.94 0.02 300)" />
+  <ellipse cx="500" cy="517" rx="143" ry="15" fill="oklch(0.82 0.09 228)" />
+  <path d="M480 516L488 424H512L520 516Z" fill="oklch(0.89 0.03 300)" />
+  <path
+    d="M420 412H580Q572 440 534 442H466Q428 440 420 412Z"
+    fill="oklch(0.86 0.035 300)"
+  />
+  <ellipse cx="500" cy="412" rx="84" ry="12" fill="oklch(0.94 0.02 300)" />
+  <ellipse cx="500" cy="413" rx="73" ry="8" fill="oklch(0.84 0.085 226)" />
+  <path d="M489 412L493 344H507L511 412Z" fill="oklch(0.89 0.03 300)" />
+  <path
+    d="M458 336H542Q536 356 516 357H484Q464 356 458 336Z"
+    fill="oklch(0.86 0.035 300)"
+  />
+  <ellipse cx="500" cy="336" rx="45" ry="7" fill="oklch(0.94 0.02 300)" />
+</Part>
+<Part box={[340, 246, 320, 280]} moves="pump">
+  <g
+    fill="none"
+    stroke="oklch(0.88 0.07 222)"
+    stroke-linecap="round"
+    stroke-width="13"
+  >
+    <path d="M500 334C500 236 440 256 438 410M500 334C500 236 560 256 562 410" />
+    <path d="M434 412C392 398 382 440 378 510M566 412C608 398 618 440 622 510" />
+  </g>
+  <g fill="none" stroke="white" stroke-linecap="round" stroke-width="5">
+    <path d="M497 326C494 250 448 262 443 400M503 326C506 250 552 262 557 400" />
+    <path d="M426 414C396 408 388 446 384 502M574 414C604 408 612 446 616 502" />
+  </g>
+</Part>
+{[0, 1, 2].map((index) => (
+  <Part
+    box={[[424, 486, 548][index]!, 232, 30, 60]}
+    moves="steam"
+    delay={index * 1.1}
+  >
+    <path
+      d={`M${[439, 501, 563][index]} 244Q${[453, 515, 577][index]} 264 ${[439, 501, 563][index]} 272Q${[425, 487, 549][index]} 264 ${[439, 501, 563][index]} 244Z`}
+      fill="oklch(0.88 0.075 222)"
+    />
+  </Part>
+))}
+<Part box={[340, 494, 320, 40]} moves="pump" delay={0.2}>
+  <g fill="white">
+    <ellipse cx="380" cy="514" rx="19" ry="7" />
+    <ellipse cx="620" cy="514" rx="19" ry="7" />
+  </g>
+</Part>
+<Part box={[256, 480, 90, 92]} moves="hop" delay={0.4}>
+  <Actor x={300} y={566} hue={345} scale={1.45} look={[4, -4]} />
+</Part>
+<Part box={[660, 480, 90, 92]} moves="hop" delay={1.7}>
+  <Actor x={704} y={568} hue={292} scale={1.45} face="happy" />
+</Part>
+{[
+  { delay: 0, hue: 350, pip: 88, scale: 1, x: 240, y: -80 },
+  { delay: 2.6, hue: 185, pip: 18, scale: 0.7, x: 700, y: -30 },
+].map(({ delay, hue, pip, scale, x, y }) => (
+  <Part box={[x, y, 170 * scale, 240 * scale]} moves="float" delay={delay}>
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path
+        d="M52 146L64 186M118 146L106 186"
+        stroke="oklch(0.62 0.07 50)"
+        stroke-width="4"
+      />
+      <path
+        d="M85 4C140 4 168 42 164 82C160 118 124 146 112 154H58C46 146 10 118 6 82C2 42 30 4 85 4Z"
+        fill={`oklch(0.8 0.125 ${hue})`}
+      />
+      <path
+        d="M85 4C112 4 124 42 122 82C120 118 106 146 100 154H70C64 146 50 118 48 82C46 42 58 4 85 4Z"
+        fill="white"
+      />
+      <path
+        d="M85 4C94 4 98 42 98 82C98 118 92 146 90 154H80C78 146 72 118 72 82C72 42 76 4 85 4Z"
+        fill={`oklch(0.86 0.1 ${hue + 40})`}
+      />
+      <Actor x={85} y={192} hue={pip} scale={0.95} face="happy" />
+      <path
+        d="M58 186H112L106 224Q104 230 98 230H72Q66 230 64 224Z"
+        fill="oklch(0.74 0.085 55)"
+      />
+      <rect
+        x="54"
+        y="182"
+        width="62"
+        height="9"
+        rx="4.5"
+        fill="oklch(0.64 0.08 48)"
+      />
+    </g>
+  </Part>
+))}

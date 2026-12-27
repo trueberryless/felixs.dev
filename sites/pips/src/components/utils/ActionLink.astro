@@ -1,0 +1,25 @@
+---
+import ExternalIcon from "@/components/utils/ExternalIcon.astro";
+
+interface Props {
+  href: string;
+  text: string;
+  external?: boolean;
+}
+
+const { href, text, external } = Astro.props;
+
+const isExternal =
+  external ?? (/^(https?:)?\/\//i.test(href) || href.startsWith("mailto:"));
+---
+
+<a href={href} class="action-link button">
+  {text}
+  {isExternal ? (
+    <ExternalIcon class="ext-icon" />
+  ) : (
+    <span class="arrow" aria-hidden="true">
+      →
+    </span>
+  )}
+</a>

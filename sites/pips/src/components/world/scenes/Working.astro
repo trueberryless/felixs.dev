@@ -1,0 +1,201 @@
+---
+import Actor from "../Actor.astro";
+import Part from "../Part.astro";
+
+const FLAGS = [
+  { hue: 88, x: 420, y: 508 },
+  { hue: 185, x: 640, y: 430 },
+  { hue: 235, x: 480, y: 350 },
+  { hue: 292, x: 618, y: 262 },
+];
+---
+
+{/* A long way up, with a flag for everything along it. */}
+<Part box={[-60, -40, 1120, 620]}>
+  <path
+    d="M-40 580L170 210Q196 170 224 208L470 580Z"
+    fill="oklch(0.86 0.06 245)"
+  />
+  <path
+    d="M170 210Q196 170 224 208L272 280Q246 268 232 290Q212 262 194 288Q170 264 134 274Z"
+    fill="white"
+  />
+  <path
+    d="M600 580L826 184Q850 146 878 186L1090 580Z"
+    fill="oklch(0.84 0.07 285)"
+  />
+  <path
+    d="M826 184Q850 146 878 186L924 266Q900 258 884 280Q862 250 844 280Q818 258 782 264Z"
+    fill="white"
+  />
+  <path
+    d="M190 580L510 50Q546-2 582 50L880 580Z"
+    fill="oklch(0.83 0.085 210)"
+  />
+  <path
+    d="M546 18Q566 24 582 50L880 580H690Q620 380 570 260Z"
+    fill="oklch(0.78 0.09 222)"
+  />
+  <path
+    d="M510 50Q546-2 582 50L654 178Q622 158 600 190Q576 150 548 186Q520 154 494 184Q466 160 434 176Z"
+    fill="white"
+  />
+  <path
+    d="M300 566Q380 520 460 512T640 440Q690 404 560 386T470 340Q470 300 560 292T600 232Q606 190 556 156T548 52"
+    fill="none"
+    stroke="oklch(0.95 0.045 85)"
+    stroke-linecap="round"
+    stroke-width="17"
+  />
+  <path
+    d="M300 566Q380 520 460 512T640 440Q690 404 560 386T470 340Q470 300 560 292T600 232Q606 190 556 156T548 52"
+    fill="none"
+    stroke="oklch(0.74 0.08 60)"
+    stroke-dasharray="2 19"
+    stroke-linecap="round"
+    stroke-width="6"
+  />
+</Part>
+<Part box={[0, 500, 1000, 100]}>
+  <path class="mound" d="M-60 604Q200 542 520 548T1060 604Z" />
+</Part>
+<Part box={[60, 340, 880, 230]}>
+  {[
+    [100, 1.25],
+    [196, 0.9],
+    [850, 1.1],
+    [930, 1.35],
+    [764, 0.8],
+  ].map(([x, scale]) => (
+    <g transform={`translate(${x} 560) scale(${scale})`}>
+      <rect
+        x="-6"
+        y="-24"
+        width="12"
+        height="26"
+        rx="4"
+        fill="oklch(0.62 0.07 48)"
+      />
+      <path
+        d="M0-150Q8-150 12-142L36-98Q38-90 28-92L48-56Q50-46 38-49L58-22Q60-14 50-14H-50Q-60-14-58-22L-38-49Q-50-46-48-56L-28-92Q-38-90-36-98L-12-142Q-8-150 0-150Z"
+        fill="oklch(0.74 0.11 165)"
+      />
+      <path
+        d="M-6-132L-24-98M-10-86L-32-56"
+        stroke="oklch(0.86 0.1 160)"
+        stroke-linecap="round"
+        stroke-width="7"
+      />
+    </g>
+  ))}
+</Part>
+{FLAGS.map(({ hue, x, y }) => (
+  <Part box={[x - 6, y - 74, 60, 76]}>
+    <path
+      d={`M${x} ${y}V${y - 66}`}
+      stroke="oklch(0.62 0.07 48)"
+      stroke-linecap="round"
+      stroke-width="6"
+    />
+    <path
+      d={`M${x + 2} ${y - 68}L${x + 46} ${y - 53}L${x + 2} ${y - 36}Z`}
+      fill={`oklch(0.82 0.13 ${hue})`}
+    />
+  </Part>
+))}
+<Part box={[486, -66, 130, 110]} moves="hop">
+  <Actor x={536} y={34} hue={345} scale={1.35} face="happy" />
+  <path
+    d="M574 38V-54"
+    stroke="oklch(0.62 0.07 48)"
+    stroke-linecap="round"
+    stroke-width="6"
+  />
+  <path
+    d="M577-56Q600-66 622-52Q640-42 650-50V-12Q636-4 618-14Q598-26 577-16Z"
+    fill="oklch(0.8 0.14 10)"
+  />
+</Part>
+{[
+  { delay: 0, hue: 235, scale: 1.55, x: 330, y: 562 },
+  { delay: 0.9, hue: 52, scale: 1.1, x: 604, y: 460 },
+  { delay: 1.8, hue: 155, scale: 0.92, x: 546, y: 300 },
+].map(({ delay, hue, scale, x, y }) => (
+  <Part
+    box={[x - 44 * scale, y - 62 * scale, 88 * scale, 66 * scale]}
+    moves="hop"
+    delay={delay}
+  >
+    <Actor x={x} y={y} hue={hue} scale={scale} look={[4, -4]}>
+      <Fragment slot="behind">
+        <rect
+          x="-33"
+          y="-38"
+          width="24"
+          height="33"
+          rx="9"
+          fill="oklch(0.72 0.12 30)"
+        />
+        <rect
+          x="-35"
+          y="-46"
+          width="26"
+          height="10"
+          rx="5"
+          fill="oklch(0.9 0.08 90)"
+        />
+      </Fragment>
+      <path
+        d="M-20-33Q0-50 20-33L30-31Q32-27 26-27H-20Z"
+        fill="oklch(0.85 0.1 85)"
+      />
+      <path
+        d="M27 2L31-34"
+        stroke="oklch(0.62 0.07 48)"
+        stroke-linecap="round"
+        stroke-width="4"
+      />
+    </Actor>
+  </Part>
+))}
+<Part box={[120, 90, 760, 160]}>
+  <path d="M196 196L850 172" stroke="oklch(0.55 0.05 285)" stroke-width="3" />
+</Part>
+<Part
+  box={[210, 190, 96, 110]}
+  moves="climb"
+  style="--to-x: 540%; --to-y: -15%"
+>
+  <path d="M258 194V218" stroke="oklch(0.55 0.05 285)" stroke-width="5" />
+  <circle cx="258" cy="194" r="6" fill="oklch(0.55 0.05 285)" />
+  <rect
+    x="214"
+    y="216"
+    width="88"
+    height="74"
+    rx="22"
+    fill="oklch(0.82 0.13 18)"
+  />
+  <rect
+    x="224"
+    y="226"
+    width="68"
+    height="36"
+    rx="12"
+    fill="oklch(0.95 0.035 220)"
+  />
+  <Actor x={244} y={263} hue={88} scale={0.72} />
+  <Actor x={272} y={263} hue={292} scale={0.72} face="happy" />
+  <rect x="214" y="260" width="88" height="8" fill="oklch(0.92 0.08 60)" />
+</Part>
+<Part box={[690, 440, 150, 120]}>
+  <path d="M700 558L764 456L828 558Z" fill="oklch(0.86 0.12 75)" />
+  <path d="M764 456L828 558H790Z" fill="oklch(0.79 0.13 60)" />
+  <path d="M742 558L764 500L786 558Z" fill="oklch(0.5 0.08 285)" />
+  <path
+    d="M764 456V442"
+    stroke="oklch(0.62 0.07 48)"
+    stroke-linecap="round"
+    stroke-width="5"
+  />
+</Part>

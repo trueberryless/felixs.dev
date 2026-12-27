@@ -1,0 +1,66 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  href: string;
+  text: string;
+  icon?: ImageMetadata;
+  alt?: string;
+  name?: string;
+}
+
+const { href, text, icon, alt = "", name } = Astro.props;
+
+const badgeClass = ["badge", name ? `badge-${name}` : null]
+  .filter(Boolean)
+  .join(" ");
+---
+
+<a href={href} class={badgeClass}>
+  {icon && <Image src={icon} alt={alt} width={128} />}
+  <span>{text}</span>
+</a>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    white-space: nowrap;
+    gap: 0.4em;
+    margin: 0 0.3em;
+    height: 1.6em;
+    font-size: 0.95em;
+    vertical-align: middle;
+    transform: translateY(-0.1em);
+
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .badge :global(img),
+  .badge :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+    border-radius: 2px;
+    object-fit: contain;
+  }
+
+  /* Optical alignment nudges for logos with off-center visual weight. */
+  .badge-astro :global(img) {
+    transform: translateY(-0.05em);
+    margin-top: -0.05em;
+  }
+
+  .badge span {
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import RadarChart from "@/components/charts/RadarChart.astro";
+import Story from "@/components/story/Story.astro";
+import { applyCache, degradedCache, liveCache } from "@/lib/cache";
+import { loadCached } from "@/lib/data-cache";
+import { actorDid } from "@/lib/const";
+import { fetchGitHubActivity } from "@/lib/data";
+import { getRepoRecords } from "@/lib/repo";
+import { getSocialActivity } from "@/lib/stories";
+
+// Only the counts are kept, not the whole repository behind them.
+const social = await loadCached(
+  "social",
+  async () => {
+    const [records, github] = await Promise.all([
+      getRepoRecords().catch(() => null),
+      fetchGitHubActivity(),
+    ]);
+    return records ? getSocialActivity(records, github) : null;
+  },
+  Astro.locals
+);
+applyCache(Astro.response, social ? liveCache : degradedCache);
+
+const activities = social ?? [];
+const top = activities.toSorted((a, b) => b.value - a.value)[0];
+const hasData = activities.some((activity) => activity.value > 0);
+---
+
+<Story
+  kicker="Hanging out"
+  href={`https://bsky.app/profile/${actorDid}`}
+  linkText="Find me on Bluesky"
+>
+  <Fragment slot="title">
+    {top && hasData ? (
+      <>
+        Mostly <em>{top.doing}</em>
+      </>
+    ) : (
+      "Mostly online"
+    )}
+  </Fragment>
+  <p slot="text">
+    What I actually do on Bluesky, GitHub and Tangled, from posts and replies to
+    stars and follows.
+  </p>
+  <div slot="visual">
+    {hasData && (
+      <RadarChart
+        activities={activities}
+        label="What I do online, by type of action"
+      />
+    )}
+  </div>
+</Story>

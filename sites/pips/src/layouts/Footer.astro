@@ -1,0 +1,248 @@
+---
+import { Bluesky, Github } from "simple-icons-astro";
+
+const legal = {
+  copyright: "© 2026 Felix Schneider",
+  licenseLabel: "CC BY-SA 4.0",
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+};
+
+const textLinks = [
+  { label: "Blog", url: "/blog" },
+  { label: "Books", url: "/books" },
+  { label: "Music", url: "/music" },
+  { label: "Events", url: "/events" },
+  { label: "Projects", url: "/projects" },
+  { label: "Uses", url: "/uses" },
+  { label: "Resume", url: "/resume" },
+];
+
+const socialLinks = [
+  {
+    name: "Bluesky",
+    url: "https://bsky.app/profile/felixs.dev",
+    iconComponent: Bluesky,
+  },
+  {
+    name: "GitHub",
+    url: "https://github.com/trueberryless",
+    iconComponent: Github,
+  },
+];
+---
+
+<footer>
+  <div class="footer-container">
+    <nav aria-label="Footer Navigation">
+      <ul class="nav-groups">
+        <li>
+          <ul class="text-links">
+            {textLinks.map((link) => (
+              <li>
+                <a href={link.url}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li>
+          <ul class="icon-links">
+            {socialLinks.map((social) => {
+              const Icon = social.iconComponent;
+              return (
+                <li>
+                  <a href={social.url} aria-label={social.name}>
+                    <Icon size={20} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="legal">
+      <span>{legal.copyright}</span>
+      <span>
+        Content: <a href={legal.licenseUrl}>{legal.licenseLabel}</a>
+      </span>
+      <span class="powered-by">
+        Powered by <a href="https://atproto.com/">ATproto</a>,{" "}
+        <a href="https://astro.build/">Astro</a> and{" "}
+        <a href="https://www.netlify.com/">Netlify</a>
+      </span>
+      <button class="cursor-toggle" type="button" data-cursor-toggle hidden>
+        Use my own cursor
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import {
+    isDotEnabled,
+    isDotSuitable,
+    onDotPreferenceChange,
+    setDotPreference,
+  } from "@/scripts/dot/preference";
+
+  const sync = () => {
+    const toggle = document.querySelector<HTMLElement>("[data-cursor-toggle]");
+    if (!toggle) return;
+    toggle.hidden = !isDotSuitable();
+    toggle.textContent = isDotEnabled()
+      ? "Use my own cursor"
+      : "Use the dot as cursor";
+  };
+
+  document.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("[data-cursor-toggle]")) {
+      setDotPreference(!isDotEnabled());
+    }
+  });
+  onDotPreferenceChange(sync);
+  document.addEventListener("astro:page-load", sync);
+</script>
+
+<style>
+  footer {
+    width: 100%;
+    position: relative;
+    z-index: 4;
+    padding: 26px 64px 34px;
+    background: white;
+  }
+
+  @media (max-width: 768px) {
+    footer {
+      padding: 20px 24px 26px;
+    }
+  }
+
+  .footer-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+    max-width: 1440px;
+    margin: 0 auto;
+  }
+
+  footer::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 calc(100% - 1px);
+    border-top: 54px solid transparent;
+    border-image: url("../assets/world/cloud.svg") 60 / 1 / 0 round;
+    pointer-events: none;
+  }
+
+  .nav-groups {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+  }
+
+  @media (max-width: 480px) {
+    .nav-groups {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+
+  .text-links,
+  .icon-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 24px;
+    list-style: none;
+  }
+
+  .icon-links {
+    gap: 4px;
+  }
+
+  .text-links a {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+    display: inline-block;
+    padding-block: 10px;
+  }
+
+  .icon-links a {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    color: var(--text-muted);
+    transition: color 0.2s ease;
+  }
+
+  .text-links a:hover,
+  .icon-links a:hover {
+    color: var(--text);
+  }
+
+  .icon-links :global(svg) {
+    fill: currentColor;
+  }
+
+  .nav-groups {
+    margin-block: -10px;
+  }
+
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .legal a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 0.2s ease;
+  }
+
+  .legal a:hover,
+  .cursor-toggle:hover {
+    color: var(--text);
+  }
+
+  .cursor-toggle {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  .cursor-toggle[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text-links a,
+    .icon-links a {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 280px) {
+    footer {
+      padding: 32px 12px;
+    }
+  }
+</style>

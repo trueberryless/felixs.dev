@@ -1,0 +1,788 @@
+/* Blog posts are rendered from Leaflet records, so their styles are global. */
+
+.post {
+  --post-width: 68ch;
+
+  max-width: var(--post-width);
+  margin-inline: auto;
+}
+
+/* A rainbow grows along the top while reading. */
+.post-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1100;
+  height: 7px;
+  background: linear-gradient(to right, var(--rainbow));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.post-eyes {
+  fill: none;
+  stroke: white;
+  stroke-linecap: round;
+  stroke-width: 5.6;
+}
+
+@supports (animation-timeline: scroll()) {
+  .post-progress {
+    animation: post-progress linear both;
+    animation-timeline: var(--page-scroll);
+  }
+}
+
+@keyframes post-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The date hangs beside everything else, which shares one left edge. */
+.post-header {
+  display: grid;
+  grid-template:
+    "back back" auto
+    "date intro" auto / auto minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 22px;
+  margin-bottom: 44px;
+}
+
+.post-header .post-back {
+  grid-area: back;
+  justify-self: start;
+}
+
+.post-intro {
+  display: flex;
+  grid-area: intro;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.post-header:not(:has(.post-date)) .post-intro {
+  grid-column: 1 / -1;
+}
+
+.post-date {
+  display: flex;
+  grid-area: date;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 78px;
+  height: 92px;
+  padding-bottom: 5px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.post-date strong {
+  color: var(--text);
+  font-family: var(--font-family-heading);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.post-title {
+  /* Level with the top of the date, without the air above its capitals. */
+  margin-top: -0.2em;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  line-height: 1.12;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.post-lede {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.post-meta[hidden] {
+  display: none;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.post-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.post-tag {
+  padding: 3px 13px 5px;
+  border-radius: var(--radius-pill);
+  background: oklch(0.94 0.048 var(--hue));
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.post-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15em;
+  font-size: 1.08rem;
+  line-height: 1.75;
+}
+
+.post-body a,
+.post-footnotes a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: oklch(0.82 0.11 var(--accent-hue));
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+.post-body :is(p, li) code {
+  padding: 0.12em 0.45em;
+  border-radius: 8px;
+  background: oklch(0.95 0.038 var(--accent-hue));
+  font-family: var(--font-family-mono);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.post-heading {
+  margin-top: 0.8em;
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+  line-height: 1.3;
+  scroll-margin-top: 100px;
+}
+
+/* Marked with a thick pastel pen, in another colour every time. */
+h2.post-heading > span {
+  padding-inline: 0.12em;
+  margin-inline: -0.12em;
+  border-radius: 0.3em;
+  background: linear-gradient(oklch(0.9 0.08 var(--hue)) 0 0) 0 92% / 100%
+    0.42em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.post-body > h2 {
+  --hue: 18;
+
+  &:nth-of-type(6n + 2) {
+    --hue: 58;
+  }
+
+  &:nth-of-type(6n + 3) {
+    --hue: 128;
+  }
+
+  &:nth-of-type(6n + 4) {
+    --hue: 172;
+  }
+
+  &:nth-of-type(6n + 5) {
+    --hue: 222;
+  }
+
+  &:nth-of-type(6n + 6) {
+    --hue: 292;
+  }
+}
+
+h2.post-heading {
+  font-size: clamp(1.5rem, 5vw, 1.9rem);
+}
+
+h3.post-heading {
+  font-size: 1.4rem;
+}
+
+h4.post-heading {
+  font-size: 1.15rem;
+}
+
+.post-anchor {
+  margin-left: 0.35em;
+  color: var(--text-muted) !important;
+  text-decoration: none !important;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.post-heading:hover .post-anchor,
+.post-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* A Pip looks over every quote. */
+.post-quote {
+  position: relative;
+  isolation: isolate;
+  margin-top: 22px;
+  padding: 18px clamp(16px, 4vw, 26px) 25px;
+}
+
+.post-quote::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  right: 24px;
+  z-index: -2;
+  width: 38px;
+  height: 38px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-24 -24 48 48'%3E%3Cpath d='M0-22C12.5-22 22-12.5 22 0C22 14 14.5 21 0 21C-14.5 21-22 14-22 0C-22-12.5-12.5-22 0-22Z' fill='%23a78bfa'/%3E%3Cpath d='M-7.6-9V2M7.6-9V2' stroke='white' stroke-linecap='round' stroke-width='5.6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.post-quote::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-card);
+  background: oklch(0.96 0.03 292);
+  box-shadow: inset 0 -6px 0 oklch(0.89 0.068 292);
+}
+
+/* A handful of candy between two parts. */
+.post-body hr {
+  width: 150px;
+  height: 14px;
+  margin: 1.4em auto;
+  border: 0;
+  background:
+    radial-gradient(circle closest-side, oklch(0.8 0.115 18) 94%, transparent) 0
+      0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.84 0.115 58) 94%, transparent)
+      25% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.84 0.1 172) 94%, transparent)
+      50% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.82 0.105 222) 94%, transparent)
+      75% 0 / 20% 100% no-repeat,
+    radial-gradient(circle closest-side, oklch(0.8 0.105 292) 94%, transparent)
+      100% 0 / 20% 100% no-repeat;
+}
+
+.post-body :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  padding-left: 1.4em;
+}
+
+.post-body ul > li::marker {
+  color: oklch(0.74 0.15 var(--accent-hue));
+  font-size: 1.25em;
+}
+
+.post-body ol > li::marker {
+  color: oklch(0.56 0.16 var(--accent-hue));
+  font-family: var(--font-family-heading);
+  font-weight: 600;
+}
+
+/* Images get room, and each leans its own way on hover. */
+.post-image {
+  margin: 1.4em 0;
+}
+
+.post-gallery .post-image {
+  margin: 0;
+}
+
+.post-body .post-image {
+  --radius-card: 14px;
+}
+
+.post-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: none;
+  cursor: zoom-in;
+}
+
+/* Loading images pulse like skeletons so nothing below moves. Unknown sizes
+   borrow the usual cover shape. */
+.post-zoom::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  background: var(--border);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.post-zoom[data-loading]::before {
+  opacity: 1;
+  animation: post-skeleton 1.5s ease-in-out infinite;
+}
+
+.post-zoom img {
+  transition: opacity 0.4s ease;
+}
+
+.post-zoom[data-loading] img {
+  opacity: 0;
+}
+
+.post-zoom[data-loading] img:not([width]),
+.post-cover img:not([width]) {
+  aspect-ratio: 1.91;
+  object-fit: cover;
+}
+
+@keyframes post-skeleton {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.post-zoom:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+.post-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+.post-cover-frame {
+  position: relative;
+  isolation: isolate;
+  margin: 58px 0 48px;
+}
+
+.post-cover {
+  margin: 0;
+  padding: 9px 9px 16px;
+  border-radius: calc(var(--radius-card) + 9px);
+  background: oklch(0.93 0.055 var(--accent-hue));
+  box-shadow: inset 0 -7px 0 oklch(0.86 0.09 var(--accent-hue));
+}
+
+.post-peek {
+  position: absolute;
+  top: -37px;
+  right: 40px;
+  z-index: -1;
+  width: 58px;
+  fill: oklch(0.77 0.13 222);
+  transition: translate 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.post-cover-frame:hover .post-peek {
+  translate: 0 -11px;
+}
+
+.post-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 16px;
+  margin-block: 1.4em;
+}
+
+.post-gif {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 220px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: oklch(0.94 0.05 var(--accent-hue));
+  box-shadow: inset 0 -7px 0 oklch(0.87 0.085 var(--accent-hue));
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.post-gif-play {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding-left: 4px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--card-bg);
+  font-size: 1.2rem;
+}
+
+.post-gif-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 600;
+}
+
+.post-gif-size {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.post-gif[data-loading] .post-gif-play {
+  animation: post-pulse 1s ease-in-out infinite alternate;
+}
+
+.post-gif:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+
+@keyframes post-pulse {
+  to {
+    opacity: 0.4;
+  }
+}
+
+.post-gif-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+.post-back {
+  align-self: flex-start;
+}
+
+.post-lightbox-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+}
+
+/* Lightbox */
+.post-lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: clamp(16px, 4vw, 48px);
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+  overflow: hidden;
+}
+
+.post-lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+
+.post-lightbox::backdrop {
+  background: oklch(0.94 0.045 var(--accent-hue, 350) / 0.93);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  animation: post-fade 0.3s ease both;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .post-lightbox::backdrop {
+    background: var(--bg-subtle, var(--card-bg));
+  }
+}
+
+.post-lightbox[data-closing]::backdrop {
+  animation: post-fade 0.3s ease reverse both;
+}
+
+.post-lightbox-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+}
+
+.post-lightbox-image {
+  display: block;
+  width: auto;
+  max-width: min(100%, 1400px);
+  height: auto;
+  max-height: calc(100dvh - 140px);
+  border-radius: var(--radius-card);
+  box-shadow: var(--lift-shadow);
+  transform-origin: top left;
+}
+
+.post-lightbox-caption {
+  max-width: 70ch;
+  color: var(--text);
+  font-size: 0.95rem;
+  text-align: center;
+  animation: post-fade 0.4s ease 0.2s both;
+}
+
+.post-lightbox[data-closing] .post-lightbox-caption {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+@keyframes post-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Avatar badges for people: GitHub and Bluesky profiles and mentions. */
+.post-body .post-badge,
+.post-footnotes .post-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  box-sizing: border-box;
+  /* A fixed height centred on the text, with margins taking it back out, so
+     badge lines are as tall as any other. */
+  height: 1.6em;
+  margin-block: -0.4em;
+  padding: 0 0.55em 0 0.2em;
+  border-radius: var(--radius-pill);
+  background: oklch(0.93 0.055 222);
+  color: inherit;
+  font-size: 0.92em;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  vertical-align: middle;
+  /* `middle` sits on the x-height, a little below the text's centre. */
+  translate: 0 -0.12em;
+  white-space: nowrap;
+}
+
+.post-badge:not(:has(img)) {
+  padding-left: 0.55em;
+}
+
+.post-badge img {
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Code */
+.post-code {
+  margin: 0.4em 0;
+  border-radius: var(--radius-card);
+  background: oklch(0.98 0.012 292);
+  box-shadow: inset 0 -6px 0 oklch(0.93 0.045 292);
+  overflow: hidden;
+}
+
+.post-code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px 8px 18px;
+  background: oklch(0.935 0.045 292);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.post-code-language {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.post-code-dots {
+  width: 13px;
+  height: 13px;
+  margin-right: 38px;
+  border-radius: 50%;
+  background: oklch(0.78 0.135 18);
+  box-shadow:
+    19px 0 oklch(0.83 0.125 75),
+    38px 0 oklch(0.8 0.12 160);
+}
+
+/* The copy button says "Copied" without changing
+   width. */
+.post-copy {
+  display: grid;
+  place-items: center;
+  background: white;
+  box-shadow: inset 0 -3px 0 oklch(0.9 0.06 292);
+}
+
+.post-copy > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.2s ease,
+    translate 0.25s ease;
+}
+
+.post-copy-done {
+  opacity: 0;
+  translate: 0 6px;
+}
+
+.post-copy[data-copied] .post-copy-label {
+  opacity: 0;
+  translate: 0 -6px;
+}
+
+.post-copy[data-copied] .post-copy-done {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Scrollable code is keyboard focusable. */
+.post-code .astro-code:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+}
+
+.post-code ::selection {
+  background: color-mix(in oklch, var(--accent) 35%, transparent);
+}
+
+.post-code .astro-code {
+  margin: 0;
+  padding: 16px 18px 24px;
+  overflow-x: auto;
+  font-family: var(--font-family-mono);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  background-color: transparent !important;
+}
+
+.post-code code {
+  font: inherit;
+}
+
+.post-code .astro-code,
+.post-code .astro-code span {
+  color: var(--shiki-light);
+}
+
+.post-button-row {
+  margin: 0;
+}
+
+.post-footnote-ref a {
+  padding-inline: 0.15em;
+  text-decoration: none !important;
+  font-weight: 600;
+}
+
+.post-footnotes {
+  --hue: 128;
+
+  margin-top: 56px;
+  padding: 20px clamp(16px, 4vw, 26px) 28px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.post-footnotes h2 {
+  margin-bottom: 10px;
+  font-size: 1.3rem;
+  color: var(--text);
+}
+
+.post-footnotes ol {
+  padding-left: 1.4em;
+}
+
+.post-footnotes li {
+  scroll-margin-top: 100px;
+}
+
+.post-footnotes li:target {
+  color: var(--text);
+}
+
+.post-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block: 48px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-progress {
+    animation: none;
+    display: none;
+  }
+
+  .post-copy > span {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .post-lightbox::backdrop {
+    background: var(--bg-subtle, var(--card-bg));
+  }
+}
+
+/* Phones need the width for the title, so the date moves up beside the
+   button. */
+@media (max-width: 640px) {
+  .post-header {
+    grid-template:
+      "back date" auto
+      "intro intro" auto / 1fr auto;
+    align-items: center;
+    gap: 22px 12px;
+  }
+
+  .post-date {
+    flex-direction: row;
+    gap: 5px;
+    width: auto;
+    height: auto;
+    padding: 6px 16px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 0.9rem;
+  }
+
+  .post-date strong {
+    font-size: 1.05rem;
+  }
+
+  .post-title {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 280px) {
+  .post-header {
+    grid-template: "back" auto "date" auto "intro" auto / minmax(0, 1fr);
+    justify-items: start;
+  }
+}

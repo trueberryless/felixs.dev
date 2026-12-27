@@ -1,0 +1,356 @@
+---
+import NumberCards from "@/components/utils/NumberCards.astro";
+import FilterChip from "@/components/utils/FilterChip.astro";
+import Book from "@/components/books/Book.astro";
+import Fallback from "@/components/utils/Fallback.astro";
+import {
+  getAuthors,
+  getBookYear,
+  getBooksPerYear,
+  getPagesRead,
+} from "@/lib/books";
+import { applyCache, degradedCache, liveCache } from "@/lib/cache";
+import { loadCached } from "@/lib/data-cache";
+import { fetchBooks } from "@/lib/data";
+
+const books = await loadCached("books", fetchBooks, Astro.locals);
+applyCache(Astro.response, books ? liveCache : degradedCache);
+const hasData = Boolean(books && books.length > 0);
+
+const nowMs = Date.now();
+const perYear = getBooksPerYear(books ?? [], nowMs);
+const authors = getAuthors(books ?? []);
+const pages = getPagesRead(books ?? []);
+const numberFormat = new Intl.NumberFormat("en-US");
+const numbers = [
+  { label: "books", value: books?.length ?? 0 },
+  { label: "pages, that I know of", value: pages },
+  { label: "authors", value: authors.length },
+  {
+    label: "books this year",
+    value: perYear.at(-1)?.count ?? 0,
+  },
+].filter((number) => number.value > 0);
+const busiestYear = Math.max(...perYear.map((year) => year.count), 1);
+const shelfAuthors = authors.filter((author) => author.count > 1);
+---
+
+{hasData ? (
+  <books-shelf class="shelf">
+    {numbers.length > 0 && <NumberCards numbers={numbers} />}
+
+    {perYear.length > 1 && (
+      <figure class="shelf-years">
+        <ol class="shelf-years-plot hues" aria-label="Books finished per year">
+          {perYear.map((year, index) => (
+            <li
+              class="shelf-year"
+              style={`--value: ${year.count / busiestYear}; --count: ${year.count}; --i: ${index}`}
+            >
+              <button
+                type="button"
+                class="shelf-year-button"
+                data-dot="fill"
+                aria-pressed="false"
+                data-year={year.year}
+              >
+                <span class="shelf-year-count" data-count>
+                  {year.count}
+                </span>
+                <span class="sr-only" data-books>
+                  {year.count === 1 ? " book in" : " books in"}
+                </span>
+                <span class="shelf-year-bar" aria-hidden="true" />
+                <span class="shelf-year-label">{year.year}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </figure>
+    )}
+
+    {shelfAuthors.length > 0 && (
+      <div class="shelf-authors hues" role="group" aria-label="Show books by">
+        {shelfAuthors.map((author) => (
+          <FilterChip
+            class="shelf-author"
+            count={author.count}
+            data-author={author.name}
+          >
+            {author.name}
+          </FilterChip>
+        ))}
+      </div>
+    )}
+    <p class="sr-only" aria-live="polite" data-status />
+
+    <div class="books-grid">
+      {books!.map((book) => (
+        <div
+          class="shelf-book"
+          data-author={book.authors}
+          data-year={getBookYear(book)}
+        >
+          <Book
+            title={book.title}
+            authors={book.authors}
+            coverUrl={book.coverUrl}
+            rotation={book.rotation}
+            hiveId={book.hiveId}
+            thickness={book.thickness}
+          />
+        </div>
+      ))}
+    </div>
+  </books-shelf>
+) : (
+  <Fallback
+    description="My reading log lives on ATproto through Bookhive and isn't reachable right now. You can browse it directly on Bookhive."
+    fallbackHref="https://bookhive.buzz/profile/felixs.dev"
+    fallbackLabel="Browse my bookshelf on Bookhive"
+  />
+)}
+
+<script>
+  // Authors and years filter together. Years keep their place, only their
+  // counts follow the author.
+  class BooksShelf extends HTMLElement {
+    #author: string | undefined;
+    #year: string | undefined;
+
+    connectedCallback() {
+      if (this.dataset.ready !== undefined) return;
+      this.dataset.ready = "";
+      this.addEventListener("click", (event) => {
+        const target = event.target as Element;
+        const author = target.closest<HTMLElement>(".shelf-author");
+        const year = target.closest<HTMLElement>(".shelf-year-button");
+        if (author) {
+          const name = author.dataset.author;
+          this.#author = this.#author === name ? undefined : name;
+        } else if (year) {
+          const value = year.dataset.year;
+          this.#year = this.#year === value ? undefined : value;
+        } else {
+          return;
+        }
+        this.#apply();
+      });
+    }
+
+    #apply() {
+      const books = [...this.querySelectorAll<HTMLElement>(".shelf-book")];
+      const byAuthor = books.filter(
+        (book) => !this.#author || book.dataset.author === this.#author
+      );
+
+      const counts = new Map<string, number>();
+      for (const book of byAuthor) {
+        const year = book.dataset.year ?? "";
+        counts.set(year, (counts.get(year) ?? 0) + 1);
+      }
+      const most = Math.max(...counts.values(), 1);
+      for (const button of this.querySelectorAll<HTMLElement>(
+        ".shelf-year-button"
+      )) {
+        const year = button.dataset.year ?? "";
+        const count = counts.get(year) ?? 0;
+        button.parentElement?.style.setProperty(
+          "--value",
+          String(count / most)
+        );
+        button.parentElement?.style.setProperty("--count", String(count));
+        button.setAttribute("aria-pressed", String(year === this.#year));
+        const label = button.querySelector("[data-count]");
+        if (label) label.textContent = String(count);
+        const unit = button.querySelector("[data-books]");
+        if (unit) unit.textContent = count === 1 ? " book in" : " books in";
+      }
+      for (const button of this.querySelectorAll<HTMLElement>(
+        ".shelf-author"
+      )) {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.author === this.#author)
+        );
+      }
+
+      let shown = 0;
+      for (const book of books) {
+        const wasHidden = book.hidden;
+        book.hidden =
+          !byAuthor.includes(book) ||
+          (Boolean(this.#year) && book.dataset.year !== this.#year);
+        if (!book.hidden) shown++;
+        if (wasHidden && !book.hidden) {
+          book.classList.remove("is-returning");
+          void book.offsetWidth;
+          book.classList.add("is-returning");
+        }
+      }
+      this.toggleAttribute(
+        "data-filtered",
+        Boolean(this.#author || this.#year)
+      );
+
+      const status = this.querySelector("[data-status]");
+      if (status) {
+        const parts = [
+          this.#author && `by ${this.#author}`,
+          this.#year && `in ${this.#year}`,
+        ].filter(Boolean);
+        status.textContent = parts.length
+          ? `${shown} books ${parts.join(" ")}.`
+          : "All books.";
+      }
+    }
+  }
+
+  if (!customElements.get("books-shelf")) {
+    customElements.define("books-shelf", BooksShelf);
+  }
+</script>
+
+<style>
+  .shelf {
+    display: block;
+  }
+
+  .shelf-years {
+    margin: 0 0 40px;
+  }
+
+  .shelf-years-plot {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(6px, 2vw, 16px);
+    height: 150px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shelf-year {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    height: 100%;
+  }
+
+  .shelf-year-button {
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.35s ease;
+  }
+
+  .shelf-year-button:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  .shelf-years-plot:has([aria-pressed="true"])
+    .shelf-year-button:not([aria-pressed="true"]) {
+    opacity: 0.4;
+  }
+
+  .shelf-year-button:hover .shelf-year-bar,
+  .shelf-year-button[aria-pressed="true"] .shelf-year-bar {
+    --book: oklch(0.76 0.135 var(--hue));
+  }
+
+  .shelf-year-button[aria-pressed="true"] .shelf-year-label {
+    color: var(--text);
+  }
+
+  .shelf-book.is-returning {
+    animation: shelf-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .shelf-year-bar {
+    width: 100%;
+    max-width: 44px;
+    height: calc(var(--value) * 100px);
+    /* One book on top of the other for every book of that year. */
+    --book: oklch(0.85 0.095 var(--hue));
+    --thickness: calc(100% / max(var(--count), 1));
+
+    border-radius: 5px;
+    background: repeating-linear-gradient(
+      to top,
+      var(--book) 0 calc(var(--thickness) - 3px),
+      transparent 0 var(--thickness)
+    );
+    transform-origin: bottom;
+    transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .shelf-year-count,
+  .shelf-year-label {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 480px) {
+    .shelf-year-label {
+      line-height: 1;
+      writing-mode: vertical-rl;
+    }
+  }
+
+  .shelf-authors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 48px;
+  }
+
+  .books-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+    gap: 4rem 2.5rem;
+    padding-top: 1rem;
+    padding-bottom: 2rem;
+  }
+
+  .shelf-book[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .shelf-year-bar {
+      animation: shelf-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: calc(0.2s + var(--i) * 50ms);
+    }
+  }
+
+  @keyframes shelf-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      filter: blur(6px);
+    }
+  }
+
+  @keyframes shelf-grow {
+    from {
+      scale: 1 0;
+    }
+  }
+</style>
