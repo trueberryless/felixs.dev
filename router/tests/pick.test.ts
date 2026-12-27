@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 
-import pickAtEdge from "../edge/pick-site.ts";
+import pickAtEdge, { config } from "../edge/pick-site.ts";
 import { drawSite, isPage, pickSite } from "../pick.ts";
 import {
   DEFAULT_SITE,
@@ -168,6 +168,11 @@ describe("edge function", () => {
   test("sets the cookie only when it picks", () => {
     expect(run("/", "pips").set).toEqual([]);
     expect(run("/").set).toMatchObject([{ name: "site" }]);
+  });
+
+  test("has no path that Netlify reads as every page", () => {
+    expect(config.excludedPath).not.toContain("/*");
+    expect(config.excludedPath).not.toContain("/.*");
   });
 
   test("redirects without being cached", () => {

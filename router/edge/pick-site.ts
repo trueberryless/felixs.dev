@@ -47,7 +47,8 @@ export default function pick(
 }
 
 export const config: Config = {
-  excludedPath: ["/_*", "/.*", "/api/*", "/*.*"],
+  // Netlify reads `.*` as anything, so `/.*` would exclude every page.
+  excludedPath: ["/_*", "/.netlify/*", "/api/*", "/*.*"],
   onError: "bypass",
   path: "/*",
 };
