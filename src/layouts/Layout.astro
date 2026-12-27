@@ -80,8 +80,9 @@ const island = PLACES[section] ?? "arrival";
     position: relative;
     z-index: 1;
     flex: 1;
-    /* The page ends with a last look at the whole place. */
-    padding-bottom: min(70svh, 560px);
+    /* At the end, everything to read has floated away and the whole place is
+       there to see. */
+    padding-bottom: max(calc(100svh - 70px), 480px);
     pointer-events: none;
   }
 
