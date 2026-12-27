@@ -39,6 +39,8 @@ const PRESSED_DOT_SCALE = 0.72;
 const LINGER_MS = 600;
 /** Resting this long on an empty spot turns the dot into a little pip. */
 const REST_MS = 4000;
+/** When to try again, for example after somebody flew past. */
+const RETRY_MS = 1000;
 /** Moving this far wakes it up again, so a trembling hand does not. */
 const WAKE_DISTANCE = 5;
 
@@ -242,10 +244,14 @@ function stir() {
 }
 
 async function rest() {
-  if (!canRest()) return;
   const at = pointer;
-  pips ??= await loadPips();
-  if (!at || at !== pointer || !canRest() || !pips.rise(at)) return;
+  if (!at || !isShown) return;
+  if (canRest()) pips ??= await loadPips();
+  if (at !== pointer) return;
+  if (!canRest() || !pips?.rise(at)) {
+    restTimer = window.setTimeout(rest, RETRY_MS);
+    return;
+  }
   restingAt = at;
   dot.toggleAttribute("data-resting", true);
 }
