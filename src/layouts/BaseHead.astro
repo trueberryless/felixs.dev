@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { preloads } from "fontless/runtime";
 
 export interface Props {
   description?: string | undefined;
@@ -24,6 +25,9 @@ const ogImageAlt = image
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#a8cdf6" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+{preloads.map((font) => (
+  <link {...font} />
+))}
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="robots" content="index, follow" />

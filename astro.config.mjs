@@ -48,6 +48,17 @@ export default defineConfig({
     domains: ["cdn.bsky.app", "npmx.social"],
   },
   vite: {
-    plugins: [fontless(), inlineScripts()],
+    plugins: [
+      fontless({
+        defaults: {
+          // The two fonts of every first screen.
+          preload: (family, { meta, style }) =>
+            /Nunito|Fredoka/.test(family) &&
+            meta?.subset === "latin" &&
+            style !== "italic",
+        },
+      }),
+      inlineScripts(),
+    ],
   },
 });

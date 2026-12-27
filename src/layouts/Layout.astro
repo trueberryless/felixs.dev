@@ -24,11 +24,22 @@ const PLACES: Record<string, Island> = {
   resume: "working",
   uses: "using",
 };
+/** The hue of what is shown there. */
+const HUES: Record<Island, number> = {
+  arrival: 350,
+  building: 200,
+  listening: 300,
+  meeting: 235,
+  reading: 40,
+  using: 60,
+  working: 155,
+  writing: 350,
+};
 const [section = "", page] = Astro.url.pathname.split("/").slice(1);
 const island = PLACES[section] ?? "arrival";
 ---
 
-<html lang="en">
+<html lang="en" style={`--accent-hue: ${HUES[island]}`}>
   <head>
     <BaseHead description={description} image={image} title={title} />
   </head>
@@ -87,14 +98,18 @@ const island = PLACES[section] ?? "arrival";
 
   /* Long texts and low screens keep all of their room for reading. */
   .is-calm :global(:is(.hill, .meadow)) {
-    position: relative;
+    position: absolute;
+    top: auto;
     bottom: 0;
+    width: 100%;
   }
 
   @media (max-height: 520px) {
     .world :global(:is(.hill, .meadow)) {
-      position: relative;
+      position: absolute;
+      top: auto;
       bottom: 0;
+      width: 100%;
     }
   }
 </style>
