@@ -26,6 +26,20 @@ test.describe("home page", () => {
     ).toBeVisible({ timeout: 30_000 });
   });
 
+  test("links to the neighbours in every webring", async ({ page }) => {
+    await page.goto("/");
+    const dial = page.getByRole("group", { name: "Webrings" });
+
+    for (const ring of ["Astro", "ATproto"]) {
+      await expect(
+        dial.getByRole("link", { name: `Previous site in the ${ring} webring` })
+      ).toHaveAttribute("href", /\/prev\?from=https%3A%2F%2Ffelixs\.dev%2F$/);
+      await expect(
+        dial.getByRole("link", { name: `Next site in the ${ring} webring` })
+      ).toHaveAttribute("href", /\/next\?from=https%3A%2F%2Ffelixs\.dev%2F$/);
+    }
+  });
+
   test("has the canonical url and the Open Graph image", async ({ page }) => {
     await page.goto("/");
 

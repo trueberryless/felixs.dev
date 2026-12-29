@@ -8,6 +8,7 @@ import MeetingCard from "@/components/landing/stories/MeetingCard.astro";
 import ReadingStory from "@/components/landing/stories/ReadingStory.astro";
 import SocialStory from "@/components/landing/stories/SocialStory.astro";
 import UsingStory from "@/components/landing/stories/UsingStory.astro";
+import WebringStory from "@/components/landing/stories/WebringStory.astro";
 import WorkingStory from "@/components/landing/stories/WorkingStory.astro";
 import WritingStory from "@/components/landing/stories/WritingStory.astro";
 import StorySkeleton from "@/components/story/StorySkeleton.astro";
@@ -177,6 +178,9 @@ const careerWidth = (now.getUTCFullYear() - 2014) * 110 + 6;
           }}
         />
       </SocialStory>
+    </div>
+    <div class="stop" style="--accent-hue: 265">
+      <WebringStory />
     </div>
   </div>
 </Layout>

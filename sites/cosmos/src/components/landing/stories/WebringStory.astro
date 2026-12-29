@@ -1,0 +1,19 @@
+---
+import { WEBRING_SPACE } from "@felixs.dev/shared/webrings";
+
+import WebringDial from "@/components/landing/WebringDial.astro";
+import Story from "@/components/story/Story.astro";
+---
+
+<Story kicker="Webrings" href={WEBRING_SPACE} linkText="Browse webring.space">
+  <Fragment slot="title">
+    Neighbours, <em>one hop</em> away
+  </Fragment>
+  <p slot="text">
+    Webrings link small personal sites in a loop, an idea from the early web I
+    still love. Pick a side of the ring to visit the site before or after mine.
+  </p>
+  <div slot="visual">
+    <WebringDial />
+  </div>
+</Story>
