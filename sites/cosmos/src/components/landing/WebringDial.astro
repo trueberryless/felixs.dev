@@ -1,0 +1,305 @@
+---
+import {
+  DIAL_SIZE,
+  getWebringDial,
+  LABEL_FONT_SIZE,
+  NAME_FONT_SIZE,
+  webrings,
+} from "@felixs.dev/shared/webrings";
+
+const { center, inner, rings, thickness } = getWebringDial(webrings);
+const core = inner - 14;
+const orbit = inner - 4;
+const siteSize = Math.min(30, (core * 1.5) / 5.5);
+const hasKicker = core >= 80;
+---
+
+<svg
+  class="webring-dial"
+  viewBox={`0 0 ${DIAL_SIZE} ${DIAL_SIZE}`}
+  role="group"
+  aria-label="Webrings"
+>
+  <g class="dial-center" aria-hidden="true">
+    <circle class="dial-orbit" cx={center} cy={center} r={orbit} />
+    <g class="dial-satellite">
+      <circle cx={center + orbit} cy={center} r="4" />
+    </g>
+    <circle class="dial-core" cx={center} cy={center} r={core} />
+    {hasKicker && (
+      <text class="dial-kicker" x={center} y={center - siteSize * 0.9}>
+        You are here
+      </text>
+    )}
+    <text
+      class="dial-site"
+      x={center}
+      y={center + siteSize * (hasKicker ? 0.55 : 0.35)}
+      font-size={siteSize}
+    >
+      felixs.dev
+    </text>
+  </g>
+
+  {rings.map((ring, index) => (
+    <g class="dial-ring">
+      {[
+        { label: "Previous", side: "prev", step: ring.prev },
+        { label: "Next", side: "next", step: ring.next },
+      ].map(({ label, side, step }) => (
+        <a
+          class:list={["dial-step", `is-${side}`]}
+          href={step.href}
+          aria-label={`${label} site in the ${ring.name} webring`}
+        >
+          <path class="step-focus" d={step.focus} />
+          <path class="step-shape" d={step.shape} />
+          <path
+            class="step-sweep"
+            d={step.sweep}
+            pathLength="1"
+            stroke-width={thickness}
+          />
+          {index === 0 && (
+            <>
+              <path id={`dial-${index}-${side}`} d={step.label} fill="none" />
+              <text class="step-label" font-size={LABEL_FONT_SIZE}>
+                <textPath
+                  href={`#dial-${index}-${side}`}
+                  startOffset="50%"
+                  text-anchor="middle"
+                >
+                  {label}
+                </textPath>
+              </text>
+            </>
+          )}
+          <g
+            transform={`translate(${step.arrow.x - 13} ${step.arrow.y - 13}) scale(1.0833)`}
+          >
+            <g class="step-arrow">
+              {side === "prev" ? (
+                <>
+                  <path d="m12 19-7-7 7-7" />
+                  <path d="M19 12H5" />
+                </>
+              ) : (
+                <>
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </>
+              )}
+            </g>
+          </g>
+        </a>
+      ))}
+
+      <a
+        class="dial-name"
+        href={ring.home}
+        aria-label={`${ring.name} webring on webring.space`}
+      >
+        <rect
+          x={center - ring.nameWidth / 2}
+          y={center - ring.radius - 15}
+          width={ring.nameWidth}
+          height="30"
+          rx="15"
+        />
+        <path id={`dial-${index}-name`} d={ring.namePath} fill="none" />
+        <text font-size={NAME_FONT_SIZE}>
+          <textPath
+            href={`#dial-${index}-name`}
+            startOffset="50%"
+            text-anchor="middle"
+          >
+            {ring.name}
+          </textPath>
+        </text>
+      </a>
+    </g>
+  ))}
+</svg>
+
+<style>
+  .webring-dial {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dial-orbit {
+    fill: none;
+    stroke: var(--border);
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+
+  .dial-satellite {
+    fill: var(--accent);
+    transform-box: view-box;
+    transform-origin: center;
+    animation: dial-orbit 48s linear infinite;
+  }
+
+  @keyframes dial-orbit {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  .dial-core {
+    fill: var(--card-bg);
+    stroke: var(--border);
+  }
+
+  .dial-kicker,
+  .dial-site {
+    text-anchor: middle;
+  }
+
+  .dial-kicker {
+    fill: var(--text-muted);
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .dial-site {
+    fill: var(--text);
+    font-family: var(--font-family-heading);
+  }
+
+  .dial-step,
+  .dial-name {
+    outline: none;
+  }
+
+  .step-shape {
+    fill: var(--badge-bg);
+    stroke: var(--border);
+    transition: stroke 0.4s ease;
+  }
+
+  .step-focus {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2;
+    opacity: 0;
+  }
+
+  /* Hidden after running back, or its round start cap would stay. */
+  .step-sweep {
+    fill: none;
+    stroke: var(--text);
+    stroke-linecap: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0s linear 0.6s;
+  }
+
+  .step-label {
+    fill: var(--text);
+    font-family: var(--font-family);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: fill 0.4s ease 0.1s;
+  }
+
+  .step-arrow {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+    transition:
+      stroke 0.4s ease 0.1s,
+      translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dial-step:focus-visible .step-focus {
+    opacity: 1;
+  }
+
+  .dial-step:focus-visible .step-sweep {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dial-step:focus-visible .step-label {
+    fill: var(--card-bg);
+  }
+
+  .dial-step:focus-visible .step-arrow {
+    stroke: var(--card-bg);
+  }
+
+  .dial-step:focus-visible .step-shape {
+    stroke: var(--text);
+  }
+
+  @media (hover: hover) {
+    .dial-step:hover .step-sweep {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dial-step:hover .step-shape {
+      stroke: var(--text);
+    }
+
+    .dial-step:hover .step-label {
+      fill: var(--card-bg);
+    }
+
+    .dial-step:hover .step-arrow {
+      stroke: var(--card-bg);
+    }
+
+    .dial-step.is-prev:hover .step-arrow {
+      translate: -3px 0;
+    }
+
+    .dial-step.is-next:hover .step-arrow {
+      translate: 3px 0;
+    }
+
+    .dial-name:hover text {
+      fill: var(--accent);
+    }
+  }
+
+  .dial-name rect {
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 2;
+  }
+
+  .dial-name:focus-visible rect {
+    stroke: var(--text);
+  }
+
+  .dial-name text {
+    fill: var(--text-muted);
+    font-family: var(--font-family);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: fill 0.2s ease;
+  }
+</style>

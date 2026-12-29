@@ -26,6 +26,23 @@ test.describe("home page", () => {
     ).toBeVisible({ timeout: 30_000 });
   });
 
+  test("links to the neighbours in every webring", async ({ page }) => {
+    await page.goto("/");
+    const dial = page.getByRole("group", { name: "Webrings" });
+    const go = "https://webring.space/go/did:plc:pbjvqaziagcyv2vqodldn5op";
+    const from = "?from=https%3A%2F%2Ffelixs.dev%2F";
+    const rings = { Astro: "3n4uttliouc2a", ATproto: "3n4wy57qzgp25" };
+
+    for (const [ring, rkey] of Object.entries(rings)) {
+      await expect(
+        dial.getByRole("link", { name: `Previous site in the ${ring} webring` })
+      ).toHaveAttribute("href", `${go}/${rkey}/prev${from}`);
+      await expect(
+        dial.getByRole("link", { name: `Next site in the ${ring} webring` })
+      ).toHaveAttribute("href", `${go}/${rkey}/next${from}`);
+    }
+  });
+
   test("has the canonical url and the Open Graph image", async ({ page }) => {
     await page.goto("/");
 
