@@ -10,6 +10,8 @@ import {
 
 export const prerender = false;
 
+if (!import.meta.env.DEV) return new Response(null, { status: 404 });
+
 Astro.response.headers.set("Cache-Control", "no-store");
 
 const [posts, books, events, bluesky, projects] = await Promise.allSettled([
