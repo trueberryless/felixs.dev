@@ -140,6 +140,10 @@ test("shows the not found page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("only serves the debug page in development", async ({ request }) => {
+  expect((await request.get("/debug")).status()).toBe(404);
+});
+
 test("floats a post's cover beside its text", async ({ isMobile, page }) => {
   test.skip(isMobile, "Phones show the cover in the list.");
   await page.goto("/blog");

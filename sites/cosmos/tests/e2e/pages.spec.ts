@@ -134,6 +134,10 @@ test("shows the not found page", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("only serves the debug page in development", async ({ request }) => {
+  expect((await request.get("/debug")).status()).toBe(404);
+});
+
 test.describe("blog post", () => {
   test("shows a not found state for unknown posts", async ({ page }) => {
     const response = await page.goto("/blog/zzzzzzzzzzzzz");
